@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { IconCalendarEvent, IconChevronDown, IconChevronRight, IconPlus } from '@tabler/icons-react'
+import { IconCalendarEvent, IconChevronDown, IconChevronRight, IconPlus, IconTargetArrow } from '@tabler/icons-react'
 import Button from '@/components/ui/abc/Button'
 import { EmptyState, SectionLabel } from '@/components/ui/abc/Bits'
 import { eventDateLabel, eventPhase, type PlannedEventRow } from '@/lib/events/planned'
@@ -66,12 +66,19 @@ export default function EventsListView({
   available,
   planned,
   notes,
+  intelligence = false,
 }: {
   /** False until the planned events migration has been applied. */
   available: boolean
   planned: PlannedEventRow[]
   /** Place names written on meetings. Not events. */
   notes: EventSummary[]
+  /**
+   * Whether exhibitor matching exists for this deployment. Decided on the server
+   * from ABC_EVENT_INTELLIGENCE; false renders nothing, so the page is exactly
+   * what it was without the feature.
+   */
+  intelligence?: boolean
 }) {
   const ahead = planned.filter((event) => eventPhase(event) !== 'past')
   const past = planned.filter((event) => eventPhase(event) === 'past')
@@ -96,6 +103,27 @@ export default function EventsListView({
           </Button>
         ) : null}
       </header>
+
+      {intelligence ? (
+        <Link
+          href="/events/intelligence"
+          className="abc-surface mt-5 flex items-center gap-3 p-4 hover:border-abc-border-strong abc-focus-ring sm:p-5"
+        >
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-abc-border bg-abc-raised"
+            aria-hidden="true"
+          >
+            <IconTargetArrow size={18} stroke={1.7} style={{ color: 'var(--text-muted)' }} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold text-abc-text">Exhibitor matching</span>
+            <span className="mt-0.5 block text-[12.5px] leading-[1.5] text-abc-secondary">
+              Import an exhibitor list, say what you are looking for, and plan who to meet.
+            </span>
+          </span>
+          <IconChevronRight size={18} stroke={1.8} aria-hidden="true" className="shrink-0 text-abc-muted" />
+        </Link>
+      ) : null}
 
       {!available ? (
         <div className="abc-surface mt-6">

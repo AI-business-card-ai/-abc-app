@@ -32,6 +32,7 @@
     "test:release-blockers": "tsx scripts/test-release-blockers.ts",
     "test:expo-mission": "tsx scripts/test-expo-mission.ts",
     "test:crm": "tsx scripts/test-crm-v1.ts",
+    "test:event-intelligence-mvp": "tsx scripts/test-event-intelligence-mvp.ts",
     "native:prepare": "tsx scripts/native-prepare.ts",
     "native:sync": "npm run native:prepare && cap sync",
     "native:open:ios": "cap open ios",

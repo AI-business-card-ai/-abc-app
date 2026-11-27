@@ -98,6 +98,14 @@ const OWNER_TABLES = [
   'crm_object_mappings',
   'crm_opportunities',
   'followup_sequences',
+  'intel_companies',
+  'intel_company_presences',
+  'intel_company_profiles',
+  'intel_event_objectives',
+  'intel_events',
+  'intel_matches',
+  'intel_meeting_targets',
+  'intel_source_records',
   'native_connector_attempts',
   'planned_events',
   'scan_batch_items',
@@ -105,6 +113,15 @@ const OWNER_TABLES = [
   'scan_credit_ledger',
   'scanned_contacts',
 ]
+
+/**
+ * Event Intelligence's catalog tables say whose a row is with owner_id, because a NULL owner marks a shared row
+ * from an authorised source: it belongs to nobody, and no account's deletion may touch it. Every other owner
+ * table says it with user_id.
+ */
+const CATALOG_TABLES = new Set(['intel_companies', 'intel_company_presences', 'intel_events', 'intel_source_records'])
+const ownerColumn = (table: string) => (CATALOG_TABLES.has(table) ? 'owner_id' : 'user_id')
+const INTEL_TABLES = OWNER_TABLES.filter((t) => t.startsWith('intel_'))
 
 // ─────────────────────────── DATABASE ───────────────────────────
 
@@ -416,8 +433,42 @@ async function seedAccount(db: PGlite, storage: FakeStorage, owner: string, tag:
     [owner, `state-hash-${tag}`]
   )
 
+  // Event Intelligence. Nothing in the deletion names these tables either: each references the profile with
+  // ON DELETE CASCADE. A private fair with a listing from the account's own file, the same company listed at the
+  // shared fair, the file's source record, a profile, goals for the shared fair, and a match and a target on
+  // the shared listing. Every account uses the same company domain, as owners importing the same fair would.
+  const shared = await sharedCatalog(db)
+  const fair = (await rowsOf<{ id: string }>(db, 'insert into public.intel_events (owner_id, event_key, name) values ($1, $2, $3) returning id', [owner, `${tag}-private-fair-2027`, `Private Fair ${tag}`]))[0].id
+  const company = (await rowsOf<{ id: string }>(db, 'insert into public.intel_companies (owner_id, display_name, name_normalized, website_domain) values ($1, $2, $3, $4) returning id', [owner, `Supplier ${tag}`, `supplier ${tag}`, 'supplier.example']))[0].id
+  const listing = (await rowsOf<{ id: string }>(db, 'insert into public.intel_company_presences (owner_id, event_id, company_id) values ($1, $2, $3) returning id', [owner, fair, company]))[0].id
+  await db.query('insert into public.intel_company_presences (owner_id, event_id, company_id) values ($1, $2, $3)', [owner, shared.event, company])
+  await db.query("insert into public.intel_source_records (owner_id, provider, provider_record_id, entity_type, entity_id, content_hash) values ($1, 'csv:upload', $2, 'presence', $3, 'h')", [owner, `${tag}-private-fair-2027::row-1`, listing])
+  const intelProfile = (await rowsOf<{ id: string }>(db, 'insert into public.intel_company_profiles (user_id, company_name) values ($1, $2) returning id', [owner, `Company ${tag}`]))[0].id
+  const objective = (await rowsOf<{ id: string }>(db, 'insert into public.intel_event_objectives (user_id, event_id, profile_id) values ($1, $2, $3) returning id', [owner, shared.event, intelProfile]))[0].id
+  const match = (await rowsOf<{ id: string }>(db, "insert into public.intel_matches (user_id, objective_id, presence_id, match_type, score, engine_version) values ($1, $2, $3, 'supplier', 70, 'test') returning id", [owner, objective, shared.listing]))[0].id
+  await db.query('insert into public.intel_meeting_targets (user_id, match_id, event_id, presence_id) values ($1, $2, $3, $4)', [owner, match, shared.event, shared.listing])
+
   return { email, contact, second, encounter, batch }
 }
+
+/** The shared, authorised part of the Event Intelligence catalog: owned by nobody, written once. */
+async function sharedCatalog(db: PGlite) {
+  type Shared = { event: string; company: string; listing: string }
+  const found = await rowsOf<Shared>(
+    db,
+    "select p.event_id as event, p.company_id as company, p.id as listing from public.intel_company_presences p join public.intel_events e on e.id = p.event_id where e.event_key = 'shared-expo-2027' and e.owner_id is null and p.owner_id is null"
+  )
+  if (found[0]) return found[0]
+  return (await rowsOf<Shared>(db, `
+    with e as (insert into public.intel_events (event_key, name) values ('shared-expo-2027', 'Shared Expo 2027') returning id),
+         c as (insert into public.intel_companies (display_name, name_normalized, website_domain) values ('Shared Exhibitor', 'shared exhibitor', 'supplier.example') returning id)
+    insert into public.intel_company_presences (event_id, company_id) select e.id, c.id from e, c
+    returning event_id as event, company_id as company, id as listing`))[0]
+}
+
+/** Every shared catalog row, for before/after comparison. */
+const sharedCatalogRows = async (db: PGlite) =>
+  Object.fromEntries(await Promise.all([...CATALOG_TABLES].sort().map(async (t) => [t, await rowsOf(db, `select * from public.${t} where owner_id is null order by id`)] as const)))
 
 /** Everything that belongs to one owner, for before/after comparison. */
 async function snapshot(db: PGlite, storage: FakeStorage, owner: string) {
@@ -426,7 +477,7 @@ async function snapshot(db: PGlite, storage: FakeStorage, owner: string) {
     abc_profiles: await rowsOf(db, 'select * from public.abc_profiles where id = $1', [owner]),
   }
   for (const table of OWNER_TABLES) {
-    out[table] = await rowsOf(db, `select * from public.${table} where user_id = $1 order by id`, [owner])
+    out[table] = await rowsOf(db, `select * from public.${table} where ${ownerColumn(table)} = $1 order by id`, [owner])
   }
   out.storage = ACCOUNT_STORAGE_BUCKETS.map((bucket) => storage.paths(bucket, `${owner}/`))
   return out
@@ -437,7 +488,7 @@ async function ownedRowCounts(db: PGlite, owner: string) {
     abc_profiles: await count(db, 'select count(*)::int as n from public.abc_profiles where id = $1', [owner]),
   }
   for (const table of OWNER_TABLES) {
-    counts[table] = await count(db, `select count(*)::int as n from public.${table} where user_id = $1`, [owner])
+    counts[table] = await count(db, `select count(*)::int as n from public.${table} where ${ownerColumn(table)} = $1`, [owner])
   }
   return counts
 }
@@ -507,6 +558,9 @@ async function run() {
   const webhooksBefore = await rowsOf(db, 'select * from public.stripe_webhook_events order by event_id')
   const rateLimitsBefore = await rowsOf(db, 'select bucket, hits from public.public_rate_limits order by bucket')
   const ownerCountsBefore = await ownedRowCounts(db, OWNER)
+  const sharedCatalogBefore = await sharedCatalogRows(db)
+  const intelCounts = async (owner: string) => Object.fromEntries(await Promise.all(INTEL_TABLES.map(async (t) => [t, await count(db, `select count(*)::int as n from public.${t} where ${ownerColumn(t)} = $1`, [owner])] as const)))
+  const otherIntelBefore = await intelCounts(OTHER)
 
   check(
     'S0 setup: the owner holds rows in every owner table',
@@ -532,6 +586,13 @@ async function run() {
 
   // What is gone.
   check('A2 contacts, meetings, batches and items, follow-ups, activities, opportunities, sequences, CRM mappings, card rows, ledger and entitlements: nothing of the owner is left', await ownedRowCounts(db, OWNER), zeroCounts())
+  check('E1 Event Intelligence: the private fair, imported companies, listings and source records, profile, goals, matches and targets are all gone', await intelCounts(OWNER), Object.fromEntries(INTEL_TABLES.map((t) => [t, 0])))
+  check('E2 the shared fair, company and listing the owner had matched and targeted survive untouched', await sharedCatalogRows(db), sharedCatalogBefore)
+  check(
+    'E3 the other account keeps all of its own: its company on the same domain, its listings, goals, and its match and target on the same shared listing',
+    [await intelCounts(OTHER), Object.values(otherIntelBefore).every((n) => n > 0)],
+    [otherIntelBefore, true]
+  )
   check('A3 the auth user is gone', await count(db, 'select count(*)::int as n from auth.users where id = $1', [OWNER]), 0)
   check('P1 the public card no longer loads', await loadPublishedCardBySlug(publicReader, 'owner-card'), null)
   check(
