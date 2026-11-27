@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { IconChevronRight, IconSearch, IconUsers } from '@tabler/icons-react'
@@ -27,6 +27,16 @@ export default function ContactsCard({
 }) {
   const router = useRouter()
   const [query, setQuery] = useState('')
+  /*
+    "Today", "Yesterday" and "3d ago" are days on the visitor's clock and in
+    their time zone. The server renders in UTC, so a label rendered there
+    differed from the browser's whenever the two days disagreed — in time zones
+    far from UTC, and for a page loaded across midnight — and React discarded
+    the page and rebuilt it (#425, #422). The label is filled in once the page
+    runs in the browser.
+  */
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => setNow(new Date()), [])
 
   function search(e: FormEvent) {
     e.preventDefault()
@@ -92,7 +102,7 @@ export default function ContactsCard({
                           {contact.name}
                         </span>
                         <span className="shrink-0 text-[11.5px] text-[#756d63]">
-                          {relativeDay(contact.scannedAt)}
+                          {now ? relativeDay(contact.scannedAt, now) : null}
                         </span>
                       </span>
                       <span className="mt-1 block truncate text-[12.5px] leading-[1.3] text-[#6a645b]">
