@@ -351,7 +351,8 @@ check('O6 every update is limited to this owner\'s rows', rec.calls.filter((c) =
 
 // ─────────────────────────── R: isolation in Postgres ───────────────────────────
 
-async function freshDatabase(): Promise<{ db: PGlite; skipped: string[] }> {
+/** Every migration in order, as on main; `except` leaves one out, to compare a database with and without it. */
+async function freshDatabase(except?: string): Promise<{ db: PGlite; skipped: string[] }> {
   const db = new PGlite()
   await db.exec(`
     create role anon nologin;
@@ -373,6 +374,7 @@ async function freshDatabase(): Promise<{ db: PGlite; skipped: string[] }> {
   await db.exec('alter table public.abc_profiles add column if not exists card_bio text')
   const skipped: string[] = []
   for (const file of fs.readdirSync(path.join(ROOT, 'supabase/migrations')).sort()) {
+    if (file === except) continue
     try {
       await db.exec(read(`supabase/migrations/${file}`))
     } catch {
@@ -732,6 +734,117 @@ const policies = (await idb.query<{ tablename: string; policyname: string; cmd: 
 check('W1 every insert, update and all-command policy has a WITH CHECK', policies.filter((p) => ['INSERT', 'UPDATE', 'ALL'].includes(p.cmd) && !p.with_check).map((p) => p.policyname), [])
 check('W2 every one of those checks the row belongs to the signed-in account', policies.filter((p) => ['INSERT', 'UPDATE', 'ALL'].includes(p.cmd) && !/auth\.uid\(\)/.test(p.with_check ?? '')).map((p) => p.policyname), [])
 check('W3 no policy lets anyone read every row', policies.filter((p) => p.cmd === 'SELECT' && /^\s*true\s*$/.test(p.qual ?? '')).map((p) => p.policyname), [])
+
+// ─────────────────────────── M: migration readiness ───────────────────────────
+// What a staging or production apply relies on, rehearsed: compatibility, exact privileges, keys that cannot cross
+// owners, re-running the file, and the rollback in docs/event-intelligence. Nothing here touches a hosted database.
+
+const ROLLBACK = 'docs/event-intelligence/rollback-20261127120000.sql'
+const EIGHT = [
+  'intel_companies', 'intel_company_presences', 'intel_company_profiles', 'intel_event_objectives',
+  'intel_events', 'intel_matches', 'intel_meeting_targets', 'intel_source_records',
+]
+type CatalogRow = Record<string, unknown> & { kind: string; obj: string }
+/** Every object in public, one row each, named by the table or function it belongs to. */
+async function catalog(cdb: PGlite): Promise<CatalogRow[]> {
+  const q = async (kind: string, sql: string) => (await cdb.query<Record<string, unknown>>(sql)).rows.map((r) => ({ kind, ...r }) as CatalogRow)
+  return [
+    ...(await q('table', `select c.relname as obj, c.relkind as relkind, c.relrowsecurity as rls from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'm')`)),
+    ...(await q('column', `select table_name as obj, column_name, data_type, is_nullable, column_default from information_schema.columns where table_schema = 'public'`)),
+    ...(await q('constraint', `select r.relname as obj, c.conname, pg_get_constraintdef(c.oid) as def from pg_constraint c join pg_class r on r.oid = c.conrelid where c.connamespace = 'public'::regnamespace`)),
+    ...(await q('index', `select tablename as obj, indexname, indexdef from pg_indexes where schemaname = 'public'`)),
+    ...(await q('policy', `select tablename as obj, policyname, cmd, roles::text as roles, qual, with_check from pg_policies where schemaname = 'public'`)),
+    ...(await q('trigger', `select r.relname as obj, t.tgname, pg_get_triggerdef(t.oid) as def from pg_trigger t join pg_class r on r.oid = t.tgrelid where not t.tgisinternal and r.relnamespace = 'public'::regnamespace`)),
+    ...(await q('function', `select p.proname as obj, pg_get_function_identity_arguments(p.oid) as args, md5(p.prosrc) as src, p.prosecdef as definer, array_to_string(p.proconfig, ';') as config from pg_proc p where p.pronamespace = 'public'::regnamespace`)),
+    ...(await q('grant', `select table_name as obj, grantee, privilege_type from information_schema.role_table_grants where table_schema = 'public'`)),
+    ...(await q('column grant', `select table_name as obj, column_name, grantee, privilege_type from information_schema.column_privileges where table_schema = 'public'`)),
+    ...(await q('routine grant', `select routine_name as obj, grantee, privilege_type from information_schema.routine_privileges where routine_schema = 'public'`)),
+  ]
+}
+const sortedRows = (rows: CatalogRow[]) => rows.map((r) => JSON.stringify(r)).sort()
+const intelPart = (rows: CatalogRow[]) => sortedRows(rows.filter((r) => String(r.obj).startsWith('intel_')))
+const restPart = (rows: CatalogRow[]) => sortedRows(rows.filter((r) => !String(r.obj).startsWith('intel_')))
+
+const { db: base } = await freshDatabase(path.basename(MIGRATION))
+const withoutIt = await catalog(base)
+check('M0 setup: without the migration there is no Event Intelligence object', intelPart(withoutIt), [])
+const version = Number((await base.query<{ v: string }>(`select current_setting('server_version_num') as v`)).rows[0].v)
+check(`M1 needs Postgres 15 or newer for UNIQUE NULLS NOT DISTINCT; rehearsed on ${Math.floor(version / 10000)}`, version >= 150000 && /NULLS NOT DISTINCT/.test(read(MIGRATION)), true)
+await base.exec(read(MIGRATION))
+const applied = await catalog(base)
+check('M2 it changes nothing that existed: every other table, column, key, index, policy, trigger, function and grant is identical', restPart(applied), restPart(withoutIt))
+check('M3 it creates exactly the eight tables, each with row level security on',
+  applied.filter((r) => r.kind === 'table' && r.obj.startsWith('intel_')).map((r) => `${r.obj}:${r.relkind}:${r.rls}`).sort(),
+  EIGHT.map((t) => `${t}:r:true`))
+await base.exec(read(MIGRATION))
+check('M4 applying it a second time succeeds and changes nothing', intelPart(await catalog(base)), intelPart(applied))
+const intelRowCounts = async () => (await idb.query<{ t: string; n: number }>(EIGHT.map((t) => `select '${t}' as t, count(*)::int as n from public.${t}`).join(' union all '))).rows
+const rowsBeforeRerun = await intelRowCounts()
+const objectsBeforeRerun = intelPart(await catalog(idb))
+await idb.exec(read(MIGRATION))
+check('M4b re-running it on a database full of imports keeps every row and changes no object',
+  [rowsBeforeRerun.every((r) => r.n > 0), await intelRowCounts(), intelPart(await catalog(idb))],
+  [true, rowsBeforeRerun, objectsBeforeRerun])
+
+const tableGrants = (role: string) =>
+  Object.fromEntries(EIGHT.map((t) => [t, applied.filter((r) => r.kind === 'grant' && r.obj === t && r.grantee === role).map((r) => String(r.privilege_type)).sort().join(',')]))
+check('M5 anonymous visitors hold no privilege on any of them', tableGrants('anon'), Object.fromEntries(EIGHT.map((t) => [t, ''])))
+check('M6 signed-in accounts hold exactly the table privileges the feature needs', tableGrants('authenticated'), {
+  intel_companies: 'DELETE,INSERT,SELECT,UPDATE',
+  intel_company_presences: 'DELETE,INSERT,SELECT,UPDATE',
+  intel_company_profiles: 'INSERT,SELECT',
+  intel_event_objectives: 'INSERT,SELECT',
+  intel_events: 'DELETE,INSERT,SELECT,UPDATE',
+  intel_matches: 'SELECT',
+  intel_meeting_targets: 'DELETE,INSERT,SELECT',
+  intel_source_records: 'INSERT,SELECT,UPDATE',
+})
+const columnUpdates = (t: string) =>
+  applied.filter((r) => r.kind === 'column grant' && r.obj === t && r.grantee === 'authenticated' && r.privilege_type === 'UPDATE').map((r) => String(r.column_name))
+check('M7 where accounts may edit their own rows, no id, owner or link column is among what they may change',
+  ['intel_company_profiles', 'intel_event_objectives', 'intel_meeting_targets'].flatMap((t) => [`${t}:${columnUpdates(t).length > 0}`, ...columnUpdates(t).filter((c) => /^id$|_id$/.test(c)).map((c) => `${t}.${c}`)]),
+  ['intel_company_profiles:true', 'intel_event_objectives:true', 'intel_meeting_targets:true'])
+const functions = (await base.query<{ proname: string; definer: boolean; config: string | null; anon: boolean; signedin: boolean }>(`
+  select p.proname, p.prosecdef as definer, array_to_string(p.proconfig, ';') as config,
+         has_function_privilege('anon', p.oid, 'EXECUTE') as anon, has_function_privilege('authenticated', p.oid, 'EXECUTE') as signedin
+  from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'intel\\_%' order by p.proname`)).rows
+check('M8 six check functions: run as the writer, empty search_path, callable by neither visitors nor accounts',
+  functions.map((f) => `${f.proname} definer=${f.definer} ${f.config} anon=${f.anon} accounts=${f.signedin}`),
+  ['intel_companies_merge_check', 'intel_matches_listing_check', 'intel_objectives_event_check', 'intel_owner_unchanged', 'intel_presences_owner_check', 'intel_targets_listing_check']
+    .map((name) => `${name} definer=false search_path="" anon=false accounts=false`))
+const keys = (await base.query<{ src: string; dst: string; def: string }>(`
+  select s.relname as src, d.relname as dst, pg_get_constraintdef(c.oid) as def
+  from pg_constraint c join pg_class s on s.oid = c.conrelid join pg_class d on d.oid = c.confrelid
+  where c.contype = 'f' and (s.relname like 'intel\\_%' or d.relname like 'intel\\_%')`)).rows
+check('M9 every key to an account goes with the account (ON DELETE CASCADE), on all eight tables',
+  [...new Set(keys.filter((k) => k.dst === 'abc_profiles' && /ON DELETE CASCADE/.test(k.def)).map((k) => k.src))].sort(), EIGHT)
+check('M9b goals, matches and targets can only point at a row of the same owner (composite keys)',
+  keys.filter((k) => /FOREIGN KEY \((profile_id|objective_id|match_id), user_id\)/.test(k.def)).map((k) => `${k.src}->${k.dst}`).sort(),
+  ['intel_event_objectives->intel_company_profiles', 'intel_matches->intel_event_objectives', 'intel_meeting_targets->intel_matches'])
+check('M9c nothing outside Event Intelligence has a key into it, so removing it cannot break anything else',
+  keys.filter((k) => !k.src.startsWith('intel_')).map((k) => `${k.src}->${k.dst}`), [])
+
+// The rollback: refuses if something else has come to depend on the feature, and otherwise removes exactly it.
+await base.exec('create view public.ei_rollback_probe as select id from public.intel_events')
+let blocked = ''
+try {
+  await base.exec(read(ROLLBACK))
+} catch (err) {
+  blocked = err instanceof Error ? err.message : String(err)
+  await base.exec('rollback')
+}
+check('M10 the rollback stops, and drops nothing, when something outside the feature depends on it',
+  [/depend/i.test(blocked), intelPart(await catalog(base))], [true, intelPart(applied)])
+await base.exec('drop view if exists public.ei_rollback_probe')
+await base.exec(read(ROLLBACK))
+const rolledBack = await catalog(base)
+check('M11 the rollback removes every Event Intelligence object: tables, keys, policies, triggers, functions, grants', intelPart(rolledBack), [])
+check('M12 and leaves everything else exactly as it was before the migration', restPart(rolledBack), restPart(withoutIt))
+await base.exec(read(ROLLBACK))
+check('M13 running the rollback twice is harmless', intelPart(await catalog(base)), [])
+await base.exec(read(MIGRATION))
+check('M14 the migration applies again after a rollback, identical to the first time', intelPart(await catalog(base)), intelPart(applied))
+check('M15 the rollback lives outside supabase/migrations, so no tool applies it', [fs.existsSync(path.join(ROOT, ROLLBACK)), fs.readdirSync(path.join(ROOT, 'supabase/migrations')).some((f) => /rollback|\.down\.sql$/i.test(f))], [true, false])
 
 // ─────────────────────────── result ───────────────────────────
 

@@ -16,6 +16,7 @@
  *
  * It never connects to Supabase and never calls a CRM.
  */
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
@@ -450,7 +451,62 @@ async function run() {
 
   const migration = read(MIGRATION)
   check('D1 the migration is additive: no drop table/column, no delete, no truncate', /drop\s+table|drop\s+column|\bdelete\s+from|truncate/i.test(migration.replace(/--.*$/gm, '')), false)
-  check('D2 it sorts after every migration that came before it', fs.readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && f !== '20261102120000_planned_events.sql').sort().pop(), path.basename(MIGRATION))
+  /*
+    D2 pins this migration's place in the order: it must run after everything that came before it, so any
+    migration that sorts later has to have been looked at and named here, with the commit that reviewed it. There
+    is no wildcard: an unlisted later migration fails D2.
+
+    Event Intelligence's is also pinned to the exact text that was reviewed (LF line endings, so a Windows
+    checkout hashes the same) and must stay additive. Changing that file is a new review, not a pass: update the
+    hash only together with that review.
+  */
+  const LATER_MIGRATIONS_REVIEWED: Record<string, { reviewedIn: string; sha256?: string }> = {
+    '20261102120000_planned_events.sql': { reviewedIn: '26ef946 owner-planned events' },
+    '20261127120000_event_intelligence_mvp.sql': {
+      reviewedIn: '55fd490 Event Intelligence MVP, flag off',
+      sha256: '30f15328e62493223f83ba4fb85064426e942a4a6d0d7a0c9feb7749b0cc06af',
+    },
+  }
+  const migrationFiles = fs.readdirSync(path.join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()
+  check(
+    'D2 it sorts after every migration that came before it; each later one is a named, reviewed exception',
+    migrationFiles.filter((f) => !(f in LATER_MIGRATIONS_REVIEWED)).pop(),
+    path.basename(MIGRATION)
+  )
+  check(
+    'D2b every reviewed exception exists and really sorts after it: no stale entry, nothing back-dated past it',
+    Object.keys(LATER_MIGRATIONS_REVIEWED).map((f) => migrationFiles.includes(f) && f > path.basename(MIGRATION)),
+    Object.keys(LATER_MIGRATIONS_REVIEWED).map(() => true)
+  )
+  const EI_MIGRATION = '20261127120000_event_intelligence_mvp.sql'
+  // Missing (renamed or back-dated) reads as empty, so D2b and D2c fail cleanly rather than the suite crashing.
+  const eiMigration = migrationFiles.includes(EI_MIGRATION) ? read(`supabase/migrations/${EI_MIGRATION}`) : ''
+  check(
+    'D2c the Event Intelligence migration is exactly the text that was reviewed',
+    createHash('sha256').update(eiMigration).digest('hex'),
+    LATER_MIGRATIONS_REVIEWED[EI_MIGRATION].sha256
+  )
+  const eiStatements = eiMigration.replace(/--.*$/gm, '')
+  const notIntel = (statements: string[]) => statements.filter((s) => !/public\.intel_/i.test(s))
+  check(
+    'D2d and it is additive: it touches only intel_ objects, and drops, deletes or redefines nothing that existed',
+    {
+      dropsTablesOrColumns: /drop\s+(table|column)/i.test(eiStatements),
+      deletesOrTruncates: /\bdelete\s+from|\btruncate\b/i.test(eiStatements),
+      altersOtherTables: notIntel(eiStatements.match(/alter\s+table\s+[\w.]+/gi) ?? []),
+      createsOtherTables: notIntel(eiStatements.match(/create\s+table\s+(?:if\s+not\s+exists\s+)?[\w.]+/gi) ?? []),
+      definesOtherFunctions: notIntel(eiStatements.match(/create\s+(?:or\s+replace\s+)?function\s+[\w.]+/gi) ?? []),
+      policiesTriggersIndexesOrGrantsElsewhere: notIntel(eiStatements.match(/\bon\s+(?:function\s+)?public\.\w+/gi) ?? []),
+    },
+    {
+      dropsTablesOrColumns: false,
+      deletesOrTruncates: false,
+      altersOtherTables: [],
+      createsOtherTables: [],
+      definesOtherFunctions: [],
+      policiesTriggersIndexesOrGrantsElsewhere: [],
+    }
+  )
 
   const db = await database({
     v1: true,

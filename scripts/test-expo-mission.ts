@@ -19,6 +19,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { EVENT_INTELLIGENCE_FLAG, eventIntelligenceEnabled } from '@/lib/event-intelligence/flag'
 
 const ROOT = process.cwd()
 let passed = 0
@@ -189,15 +190,89 @@ function run() {
     []
   )
   /*
-    The release this ships in has no Event Intelligence at all: no pages, no
-    routes, no library. If any of it ever arrives on this branch, this fails —
-    which is the point, because then "the teaser is the only Expo Mission a
-    user can reach" would need checking again rather than assuming.
+    D6 used to say the release had no Event Intelligence code at all, and to
+    fail the day any arrived, so that "the teaser is the only Expo Mission a
+    user can reach" would be checked again rather than assumed. It arrived as a
+    flag-gated MVP (feature/event-intelligence-mvp, 55fd490) and was checked
+    again. These are what that claim actually rests on:
+
+      a. no Expo Mission screen exists anywhere but the teaser;
+      b. Event Intelligence neither links to one nor names one;
+      c. Event Intelligence is off unless the server flag says otherwise;
+      d. the flag is a server decision the browser never sees;
+      e. while it is off, every page and route of the feature refuses;
+      f. the app's only door into it is the flag-gated Events link.
   */
+  const EI_DIRS = ['app/events/intelligence', 'app/api/event-intelligence', 'components/event-intelligence', 'lib/event-intelligence']
+  const filesUnder = (dir: string): string[] =>
+    !exists(dir)
+      ? []
+      : fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) =>
+          entry.isDirectory() ? filesUnder(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]
+        )
+  const eiFiles = EI_DIRS.flatMap(filesUnder).filter((file) => /\.(ts|tsx)$/.test(file))
+  check('D6 setup: the Event Intelligence MVP is present, so the checks below have something to check', eiFiles.length > 20, true)
   check(
-    'D6 the unreleased feature is absent from this release entirely',
-    [exists('app/events/intelligence'), exists('app/api/event-intelligence'), exists('lib/event-intelligence')],
-    [false, false, false]
+    'D6a no Expo Mission screen exists but the teaser: no mission route, no mission component',
+    [
+      ...filesUnder('app').filter((file) => /\/mission(\/|$)/i.test(file)),
+      ...filesUnder('components').filter((file) => /mission/i.test(path.basename(file)) && !TEASER_FILES.includes(file)),
+    ],
+    []
+  )
+  check(
+    'D6b Event Intelligence neither links to a mission screen nor names Expo Mission',
+    eiFiles.filter((file) => /mission/i.test(code(file))),
+    []
+  )
+  const OFF_VALUES = [undefined, '', ' ', '0', 'false', 'off', 'no', 'maybe', 'enabled', 'TRUE!']
+  check(
+    'D6c Event Intelligence is off unless the server flag is set to an explicit yes (and "1" does turn it on)',
+    [
+      OFF_VALUES.map((value) => eventIntelligenceEnabled({ [EVENT_INTELLIGENCE_FLAG]: value })).some(Boolean),
+      eventIntelligenceEnabled({}),
+      eventIntelligenceEnabled({ [EVENT_INTELLIGENCE_FLAG]: '1' }),
+    ],
+    [false, false, true]
+  )
+  check(
+    'D6d the flag is a server decision: not NEXT_PUBLIC_, and no browser component reads it',
+    [
+      EVENT_INTELLIGENCE_FLAG,
+      eiFiles.filter((file) => /^\s*['"]use client['"]/.test(read(file)) && /event-intelligence\/flag|ABC_EVENT_INTELLIGENCE/.test(code(file))),
+      [...filesUnder('app'), ...filesUnder('components'), ...filesUnder('lib')].filter((file) => /NEXT_PUBLIC_ABC_EVENT_INTELLIGENCE/.test(read(file))),
+    ],
+    ['ABC_EVENT_INTELLIGENCE', [], []]
+  )
+  const eiPages = filesUnder('app/events/intelligence').filter((file) => file.endsWith('/page.tsx'))
+  const eiRoutes = filesUnder('app/api/event-intelligence').filter((file) => file.endsWith('/route.ts'))
+  check(
+    'D6e while it is off, every page shows the not-found screen and every route answers 404 before anything else',
+    [
+      eiPages.length > 0 && eiRoutes.length > 0,
+      /if \(!eventIntelligenceEnabled\(\)\) return \{ kind: 'absent' \}/.test(code('lib/event-intelligence/page-context.ts')),
+      eiPages.filter((file) => !(/eventIntelligenceContext\(|eventIntelligenceEnabled\(\)/.test(code(file)) && /notFound\(\)/.test(code(file)))),
+      /if \(!eventIntelligenceEnabled\(\)\)[\s\S]{0,140}status: 404/.test(code('lib/event-intelligence/route-guard.ts')),
+      eiRoutes.filter((file) => {
+        const handlers = [...code(file).matchAll(/export async function (GET|POST|PUT|PATCH|DELETE)\([^)]*\) \{\r?\n([^\n]*)/g)]
+        return handlers.length === 0 || handlers.some((handler) => !/const guard = await requireEventIntelligence\(\)/.test(handler[2]))
+      }),
+    ],
+    [true, true, [], true, []]
+  )
+  const doors = [...filesUnder('app'), ...filesUnder('components'), ...filesUnder('lib')]
+    .filter((file) => /\.(ts|tsx)$/.test(file) && !EI_DIRS.some((dir) => file.startsWith(`${dir}/`)))
+    .filter((file) => /\/events\/intelligence|\/api\/event-intelligence/.test(code(file)))
+  const eventsList = code('components/events/EventsListView.tsx')
+  check(
+    'D6f the only door from the rest of the app is the Events link, rendered only when the server says the flag is on',
+    [
+      doors,
+      /intelligence = false/.test(eventsList),
+      /\{intelligence \? \(\s*<Link\s+href="\/events\/intelligence"/.test(eventsList),
+      /intelligence=\{eventIntelligenceEnabled\(\)\}/.test(code('app/events/page.tsx')),
+    ],
+    [['components/events/EventsListView.tsx'], true, true, true]
   )
 
   // ══════════ E. Navigation and the rest of Home ══════════
