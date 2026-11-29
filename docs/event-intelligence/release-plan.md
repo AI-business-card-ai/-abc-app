@@ -47,38 +47,27 @@ select proname, prosecdef, has_function_privilege('authenticated', oid, 'EXECUTE
 
 ## 2. Staging: what exists today
 
-**No isolated staging database is verified.** What was checked on 2026-11-28:
+**No isolated staging database is verified.** Preview deployments of `abc-card-prod` use the production Supabase project, so **a Preview is not staging**.
 
-- **Vercel `abc-card-prod`:** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` each have a single entry scoped to Production and Preview together. Preview deployments therefore use the same Supabase project as Production. **A Preview is not staging.** Enabling the flag on a Preview would point the feature at the production database.
-- **The other two Vercel projects on this repository** (`abc-app-e45x`, `abc-app-launch-final`) fail to build on every commit, including production b3bffb0. Their database settings were not inspected, because doing so would mean linking those projects locally.
-- **Supabase CLI:** not signed in on this machine, so the organisation's projects could not be listed.
-- **The launch documents** (`docs/launch/owner-launch-runbook.md` B.2, `final-release-checklist.md`) plan a staging Supabase project. Every staging checklist item is still unticked.
-
-**Needed before any staging validation (owner decisions):**
-
-- A separate Supabase project for staging. This may change the Supabase bill; approval required.
-- Its URL and keys.
-- Confirmation that it holds no real customer data.
+The full inventory and the production isolation risks it found are in [staging-setup.md](staging-setup.md), sections 1 and 2.
 
 ## 3. Staging deployment plan (feature on, protection on)
 
-Do none of this without approval.
+Superseded on 2026-11-29 by [staging-setup.md](staging-setup.md), sections 3 to 6:
+- a separate Vercel project, `abc-card-staging`, deploying the staging branch as Preview only;
+- a separate Supabase project;
+- no change to `abc-card-prod`.
 
-1. **Staging database.**
-   1. In the staging Supabase project, apply `supabase/schema.sql`, then every migration in `supabase/migrations` in filename order, as production has them. Use `docs/launch/migration-rehearsal.md` for the older ones.
-   2. Run the section 1 pre-checks, then apply `20261127120000_event_intelligence_mvp.sql`, then run the post-checks.
-2. **Staging branch.**
-   1. Push a branch from `fix/event-intelligence-prerelease-hardening`, for example `staging/event-intelligence`.
-   2. Never point a branch that Production builds from at staging.
-3. **Branch-scoped Vercel variables.** In `abc-card-prod`, under Environment Variables, choose Preview and that git branch only. Set the staging values of `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, plus `ABC_EVENT_INTELLIGENCE=1`. Branch-scoped values override the shared Preview values for that branch only.
-4. **Keep protection on.** Leave Vercel Deployment Protection enabled. Testers sign in to Vercel to reach the deployment.
-5. **Verify before anyone signs in.** Confirm the deployment's client bundle names the staging Supabase host, not the production one: in the browser's network tab, auth requests must go to the staging host. If it shows the production host, stop and remove the flag.
-6. **Supabase Auth on staging.** Add the staging deployment URL to the staging project's Auth redirect URLs, or sign-in links will not return to it.
+The earlier idea of branch-scoped variables in `abc-card-prod` is not recommended. It fails open: any variable not overridden inherits the production credentials Preview holds today.
 
 ## 4. Real-auth test plan (two accounts, staging only)
 
 **Prerequisites**
-- Two test accounts the owner creates and authorises in the **staging** project only: A and B, with non-customer email addresses.
+- Two test accounts the owner creates and authorises in the **staging** project only, after staging passes the isolation check in [staging-setup.md](staging-setup.md) §6.7:
+  - **Owner A:** `ei-staging-owner-a@<a domain the owner controls>`
+  - **Owner B:** `ei-staging-owner-b@<a domain the owner controls>`
+  - Both are created in the staging Auth dashboard as confirmed users. Their passwords are generated and kept in the owner's password manager and are never written in this repository.
+  - No real customer data is used, and both accounts are deleted after testing.
 - No production test users.
 - Two separate browser profiles, plus one phone.
 - The synthetic list below, saved as `exhibitors.csv`. Its companies are invented and its domains are `example` domains.
@@ -99,9 +88,14 @@ Record the result of every step. A step passes only if everything in its "Expect
 
 | # | Who | Do | Expect |
 |---|---|---|---|
+| 0a | A | Sign in at `/login` with email and password | Lands in the app as A. A wrong password is refused |
+| 0b | B | Same, in the second browser profile | Lands in the app as B |
 | 1 | Signed out | Open `/events/intelligence`; POST `/api/event-intelligence/match` | Sent to `/login`; API answers 401 |
 | 2 | A | Events | "Exhibitor matching" link is shown |
 | 3 | A | Import `exhibitors.csv` for "Staging Fair 2027", year 2027 | Preview: "Import 6 companies", a skipped-row notice. After import: "6 exhibitors added" |
+| 3a | A | Duplicates and personal columns | The second Northwind row is counted once, as a duplicate in the file. "Unidentified Stand Co" is skipped. Nothing from "Contact person" or "Email" is stored (query below) |
+| 3b | A | Import the same file again for the same fair | Preview says "6 of these are already in ABC for this event"; result "Nothing new to add · 6 unchanged." |
+| 3c | A | Import the first three rows as "Staging Expo 2028", year 2028, then open the hub | Both fairs are listed with their own counts. Each opens to its own exhibitors. Goals set later on 2027 do not appear on 2028 ("Not set up yet") |
 | 4 | A | Set up (under "Add more detail"). What we do: "We build automated assembly lines for small factories." What we need or buy: "CNC machining, sensors, servo motors". Who we want to meet: "Suppliers of precision parts, sensors and drives for automation". Target industries: "Automation". Countries: "DE, AT, PL". | Saved; the event page offers matching |
 | 5 | A | Run matching | Ranked list. Northwind, Contoso and Lumen are near the top; Woodgrove and Fabrikam are absent. Each row says why |
 | 6 | A | Open "Why ABC suggests" on one match | "From the listing" is separate from "ABC analysis"; the source reads "a list you imported" |
@@ -132,6 +126,10 @@ select count(*) from intel_company_presences p join intel_companies c on c.id = 
   where p.owner_id is distinct from c.owner_id;                                     -- always 0
 select count(*) from intel_matches m join intel_company_presences p on p.id = m.presence_id
   where p.owner_id is not null and p.owner_id <> m.user_id;                         -- always 0
+select count(*) from intel_source_records
+  where snapshot::text ilike any (array['%test.person%', '%test person%']);          -- 0: step 3a, contact columns not stored
+select count(*) from intel_companies
+  where coalesce(description_public, '') ilike any (array['%test.person%', '%test person%']);  -- 0
 ```
 
 Steps 11–14 mirror the automated cross-tab harness (`test/persist-cross-tab-privacy`, run with `npm run test:cross-tab`), which passes locally against a mock. Staging is where they meet real Supabase Auth.
