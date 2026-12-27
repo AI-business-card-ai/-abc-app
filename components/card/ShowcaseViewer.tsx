@@ -92,7 +92,9 @@ export default function ShowcaseViewer({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '14px 16px',
+          // Close stays below the clock, and beside a sideways notch.
+          padding:
+            'calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left))',
           gap: 12,
         }}
       >
@@ -164,7 +166,7 @@ export default function ShowcaseViewer({
         {!single ? <ViewerArrow side="right" onClick={() => go(1)} /> : null}
       </div>
 
-      <div style={{ minHeight: 56, padding: '14px 20px 22px', textAlign: 'center' }}>
+      <div style={{ minHeight: 56, padding: '14px 20px calc(22px + env(safe-area-inset-bottom))', textAlign: 'center' }}>
         {item.caption ? (
           <p
             style={{

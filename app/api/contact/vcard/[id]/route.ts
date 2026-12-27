@@ -3,10 +3,8 @@ import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { createServerSupabase } from '@/lib/supabase'
 import { onVCardSaved } from '@/lib/crm-engine'
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function GET(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const authClient = createRouteHandlerClient()
   const { data: { user } } = await authClient.auth.getUser()
 

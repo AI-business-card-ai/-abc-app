@@ -18,6 +18,7 @@ import AbcLogo from '@/components/brand/AbcLogo'
 import Avatar from '@/components/ui/abc/Avatar'
 import { Skeleton } from '@/components/ui/abc/Bits'
 import { useAppProfile } from '@/lib/hooks/useAppProfile'
+import { useOpensAtTop } from '@/lib/hooks/useOpensAtTop'
 
 type NavItem = { icon: TablerIcon; label: string; path: string }
 
@@ -56,29 +57,32 @@ function isActive(pathname: string, item: NavItem) {
     /profile is still matched because it redirects into /settings.
   */
   if (item.path === '/settings') return pathname.startsWith('/settings') || pathname.startsWith('/profile')
+  // Expo is where the search and the plan of a fair live; it belongs to this item.
+  if (item.path === '/events' && pathname === '/expo') return true
   return pathname === item.path || pathname.startsWith(`${item.path}/`)
 }
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavLink({ item, active, opens }: { item: NavItem; active: boolean; opens: (path: string) => void }) {
   const ItemIcon = item.icon
   // The family name is the one long label; it steps down a size to stay on one line.
   const long = item.label.length > 16
   return (
     <Link
       href={item.path}
+      onClick={() => opens(item.path)}
       aria-current={active ? 'page' : undefined}
       className={`relative flex min-h-[50px] items-center gap-3 rounded-[14px] px-4 transition-colors duration-200 ease-abc abc-focus-ring ${
         long ? 'text-[14px]' : 'text-[16px]'
       } ${
         active
-          ? 'abc-nav-active font-semibold text-[#7a5810]'
-          : 'font-medium text-[#2b2722] hover:bg-[rgba(201,150,40,0.08)] hover:text-abc-text'
+          ? 'abc-nav-active font-semibold text-[var(--abc-nav-active-text)]'
+          : 'font-medium text-[var(--abc-nav-text)] hover:bg-[var(--abc-nav-hover)] hover:text-abc-text'
       }`}
     >
       {active ? (
         <span
           className="absolute -left-[3px] top-1/2 h-7 w-[3px] -translate-y-1/2 rounded-full"
-          style={{ background: 'linear-gradient(180deg, #e2b64e, #a97d1c)' }}
+          style={{ background: 'var(--abc-nav-mark)' }}
           aria-hidden="true"
         />
       ) : null}
@@ -86,7 +90,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         size={23}
         stroke={1.6}
         className="shrink-0"
-        style={{ color: active ? 'var(--abc-gold-accent)' : '#3a352d' }}
+        style={{ color: active ? 'var(--abc-nav-active-icon)' : 'var(--abc-nav-icon)' }}
       />
       <span className="truncate">{item.label}</span>
     </Link>
@@ -96,6 +100,7 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 export default function DesktopSidebar() {
   const pathname = usePathname()
   const { profile, loading } = useAppProfile()
+  const opens = useOpensAtTop()
 
   return (
     <aside className="abc-sidebar fixed bottom-2 left-2 top-2 z-40 flex w-[268px] flex-col overflow-hidden rounded-[26px]">
@@ -110,15 +115,15 @@ export default function DesktopSidebar() {
       <div className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-4">
         <nav className="flex flex-col gap-[7px]" aria-label="Primary">
           {PRIMARY.map((item) => (
-            <NavLink key={item.path} item={item} active={isActive(pathname, item)} />
+            <NavLink key={item.path} item={item} active={isActive(pathname, item)} opens={opens} />
           ))}
         </nav>
 
-        <div className="mx-5 my-5 h-px" style={{ background: 'rgba(201, 150, 40, 0.22)' }} />
+        <div className="mx-5 my-5 h-px" style={{ background: 'var(--abc-nav-rule)' }} />
 
         <nav className="flex flex-col gap-[7px]" aria-label="Secondary">
           {SECONDARY.map((item) => (
-            <NavLink key={item.path} item={item} active={isActive(pathname, item)} />
+            <NavLink key={item.path} item={item} active={isActive(pathname, item)} opens={opens} />
           ))}
         </nav>
       </div>
@@ -145,7 +150,7 @@ export default function DesktopSidebar() {
                   {profile?.fullName || 'ABC'}
                 </span>
                 {profile?.jobTitle ? (
-                  <span className="mt-0.5 block truncate text-[12.5px] font-medium text-[#8f6812]">
+                  <span className="mt-0.5 block truncate text-[12.5px] font-medium text-[var(--abc-nav-role)]">
                     {profile.jobTitle}
                   </span>
                 ) : null}
@@ -157,7 +162,7 @@ export default function DesktopSidebar() {
               </>
             )}
           </span>
-          <IconChevronRight size={18} stroke={1.75} className="shrink-0 text-[#3a352d]" />
+          <IconChevronRight size={18} stroke={1.75} className="shrink-0 text-[var(--abc-nav-icon)]" />
         </Link>
       </div>
     </aside>
@@ -168,7 +173,7 @@ export default function DesktopSidebar() {
 function SidebarWaves() {
   return (
     <svg
-      className="pointer-events-none absolute bottom-[96px] left-0 h-[230px] w-full"
+      className="abc-sidebar-waves pointer-events-none absolute bottom-[96px] left-0 h-[230px] w-full"
       viewBox="0 0 268 230"
       preserveAspectRatio="none"
       fill="none"

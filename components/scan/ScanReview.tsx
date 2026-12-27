@@ -13,6 +13,7 @@ import {
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
 import PlannedEventSelect from '@/components/events/PlannedEventSelect'
+import StandPicker, { type Stand } from '@/components/expo/StandPicker'
 import Button from '@/components/ui/abc/Button'
 import { SectionLabel } from '@/components/ui/abc/Bits'
 import type { ContactCandidate } from '@/lib/scan/candidate'
@@ -34,6 +35,8 @@ export type MeetingContextValue = {
   followUpAt: string | null
   /** Only ever set by the owner choosing an event here. */
   plannedEventId: string | null
+  /** The stand of the plan this person is from. Chosen here, or the one the scan was started from. */
+  stand: Stand | null
 }
 
 const FIELDS: { key: keyof ReviewFields; label: string; icon: TablerIcon; type?: string }[] = [
@@ -75,24 +78,29 @@ export default function ScanReview({
   context,
   onContextChange,
   previewUrl,
+  byHand = false,
   saving,
   error,
   onSave,
   onDiscard,
+  onStand,
 }: {
   fields: ReviewFields
   onFieldsChange: (fields: ReviewFields) => void
   context: MeetingContextValue
   onContextChange: (context: MeetingContextValue) => void
   previewUrl: string | null
+  /** Nothing was captured: the owner is writing it down. */
+  byHand?: boolean
   saving: boolean
   error: string | null
   onSave: () => void
   onDiscard: () => void
+  onStand: (name: string, place: string) => void
 }) {
   // Fields the capture actually produced lead; the rest sit behind a toggle
   // so the screen stays short on a phone.
-  const [showAll, setShowAll] = useState(false)
+  const [showAll, setShowAll] = useState(byHand)
   const [customDate, setCustomDate] = useState(false)
 
   const filled = useMemo(
@@ -123,7 +131,7 @@ export default function ScanReview({
   )
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="m-screen flex flex-col gap-4">
       <header className="flex items-center gap-4">
         {previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -135,10 +143,10 @@ export default function ScanReview({
         ) : null}
         <div className="min-w-0">
           <h1 className="text-[22px] font-bold tracking-tight text-abc-text lg:text-[26px]">
-            Contact captured
+            {byHand ? 'Write it down' : 'Contact captured'}
           </h1>
           <p className="mt-1 text-[13.5px] text-abc-secondary">
-            Check the details, then add where you met.
+            {byHand ? 'A name or a company is enough. The rest can wait.' : 'Check the details, then add where you met.'}
           </p>
         </div>
       </header>
@@ -175,7 +183,7 @@ export default function ScanReview({
           <button
             type="button"
             onClick={() => setShowAll((v) => !v)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded text-[13px] font-semibold text-abc-gold-accent transition-opacity hover:opacity-80 abc-focus-ring"
+            className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 rounded text-[13px] font-semibold text-abc-gold-accent transition-opacity hover:opacity-80 abc-focus-ring"
           >
             {showAll ? 'Hide empty fields' : `Add missing details (${empty.length})`}
             <IconChevronDown
@@ -207,7 +215,14 @@ export default function ScanReview({
 
           <PlannedEventSelect
             value={context.plannedEventId}
-            onChange={(plannedEventId) => onContextChange({ ...context, plannedEventId })}
+            onChange={(plannedEventId) => onContextChange({ ...context, plannedEventId, stand: null })}
+          />
+          <StandPicker
+            eventId={context.plannedEventId}
+            company={fields.company}
+            value={context.stand}
+            onChange={(stand) => onContextChange({ ...context, stand })}
+            onStand={(name, place) => onStand(name, place)}
           />
 
           <label className="block">
@@ -244,7 +259,7 @@ export default function ScanReview({
                     type="button"
                     onClick={() => setFollowUp(preset.days as number)}
                     aria-pressed={active}
-                    className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
+                    className={`min-h-[44px] rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
                       active
                         ? 'border-transparent text-[#1a1205]'
                         : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
@@ -259,7 +274,7 @@ export default function ScanReview({
                 type="button"
                 onClick={() => setCustomDate((v) => !v)}
                 aria-pressed={customDate}
-                className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
+                className={`min-h-[44px] rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
                   customDate
                     ? 'border-transparent text-[#1a1205]'
                     : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
@@ -296,7 +311,7 @@ export default function ScanReview({
           style={{
             background: 'rgba(239, 68, 68, 0.1)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#fca5a5',
+            color: '#9a1f17',
           }}
           role="alert"
         >

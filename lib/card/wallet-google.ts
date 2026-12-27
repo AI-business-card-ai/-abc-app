@@ -94,7 +94,7 @@ function signRs256(payload: Record<string, unknown>, key: string): string {
  * grant. This is the whole of what `google-auth-library` would have been used
  * for here.
  */
-async function getAccessToken(config: GoogleWalletConfig): Promise<string> {
+async function getAccessToken(config: GoogleWalletConfig, signal: AbortSignal): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const assertion = signRs256(
     {
@@ -109,6 +109,7 @@ async function getAccessToken(config: GoogleWalletConfig): Promise<string> {
 
   const res = await fetch(TOKEN_ENDPOINT, {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -162,15 +163,19 @@ export function buildGoogleObject(payload: WalletCardPayload, config: GoogleWall
   }
 }
 
+/** One attempt at a pass: who is asking, and how long the whole of it may take. */
+type Attempt = { token: string; signal: AbortSignal }
+
 async function walletRequest(
-  token: string,
+  attempt: Attempt,
   path: string,
   init: { method: string; body?: unknown }
 ): Promise<Response> {
   return fetch(`${WALLET_API}${path}`, {
     method: init.method,
+    signal: attempt.signal,
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${attempt.token}`,
       'Content-Type': 'application/json',
     },
     ...(init.body ? { body: JSON.stringify(init.body) } : {}),
@@ -185,14 +190,14 @@ async function walletRequest(
  * and tolerant of the race where two owners save at the same moment and the
  * second create comes back as a conflict.
  */
-async function ensureClass(token: string, config: GoogleWalletConfig): Promise<void> {
-  const existing = await walletRequest(token, `/genericClass/${config.classId}`, { method: 'GET' })
+async function ensureClass(attempt: Attempt, config: GoogleWalletConfig): Promise<void> {
+  const existing = await walletRequest(attempt, `/genericClass/${config.classId}`, { method: 'GET' })
   if (existing.ok) return
   if (existing.status !== 404) {
     throw new Error(`google wallet class read failed (${existing.status})`)
   }
 
-  const created = await walletRequest(token, '/genericClass', {
+  const created = await walletRequest(attempt, '/genericClass', {
     method: 'POST',
     body: { id: config.classId },
   })
@@ -209,15 +214,15 @@ async function ensureClass(token: string, config: GoogleWalletConfig): Promise<v
  * already have instead of accumulating one per attempt.
  */
 async function upsertObject(
-  token: string,
+  attempt: Attempt,
   payload: WalletCardPayload,
   config: GoogleWalletConfig
 ): Promise<void> {
   const object = buildGoogleObject(payload, config)
-  const existing = await walletRequest(token, `/genericObject/${object.id}`, { method: 'GET' })
+  const existing = await walletRequest(attempt, `/genericObject/${object.id}`, { method: 'GET' })
 
   if (existing.status === 404) {
-    const created = await walletRequest(token, '/genericObject', { method: 'POST', body: object })
+    const created = await walletRequest(attempt, '/genericObject', { method: 'POST', body: object })
     if (!created.ok && created.status !== 409) {
       throw new Error(`google wallet object create failed (${created.status})`)
     }
@@ -228,7 +233,7 @@ async function upsertObject(
     throw new Error(`google wallet object read failed (${existing.status})`)
   }
 
-  const updated = await walletRequest(token, `/genericObject/${object.id}`, {
+  const updated = await walletRequest(attempt, `/genericObject/${object.id}`, {
     method: 'PATCH',
     body: object,
   })
@@ -262,16 +267,22 @@ export function saveUrlFromJwt(jwt: string): string {
   return `${SAVE_LINK_BASE}${jwt}`
 }
 
+/** Longer than Google ever needs, shorter than a person holds up a phone for. */
+const PATIENCE_MS = 12_000
+
 /**
  * Ensures the class and object exist, then returns the link that saves the
- * pass. Throws rather than returning a link that would fail on Google's side.
+ * pass. Throws rather than returning a link that would fail on Google's side,
+ * and throws when all of it together takes longer than `patience`.
  */
 export async function createGoogleSaveUrl(
   payload: WalletCardPayload,
-  config: GoogleWalletConfig
+  config: GoogleWalletConfig,
+  patience: number = PATIENCE_MS
 ): Promise<string> {
-  const token = await getAccessToken(config)
-  await ensureClass(token, config)
-  await upsertObject(token, payload, config)
+  const signal = AbortSignal.timeout(patience)
+  const attempt: Attempt = { token: await getAccessToken(config, signal), signal }
+  await ensureClass(attempt, config)
+  await upsertObject(attempt, payload, config)
   return saveUrlFromJwt(buildSaveJwt(payload, config))
 }

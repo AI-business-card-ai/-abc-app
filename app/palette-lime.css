@@ -1,0 +1,573 @@
+/* ============================================================
+   ABC CARD V2 — PALETTE 03 LIMETKOVÁ
+   ============================================================
+   The approved palette, by purpose:
+
+     --brand-lime    the brand surface: the site's opening, the card's header
+     --brand-ink     headings, text, icons, main buttons
+     --brand-ground  the ground of the working screens
+     --brand-paper   contacts, forms, the card's body, the ground of a QR code
+
+   The colours themselves are in brand.css. This file is loaded by the routes
+   that wear the palette (home, scan, contacts, d) and applies inside an element
+   that carries data-abc-palette="lime". Everything else keeps globals.css.
+
+   A sheet drawn on <body> stands outside that element, so it carries the
+   attribute itself (paletteOnPage in lib/ui/palette.ts).
+
+   Nothing here may ask the page what it contains: no :root:has(…), no
+   ":has(…) *". With either, a browser restyles the page each time any element
+   is added to it, and on a list of contacts that is felt.
+
+   Two rules hold everywhere here: no white type on lime, and no lime type on
+   white. Lime type and lines appear on --brand-ink only.
+   ============================================================ */
+
+/* ---------- 1. The working screens ---------- */
+
+/* :where, so that a dark area on the same element still has the last word. */
+:where([data-abc-palette='lime']) {
+  color: var(--brand-ink);
+
+  --abc-bg: var(--brand-ground);
+  --abc-card: var(--brand-paper);
+  --abc-raised: var(--brand-well);
+  --abc-border: var(--brand-line);
+  --abc-border-strong: var(--brand-edge);
+
+  --abc-text: var(--brand-ink);
+  --abc-text-secondary: var(--brand-ink-2);
+  --abc-text-muted: var(--brand-ink-3);
+
+  /* What gold did: the filled control, and the accent on icons and edges. */
+  --abc-gold: var(--brand-ink);
+  --abc-on-gold: var(--brand-lime);
+  --abc-gold-accent: var(--brand-ink);
+  --abc-gold-soft: rgba(16, 19, 21, 0.06);
+  --abc-gold-border: rgba(16, 19, 21, 0.22);
+  --abc-gold-glow: none;
+  --abc-gold-ink: var(--brand-ink);
+  --accent-gradient: var(--brand-ink);
+  --border-subtle: var(--brand-well);
+  --glow: none;
+  --glow-strong: none;
+
+  /* Status words sit on white and on the ground at 12px: each clears 4.5:1. */
+  --abc-green: #1d7443;
+  --abc-orange: #a34e08;
+  --abc-today: #a34e08;
+  --abc-upcoming: var(--brand-ink);
+  --abc-overdue: #b3241c;
+
+  --abc-chip-bg: var(--brand-ground);
+  --abc-chip-text: var(--brand-ink);
+  --abc-chip-border: var(--brand-line);
+
+  --abc-ink-strong: var(--brand-ink);
+  --abc-ink-soft: var(--brand-ink-2);
+  --abc-ink-icon: var(--brand-ink);
+  --abc-ink-muted: var(--brand-ink-3);
+  --abc-tint: rgba(16, 19, 21, 0.06);
+  --abc-line-soft: var(--brand-line);
+  --abc-line-hover: var(--brand-edge);
+  --abc-pill-line: var(--brand-edge);
+  --abc-pill-bg: var(--brand-paper);
+  --abc-badge-bg: var(--brand-ink);
+  --abc-badge-ring: var(--brand-lime);
+  --abc-trace: var(--brand-ink);
+
+  /* The lens on Home's Scan card: ink, with the glyph in lime. */
+  --abc-lens-1: #2a3033;
+  --abc-lens-2: var(--brand-ink);
+  --abc-lens-glyph: var(--brand-lime);
+  --abc-lens-ring: var(--brand-ink);
+  --abc-lens-line: var(--brand-edge);
+  --abc-lens-glint: var(--brand-lime);
+
+  --abc-header-bg: rgba(255, 255, 255, 0.94);
+  --abc-tabbar-bg: rgba(255, 255, 255, 0.96);
+  --abc-tab-active-bg: var(--brand-ink);
+  --abc-tab-active-icon: var(--brand-lime);
+  --abc-tab-active-text: var(--brand-paper);
+  --abc-tab-idle: var(--brand-ink-2);
+  --abc-nav-text: var(--brand-ink);
+  --abc-nav-icon: var(--brand-ink);
+  --abc-nav-active-text: var(--brand-paper);
+  --abc-nav-active-icon: var(--brand-lime);
+  --abc-nav-hover: rgba(16, 19, 21, 0.06);
+  --abc-nav-mark: transparent;
+  --abc-nav-rule: var(--brand-line);
+  --abc-nav-role: var(--brand-ink-2);
+
+  /* The mark: ink with a lime face, until the approved logo is supplied. */
+  --abc-mark-edge: var(--brand-ink);
+  --abc-mark-fill: var(--brand-lime);
+  --abc-mark-ink: var(--brand-ink);
+  --abc-qr-ground: var(--brand-ink);
+
+  --abc-form-accent: var(--brand-ink);
+  --abc-form-on-accent: var(--brand-paper);
+  --abc-form-line: var(--brand-edge);
+
+  /* Names that globals.css works out from the ones above, but on :root. */
+  --abc-accent: var(--abc-gold-accent);
+  --abc-link: var(--abc-gold-accent);
+  --bg-primary: var(--abc-bg);
+  --bg-surface: var(--abc-card);
+  --bg-surface-2: var(--abc-raised);
+  --bg-surface-3: var(--abc-border-strong);
+  --text-primary: var(--abc-text);
+  --text-secondary: var(--abc-text-secondary);
+  --text-muted: var(--abc-text-muted);
+  --accent-pink: var(--abc-gold);
+  --accent-turquoise: var(--abc-gold-accent);
+  --border: var(--abc-border);
+}
+
+/*
+  Tailwind's abc-* utilities are literals compiled from tailwind.config.ts, and
+  no variable can re-scope a literal. The dark scopes in globals.css map them
+  back onto the tokens; this does the same for every utility the five screens
+  and their sheets use, including the dark areas inside them.
+*/
+[data-abc-palette='lime'][data-abc-palette] {
+  &.bg-abc-bg,
+  .bg-abc-bg { background-color: var(--abc-bg); }
+  :is(.bg-abc-card, .hover\:bg-abc-card:hover) { background-color: var(--abc-card); }
+  :is(.bg-abc-raised, .hover\:bg-abc-raised:hover) { background-color: var(--abc-raised); }
+  :is(.hover\:bg-abc-raised\/50, .hover\:bg-abc-raised\/60):hover { background-color: var(--abc-tint); }
+  .bg-abc-gold { background-color: var(--abc-gold); }
+  :is(.text-abc-text, .hover\:text-abc-text:hover) { color: var(--abc-text); }
+  .text-abc-secondary { color: var(--abc-text-secondary); }
+  .text-abc-muted { color: var(--abc-text-muted); }
+  .placeholder\:text-abc-muted::placeholder { color: var(--abc-text-muted); }
+  .text-abc-gold { color: var(--abc-gold); }
+  :is(.text-abc-gold-accent, .hover\:text-abc-gold-accent:hover) { color: var(--abc-gold-accent); }
+  .border-abc-border { border-color: var(--abc-border); }
+  .divide-abc-border > :not([hidden]) ~ :not([hidden]) { border-color: var(--abc-border); }
+  .hover\:border-abc-border-strong:hover { border-color: var(--abc-border-strong); }
+  :is(.border-abc-gold-accent, .focus\:border-abc-gold-accent:focus) { border-color: var(--abc-gold-accent); }
+
+  /* Type on a filled control. The components write it as a literal; this is the
+     one place that turns it, so it is lime on ink and ink on lime. */
+  .text-\[\#1a1205\] { color: var(--abc-on-gold); }
+
+  /* The edge of a field has to be findable on its own: 3:1, not a hairline. */
+  :is(input, select, textarea).border-abc-border { border-color: var(--abc-border-strong); }
+}
+
+/* ---------- 2. App chrome ---------- */
+
+[data-abc-palette='lime'][data-abc-palette] {
+  .abc-sidebar {
+    border-color: var(--brand-line);
+    background: var(--brand-paper);
+    box-shadow: none;
+  }
+  .abc-sidebar-waves { display: none; }
+  .abc-sidebar .abc-dash-well {
+    border-color: var(--brand-line);
+    background: var(--brand-ground);
+    box-shadow: none;
+  }
+  .abc-nav-active {
+    background: var(--brand-ink);
+    box-shadow: none;
+  }
+  .abc-motif { background-image: none; }
+  /* Labels are words, not spaced capitals, and a heading looks like one. */
+  .uppercase { text-transform: none; letter-spacing: 0; }
+  main h2.uppercase { font-size: 15px; line-height: 1.3; color: var(--brand-ink); }
+
+  /* The light round a card's edge was gold on ivory. In ink its glow reads as a
+     smudge, so it waits for the pointer or focus and runs without the blur. */
+  .abc-trace { opacity: 0; }
+  .abc-trace-seg[filter] { display: none; }
+  :is(:hover, :focus-within) > .abc-trace { opacity: 1; }
+
+  /* An error is written in a pale red meant for a dark page. */
+  [role='alert']:not(.abc-dark-context *) {
+    color: #9a1f17 !important;
+    animation: m-nudge var(--m-base) var(--ease-move);
+  }
+}
+
+/* A person without a photo is lime with ink initials: it is what the list is scanned by. */
+[data-abc-palette='lime'][data-abc-palette] {
+  .abc-initials.abc-initials { background: var(--brand-lime); box-shadow: none !important; }
+  .abc-initials.abc-initials > span { color: var(--brand-ink); }
+  :is(.abc-home-hero, .abc-app-header, .wk-band) .abc-initials.abc-initials { background: var(--brand-ink); }
+  :is(.abc-home-hero, .abc-app-header, .wk-band) .abc-initials > span { color: var(--brand-lime); }
+}
+
+/* Home opens on lime: the phone's bar and the greeting are one surface. */
+:where([data-abc-screen='home']) { --abc-header-bg: var(--brand-lime); }
+[data-abc-screen='home'][data-abc-screen] .abc-app-header { border-color: transparent; }
+
+/* ---------- 3. Home ---------- */
+
+[data-abc-screen='home'][data-abc-screen] {
+  .abc-home { background-image: none; }
+
+  .abc-home-hero {
+    --abc-ink-soft: #2b3134;
+    --abc-line-soft: rgba(16, 19, 21, 0.24);
+    --abc-bg: var(--brand-lime);
+    margin: -28px -1rem 0;
+    padding: 18px 1rem 24px;
+    border-radius: 0 0 26px 26px;
+    background: var(--brand-lime);
+  }
+  .abc-gold-name {
+    background: none;
+    color: var(--brand-ink);
+    -webkit-text-fill-color: currentColor;
+  }
+
+  /* What a person at a stand needs first. */
+  .abc-quick-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .abc-quick {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: var(--brand-paper);
+    color: var(--brand-ink);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .abc-quick--main {
+    grid-column: 1 / -1;
+    min-height: 68px;
+    border-radius: 20px;
+    background: var(--brand-ink);
+    color: var(--brand-lime);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .abc-quick-count {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: var(--brand-ink);
+    color: var(--brand-paper);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 1024px) { .abc-quick-row { display: none; } }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .abc-quick-row { grid-template-columns: 1.5fr 1fr 1fr; }
+    .abc-quick--main { grid-column: auto; min-height: 60px; }
+    .abc-quick { min-height: 60px; }
+  }
+
+  /* How many are waiting: urgency has a colour, the rest is ink. */
+  .abc-fu-list .rounded-full { box-shadow: none !important; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .abc-fu-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .abc-dash-card {
+    border-color: var(--brand-line);
+    background: var(--brand-paper);
+    box-shadow: 0 1px 2px rgba(16, 19, 21, 0.04);
+  }
+
+  .abc-dash-title { color: var(--brand-ink); }
+  .abc-dash-sub { color: var(--brand-ink-2); }
+  .abc-dash-chevron { color: var(--brand-ink); }
+  .abc-dash-chevron:hover { background: var(--abc-tint); }
+  .abc-dash-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  :is(.abc-dash-well, .abc-eei-glass) {
+    border-color: var(--brand-line);
+    background: var(--brand-ground);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :is(a, button).abc-dash-well:hover { border-color: var(--brand-edge); }
+  .abc-dash-search {
+    border-color: var(--brand-edge);
+    background: var(--brand-paper);
+    box-shadow: none;
+  }
+  .abc-dash-search:focus-within {
+    border-color: var(--brand-ink);
+    box-shadow: 0 0 0 2px var(--brand-ink);
+  }
+  .abc-dash-search input::placeholder { color: var(--brand-ink-3); }
+
+  /* Home's main action: the one filled control on the screen. */
+  .abc-gold-cta {
+    border-color: var(--brand-ink);
+    background: var(--brand-ink);
+    color: var(--brand-lime);
+    box-shadow: none;
+  }
+  .abc-gold-cta:hover { filter: none; background: #262c2f; }
+
+  .abc-showcase {
+    border-color: var(--brand-line);
+    background: var(--brand-ground);
+    box-shadow: none;
+  }
+  .abc-showcase::before,
+  .abc-showcase::after { content: none; }
+  .abc-myabc-action { color: var(--brand-ink); }
+
+  .abc-outline-pill {
+    border-color: var(--brand-edge);
+    background: var(--brand-paper);
+    color: var(--brand-ink);
+  }
+  .abc-outline-pill:hover { background: var(--brand-ground); border-color: var(--brand-ink); }
+  .abc-eei-globe { filter: grayscale(1); opacity: 0.28; }
+}
+/* To both edges of the screen, also beside the notch of a phone held sideways. */
+@media (min-width: 640px) {
+  [data-abc-screen='home'][data-abc-screen] .abc-home-hero {
+    margin-inline: calc(-1.5rem - env(safe-area-inset-left)) calc(-1.5rem - env(safe-area-inset-right));
+    padding-inline: calc(1.5rem + env(safe-area-inset-left)) calc(1.5rem + env(safe-area-inset-right));
+  }
+}
+/* Beside the sidebar's rounded panel the band is a panel too. */
+@media (min-width: 1024px) {
+  [data-abc-screen='home'][data-abc-screen] .abc-home-hero {
+    margin: -12px 0 0;
+    padding: 18px 24px 30px;
+    border-radius: 26px;
+  }
+}
+
+/* A panel coming forward: the same lift, drawn in ink. */
+[data-abc-palette='lime'][data-abc-palette] .abc-lift::after {
+  box-shadow:
+    0 0 0 1px var(--brand-edge),
+    0 16px 30px -18px rgba(16, 19, 21, 0.34);
+}
+
+/* ---------- Contacts, and one contact ---------- */
+
+/* Panels inside a card are the ground colour, a step below the card. */
+:where([data-abc-screen='contact']) { --abc-raised: var(--brand-ground); }
+
+/* Fields and secondary controls are paper with an edge, on every lime work screen: grey read as switched
+   off. Not the chosen scan mode, whose grey is the choice, and not the scanner
+   while its camera runs: those controls stand on the dark panel. */
+:is([data-abc-screen='contacts'], [data-abc-screen='contact'], [data-abc-screen='follow-ups'], [data-abc-screen='my-card'], [data-abc-screen^='work'], [data-abc-screen='scan']:not(:has(video)))[data-abc-screen] main {
+  :is(a, button, select, input, textarea).bg-abc-raised:not([aria-selected], .abc-dark-context *) {
+    border-color: var(--brand-edge);
+    background-color: var(--brand-paper);
+    color: var(--brand-ink);
+  }
+  :is(a, button).bg-abc-raised:not([aria-selected], .abc-dark-context *):hover { border-color: var(--brand-ink); }
+  :is(input, textarea).bg-abc-raised:focus { border-color: var(--brand-ink); }
+  select {
+    appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23101315' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+  }
+}
+
+/* ---------- 4. Dark areas inside the app ---------- */
+
+/*
+  The camera and the full-screen QR stay dark. On the single-card scanner the
+  controls join the viewfinder on one ink panel: the element that holds the
+  viewfinder and its mode row. It is reached by structure because CameraStage
+  is pinned byte-for-byte by the Multi-Card release tests.
+*/
+[data-abc-palette='lime'][data-abc-palette].abc-dark-context,
+[data-abc-palette='lime'][data-abc-palette] :is(
+  .abc-dark-context,
+  .abc-scan-route :has(> video),
+  .abc-scan-route :has(> .abc-scroll-x):has(> div > video)
+) {
+  --abc-bg: var(--brand-ink);
+  --abc-card: var(--brand-night);
+  --abc-raised: var(--brand-night-2);
+  --abc-border: var(--brand-night-edge);
+  --abc-border-strong: var(--brand-night-ink-3);
+  --abc-text: #ffffff;
+  --abc-text-secondary: var(--brand-night-ink-2);
+  --abc-text-muted: var(--brand-night-ink-3);
+  --abc-gold: var(--brand-lime);
+  --abc-on-gold: var(--brand-ink);
+  --abc-gold-accent: var(--brand-lime);
+  --abc-gold-soft: rgba(223, 255, 84, 0.12);
+  --abc-gold-border: rgba(223, 255, 84, 0.4);
+  --abc-link: var(--brand-lime);
+  --abc-tint: rgba(255, 255, 255, 0.08);
+  --abc-overdue: #ff9b8f;
+}
+
+[data-abc-screen='scan'][data-abc-screen] {
+  .abc-scan-route :has(> .abc-scroll-x):has(> div > video) {
+    padding: 8px 8px 12px;
+    border-radius: var(--abc-radius-card);
+    background: var(--brand-ink);
+  }
+  /* The mode row keeps running to the panel's own edge. */
+  .abc-scan-route :has(> div > video) > .abc-scroll-x {
+    margin-inline: -8px;
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
+  }
+  .abc-scan-route :has(> div > video) > .abc-scroll-x + div { padding-inline: 6px; }
+
+  /* The chosen mode carries a tick as well as the fill. */
+  .abc-scan-route :has(> video) ~ .abc-scroll-x button[aria-pressed='true']::before {
+    content: '✓';
+    content: '✓' / '';
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  /*
+    The guide corners: lime, inside an ink outline. On white paper the ink is
+    what shows, on a dark desk the lime is, so one of the two always does.
+    `abc-dark-context` is the Multi-Card camera, full screen and on the page.
+  */
+  :is(.abc-scan-route :has(> video), .abc-scan-route .abc-dark-context) span:is(.border-abc-gold-accent, .border-abc-gold-accent\/80) {
+    width: 34px;
+    height: 34px;
+    border-color: var(--brand-lime);
+    filter:
+      drop-shadow(1.5px 0 0 var(--brand-ink))
+      drop-shadow(-1.5px 0 0 var(--brand-ink))
+      drop-shadow(0 1.5px 0 var(--brand-ink))
+      drop-shadow(0 -1.5px 0 var(--brand-ink));
+
+    &:is(.border-t-2, .border-t-\[3px\]) { border-top-width: 4px; }
+    &:is(.border-b-2, .border-b-\[3px\]) { border-bottom-width: 4px; }
+    &:is(.border-l-2, .border-l-\[3px\]) { border-left-width: 4px; }
+    &:is(.border-r-2, .border-r-\[3px\]) { border-right-width: 4px; }
+  }
+
+  /* The frame ends above the hint, so the two never lie over each other. */
+  .abc-scan-route :has(> video) > .inset-6 { bottom: 62px; }
+
+  /* The camera is ready: the corners close in on the frame, once. */
+  .abc-scan-route :has(> video) .border-abc-gold-accent\/80 { animation: abc-corner-in var(--m-slow) var(--ease-out) backwards; }
+  .abc-scan-route :has(> video) .border-abc-gold-accent\/80:is(.left-0.top-0) { --from: -14px, -14px; }
+  .abc-scan-route :has(> video) .border-abc-gold-accent\/80:is(.right-0.top-0) { --from: 14px, -14px; }
+  .abc-scan-route :has(> video) .border-abc-gold-accent\/80:is(.bottom-0.left-0) { --from: -14px, 14px; }
+  .abc-scan-route :has(> video) .border-abc-gold-accent\/80:is(.bottom-0.right-0) { --from: 14px, 14px; }
+
+  /* The picture is being read: a line passes over it for as long as that takes. */
+  .abc-scan-route .abc-surface:has(.abc-ring-pulse) > img { opacity: 1; }
+  .abc-scan-route .abc-surface:has(> img):has(.abc-ring-pulse)::before {
+    content: '';
+    z-index: 1;
+    flex: none;
+    width: 204px;
+    height: 4px;
+    margin-bottom: -24px; /* its own height and the gap, so it lies on the picture */
+    border-radius: 4px;
+    background: var(--brand-lime);
+    box-shadow: 0 0 0 1.5px var(--brand-ink);
+    animation: abc-read 1.1s var(--ease-move) infinite alternate;
+  }
+  .abc-scan-route .abc-ring-pulse { border-color: var(--brand-ink) !important; }
+
+  /* Saved: the disc arrives and the tick is drawn. */
+  .abc-scan-route .abc-surface > span:has(> .tabler-icon-check) {
+    background: var(--brand-ink) !important;
+    animation: m-pop var(--m-slow) var(--ease-out);
+  }
+  .abc-scan-route .abc-surface > span > .tabler-icon-check { color: var(--brand-lime) !important; }
+  .abc-scan-route .abc-surface > span > .tabler-icon-check path {
+    stroke-dasharray: 22;
+    animation: abc-tick var(--m-slow) 80ms var(--ease-move) backwards;
+  }
+}
+
+@keyframes abc-corner-in { from { opacity: 0; transform: translate(var(--from)); } }
+@keyframes abc-read { to { transform: translateY(124px); } }
+@keyframes abc-tick { from { stroke-dashoffset: 22; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-abc-palette='lime'][data-abc-palette] [role='alert'] { animation: none; }
+  [data-abc-screen='scan'][data-abc-screen] .abc-scan-route {
+    :has(> video) .border-abc-gold-accent\/80,
+    .abc-surface:has(> img):has(.abc-ring-pulse)::before,
+    .abc-surface > span:has(> .tabler-icon-check),
+    .abc-surface > span > .tabler-icon-check path { animation: none; }
+  }
+}
+
+/* ---------- 5. The public card ---------- */
+
+[data-abc-palette='lime'][data-abc-palette] {
+  .interactive:hover {
+    border-color: var(--brand-edge) !important;
+    box-shadow: none !important;
+    background-color: var(--brand-well) !important;
+  }
+  .abc-card-label {
+    font-size: 15px !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--brand-ink) !important;
+  }
+  /* The form a visitor fills in: white fields with an edge. */
+  .m-sheet:has(form) { --abc-raised: var(--brand-paper); }
+
+  .abc-save-bar {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .abc-save-bar button {
+    position: absolute;
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    border-radius: 14px;
+    background: var(--brand-ink);
+    color: var(--brand-paper);
+    font-size: 15.5px;
+    font-weight: 600;
+    box-shadow: 0 0 0 4px var(--brand-paper), 0 14px 30px -10px rgba(16, 19, 21, 0.5);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--m-fast) linear, transform var(--m-base) var(--ease-out), visibility 0s var(--m-base);
+  }
+  .abc-save-bar[data-shown] button {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .abc-card-save:hover { background-color: #262c2f !important; }
+  :is(.interactive, .interactive-primary):focus-visible {
+    border-color: var(--brand-ink) !important;
+    box-shadow: 0 0 0 2px var(--brand-paper), 0 0 0 4px var(--brand-ink) !important;
+  }
+  .interactive-primary:hover:not(:disabled) { box-shadow: none !important; }
+}

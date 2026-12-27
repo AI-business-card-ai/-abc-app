@@ -3,10 +3,8 @@ import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { createServiceClient } from '@/lib/supabase/service'
 import { calculateLeadScore } from '@/lib/crm'
 
-export async function POST(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const supabase = createRouteHandlerClient()
   const { data: { user } } = await supabase.auth.getUser()
 

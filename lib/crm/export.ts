@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabase } from '@/lib/supabase'
 import { getMapping, saveMapping, type MappingKey } from '@/lib/crm/mappings'
 import * as hubspot from '@/lib/crm/providers/hubspot'
@@ -31,13 +32,12 @@ import {
  */
 
 /** Read from the database at export time, never taken from the request. */
-async function loadContactAndEncounter(
+export async function loadContactAndEncounter(
   ownerId: string,
   contactId: string,
-  encounterId: string
+  encounterId: string,
+  supabase: SupabaseClient = createServerSupabase()
 ): Promise<{ contact: ExportContact; encounter: ExportEncounter } | null> {
-  const supabase = createServerSupabase()
-
   const [contactRes, encounterRes] = await Promise.all([
     supabase
       .from('scanned_contacts')

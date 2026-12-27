@@ -3,10 +3,8 @@ import { NextRequest } from 'next/server'
 import { CARD_ACCENT_DEFAULT, LEGACY_CARD_ACCENTS } from '@/lib/card/types'
 import { createServerSupabase } from '@/lib/supabase'
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { slug: string } }
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   try {
     const slug = decodeURIComponent(params.slug || '').trim().toLowerCase()
     const supabase = createServerSupabase()
@@ -86,7 +84,8 @@ export async function GET(
           />
         </div>
       ),
-      { width: 1200, height: 630 }
+      // The default is a year in every cache. A card taken offline has to stop showing at once.
+      { width: 1200, height: 630, headers: { 'Cache-Control': 'no-store' } }
     )
   } catch (err) {
     console.error('[card/og] error:', err)

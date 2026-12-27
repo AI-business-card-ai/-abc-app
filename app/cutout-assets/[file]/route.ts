@@ -53,7 +53,8 @@ async function manifest(): Promise<Manifest> {
   return value
 }
 
-export async function GET(_req: Request, { params }: { params: { file: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ file: string }> }) {
+  const params = await props.params
   const file = params.file
   if (!isCutoutAssetFile(file)) {
     return NextResponse.json({ error: 'Unknown asset.' }, { status: 404 })

@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { userFacingRequestError } from '@/lib/network-error'
 import { SITE_URL } from '@/lib/site'
+import { useDragDismiss } from '@/lib/ui/useDragDismiss'
+import SuccessTick from '@/components/ui/abc/SuccessTick'
 
 type Props = {
   ownerName: string
@@ -28,7 +30,7 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 48,
   background: 'var(--abc-raised)',
-  border: '1px solid #232326',
+  border: '1px solid var(--abc-form-line, #232326)',
   borderRadius: 13,
   padding: '12px 14px',
   color: 'var(--abc-text)',
@@ -38,7 +40,10 @@ const inputStyle: React.CSSProperties = {
   fontFamily: 'inherit',
 }
 
-const ACCENT = '#d9a441'
+/* Purpose variables: a palette may set them (app/palette-lime.css); without one, today's values. */
+const ACCENT = 'var(--abc-form-accent, #d9a441)'
+const ON_ACCENT = 'var(--abc-form-on-accent, #1a1205)'
+const LINE = '1px solid var(--abc-form-line, #232326)'
 
 export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }: Props) {
   const [name, setName] = useState('')
@@ -51,6 +56,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const { panel, handle } = useDragDismiss<HTMLDivElement>(onClose)
 
   if (!open) return null
 
@@ -95,6 +101,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
 
   return (
     <div
+      className="m-scrim"
       role="dialog"
       aria-modal="true"
       aria-label={`Send your details to ${firstName}`}
@@ -106,13 +113,13 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
         alignItems: 'flex-end',
         justifyContent: 'center',
         background: 'rgba(4,4,5,0.72)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
         padding: 16,
       }}
       onClick={onClose}
     >
       <div
+        ref={panel}
+        className="m-sheet"
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
@@ -120,7 +127,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
           maxHeight: '90vh',
           overflowY: 'auto',
           background: 'var(--abc-card)',
-          border: '1px solid #232326',
+          border: LINE,
           borderRadius: 22,
           padding: 20,
           paddingBottom: 'calc(20px + env(safe-area-inset-bottom))',
@@ -128,8 +135,10 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
             'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
         }}
       >
+        <div className="m-grab" {...handle} aria-hidden="true" />
         {success ? (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
+            <SuccessTick className="mx-auto mb-4" />
             <p style={{ color: 'var(--abc-text)', fontSize: 18, fontWeight: 700, margin: '0 0 8px' }}>
               Sent — {firstName} has your details.
             </p>
@@ -144,7 +153,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
                 padding: '0 20px',
                 borderRadius: 13,
                 background: ACCENT,
-                color: '#1a1205',
+                color: ON_ACCENT,
                 fontWeight: 600,
                 textDecoration: 'none',
                 fontSize: 15,
@@ -161,7 +170,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
                 minHeight: 48,
                 marginTop: 10,
                 borderRadius: 13,
-                border: '1px solid #232326',
+                border: LINE,
                 background: 'transparent',
                 color: 'var(--abc-text-secondary)',
                 fontSize: 14,
@@ -263,7 +272,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
                   type="checkbox"
                   checked={gdpr}
                   onChange={(e) => setGdpr(e.target.checked)}
-                  style={{ marginTop: 2, width: 18, height: 18, accentColor: ACCENT }}
+                  style={{ marginTop: 2, width: 18, height: 18, flexShrink: 0, accentColor: ACCENT }}
                 />
                 <span>
                   I agree to share my details with {ownerName} and to them being processed under the{' '}
@@ -275,7 +284,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
               </label>
 
               {error ? (
-                <p style={{ color: '#ef4444', fontSize: 13, margin: 0 }} role="alert">
+                <p key={error} className="m-nudge" style={{ color: '#ef4444', fontSize: 13, margin: 0 }} role="alert">
                   {error}
                 </p>
               ) : null}
@@ -289,7 +298,7 @@ export default function CardExchangeModal({ ownerName, cardSlug, open, onClose }
                   borderRadius: 13,
                   border: 'none',
                   background: ACCENT,
-                  color: '#1a1205',
+                  color: ON_ACCENT,
                   fontWeight: 600,
                   fontSize: 15,
                   cursor: submitting ? 'wait' : 'pointer',

@@ -12,7 +12,6 @@ import {
 } from '@tabler/icons-react'
 import Avatar from '@/components/ui/abc/Avatar'
 import { EventChip } from '@/components/ui/abc/Bits'
-import { dueDateLabel, relativeDay } from '@/lib/format-date'
 import type { ContactCardData } from '@/lib/contacts-view'
 
 const FOLLOW_UP_STYLE: Record<string, { label: string; color: string }> = {
@@ -36,7 +35,7 @@ function FollowUpBadge({ contact }: { contact: ContactCardData }) {
         {style.label}
       </span>
       {contact.followUp === 'upcoming' ? (
-        <span className="text-[12px] text-abc-muted">{dueDateLabel(contact.followUpAt)}</span>
+        <span className="text-[12px] text-abc-muted">{contact.dueOn}</span>
       ) : null}
     </span>
   )
@@ -106,7 +105,7 @@ export default function ContactRow({
               <FollowUpBadge contact={contact} />
               {contact.scannedAt ? (
                 <span className="whitespace-nowrap text-[11.5px] text-abc-muted">
-                  Added {relativeDay(contact.scannedAt)}
+                  Added {contact.added}
                 </span>
               ) : null}
             </div>
@@ -161,7 +160,7 @@ export default function ContactRow({
             ) : null}
             {contact.scannedAt ? (
               <span className="text-[11.5px] text-abc-muted">
-                Added {relativeDay(contact.scannedAt)}
+                Added {contact.added}
               </span>
             ) : null}
           </div>
@@ -198,7 +197,7 @@ export default function ContactRow({
 
         {menuOpen ? (
           <div
-            className="absolute right-0 top-10 z-20 w-[190px] overflow-hidden rounded-inner border border-abc-border bg-abc-card p-1 shadow-abc-raised"
+            className="m-menu absolute right-0 top-10 z-20 w-[190px] overflow-hidden rounded-inner border border-abc-border bg-abc-card p-1 shadow-abc-raised"
             role="menu"
           >
             {confirming ? (
@@ -214,7 +213,7 @@ export default function ContactRow({
                     setConfirming(false)
                     onDelete(contact.id)
                   }}
-                  className="flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] font-semibold transition-colors hover:bg-abc-raised abc-focus-ring"
+                  className="flex min-h-[44px] w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] font-semibold transition-colors hover:bg-abc-raised abc-focus-ring"
                   style={{ color: 'var(--abc-overdue)' }}
                 >
                   <IconTrash size={16} stroke={1.8} />
@@ -224,7 +223,7 @@ export default function ContactRow({
                   type="button"
                   role="menuitem"
                   onClick={() => setConfirming(false)}
-                  className="flex w-full items-center rounded-[10px] px-2.5 py-2 text-left text-[13px] text-abc-secondary transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
+                  className="flex min-h-[44px] w-full items-center rounded-[10px] px-2.5 py-2 text-left text-[13px] text-abc-secondary transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
                 >
                   Cancel
                 </button>
@@ -234,7 +233,7 @@ export default function ContactRow({
                 type="button"
                 role="menuitem"
                 onClick={() => setConfirming(true)}
-                className="flex w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] text-abc-secondary transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
+                className="flex min-h-[44px] w-full items-center gap-2 rounded-[10px] px-2.5 py-2 text-left text-[13px] text-abc-secondary transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
               >
                 <IconTrash size={16} stroke={1.8} />
                 Delete contact

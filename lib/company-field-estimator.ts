@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { TEXT_MODEL } from './ai/models'
 import {
   COMPANY_SIZE_RANGES,
   REVENUE_RANGES,
@@ -147,7 +148,7 @@ Return ONLY JSON:
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: TEXT_MODEL,
       max_tokens: 400,
       messages: [{ role: 'user', content: prompt }],
     })

@@ -1,98 +1,76 @@
 'use client'
 
+import { useId } from 'react'
 import { IconCheck } from '@tabler/icons-react'
-import { CARD_ACCENTS, type CardTheme } from '@/lib/card/types'
+import { THEME_NAMES, accentName, type Patch } from '@/lib/card/editor-draft'
 import type { EditorForm } from '@/lib/card/editor-form'
+import { getCardThemeTokens } from '@/lib/card/theme'
+import { CARD_ACCENTS, type CardTheme } from '@/lib/card/types'
 
-const THEMES: { id: CardTheme; label: string; description: string; swatch: string }[] = [
-  { id: 'graphite', label: 'Graphite', description: 'Dark card', swatch: 'var(--abc-bg)' },
-  { id: 'light', label: 'Light', description: 'Light card', swatch: '#ffffff' },
+const THEMES: { id: CardTheme; says: string }[] = [
+  { id: 'lime', says: 'White card, lime top' },
+  { id: 'light', says: 'White card, your accent' },
+  { id: 'graphite', says: 'Dark card, your accent' },
 ]
 
-/**
- * Appearance applies to the user's public card only — the ABC app itself
- * stays dark and gold regardless of what is chosen here.
- */
-export default function AppearanceSection({
-  form,
-  patch,
-}: {
-  form: EditorForm
-  patch: (patch: Partial<EditorForm>) => void
-}) {
+/** The look of the public card. The app around it stays as it is. */
+export default function AppearanceSection({ form, patch }: { form: EditorForm; patch: (patch: Patch) => void }) {
+  const name = useId()
+  const known = CARD_ACCENTS.some((a) => a.value.toLowerCase() === form.card_accent.toLowerCase())
+  const accents = known ? CARD_ACCENTS : [{ key: 'own', value: form.card_accent, label: accentName(form.card_accent) }, ...CARD_ACCENTS]
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="ed-fields">
       <fieldset>
-        <legend className="text-[12.5px] font-medium text-abc-secondary">Accent</legend>
-        <div className="mt-2.5 flex flex-wrap gap-2.5">
-          {CARD_ACCENTS.map((accent) => {
-            const active = form.card_accent.toLowerCase() === accent.value.toLowerCase()
-            return (
-              <button
-                key={accent.key}
-                type="button"
-                onClick={() => patch({ card_accent: accent.value })}
-                aria-pressed={active}
-                className="flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 ease-abc abc-focus-ring"
-                style={{
-                  background: active ? 'var(--abc-raised)' : 'transparent',
-                  borderColor: active ? accent.value : 'var(--abc-border)',
-                  color: active ? 'var(--abc-text)' : 'var(--abc-text-secondary)',
-                }}
-              >
-                <span
-                  className="h-4 w-4 shrink-0 rounded-full"
-                  style={{ background: accent.value }}
-                  aria-hidden="true"
-                />
-                {accent.label}
-                {active ? <IconCheck size={14} stroke={2.2} aria-hidden="true" /> : null}
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="text-[12.5px] font-medium text-abc-secondary">Card theme</legend>
-        <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+        <legend className="wk-label">Theme</legend>
+        <div className="ed-themes">
           {THEMES.map((theme) => {
-            const active = form.card_theme === theme.id
+            const on = form.card_theme === theme.id
+            const t = getCardThemeTokens(theme.id)
             return (
-              <button
-                key={theme.id}
-                type="button"
-                onClick={() => patch({ card_theme: theme.id })}
-                aria-pressed={active}
-                className="flex items-center gap-3 rounded-inner border p-3 text-left transition-colors duration-200 ease-abc abc-focus-ring"
-                style={{
-                  background: 'var(--abc-raised)',
-                  borderColor: active ? 'var(--abc-gold-border)' : 'var(--abc-border)',
-                }}
-              >
-                <span
-                  className="h-9 w-9 shrink-0 rounded-full border border-abc-border"
-                  style={{ background: theme.swatch }}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0">
-                  <span
-                    className="block text-[13.5px] font-semibold"
-                    style={{ color: active ? 'var(--abc-gold-accent)' : 'var(--abc-text)' }}
-                  >
-                    {theme.label}
-                  </span>
-                  <span className="block text-[11.5px] text-abc-muted">{theme.description}</span>
+              <label key={theme.id} className="ed-theme" data-on={on || undefined}>
+                <input type="radio" name={name} className="sr-only" checked={on} onChange={() => patch({ card_theme: theme.id })} />
+                {/* The card in small, in the theme's own colours. */}
+                <span aria-hidden="true" className="ed-mini" style={{ background: t.bg, borderColor: t.border }}>
+                  <i style={{ background: t.hero }} />
+                  <i style={{ background: t.surface2, borderColor: t.accent ?? form.card_accent }} />
+                  <i style={{ background: t.text }} />
+                  <i style={{ background: t.muted }} />
+                  <i style={{ background: t.action ?? form.card_accent }} />
                 </span>
-              </button>
+                <b>
+                  {THEME_NAMES[theme.id]}
+                  {on ? <IconCheck size={17} stroke={2.6} aria-hidden="true" className="m-pop" /> : null}
+                </b>
+                <small>{theme.says}</small>
+              </label>
             )
           })}
         </div>
       </fieldset>
 
-      <p className="text-[12px] leading-[1.5] text-abc-muted">
-        This changes how your public card looks to visitors. The ABC app stays dark.
-      </p>
+      {form.card_theme === 'lime' ? (
+        <p className="wk-hint" style={{ margin: 0 }}>
+          Lime has its own colours. Your accent, {accentName(form.card_accent).toLowerCase()}, is kept for Light and Graphite.
+        </p>
+      ) : (
+        <fieldset>
+          <legend className="wk-label">Accent</legend>
+          <p className="wk-hint" style={{ marginTop: 2 }}>The main button, the icons and the ring around your photo.</p>
+          <div className="wk-chips">
+            {accents.map((accent) => {
+              const on = form.card_accent.toLowerCase() === accent.value.toLowerCase()
+              return (
+                <button key={accent.key} type="button" onClick={() => patch({ card_accent: accent.value })} aria-pressed={on} className="wk-chip abc-focus-ring">
+                  {on ? <IconCheck size={16} stroke={2.6} aria-hidden="true" className="m-pop" /> : null}
+                  <span className="ed-dot" style={{ background: accent.value }} aria-hidden="true" />
+                  {accent.label}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
     </div>
   )
 }

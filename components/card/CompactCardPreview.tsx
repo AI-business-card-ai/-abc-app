@@ -26,12 +26,18 @@ export default function CompactCardPreview({
 }) {
   const lg = size === 'large'
   const t = getCardThemeTokens(card.theme)
-  const accent = card.accent
+  // The theme's own colours where it has them, as on the public card.
+  const accent = t.accent ?? card.accent
 
   const actions: { key: string; Icon: TablerIcon; label: string }[] = []
   if (card.showPhone && card.phone) actions.push({ key: 'call', Icon: IconPhone, label: 'Call' })
   if (card.showEmail && card.email) actions.push({ key: 'mail', Icon: IconMail, label: 'Email' })
   if (card.showWebsite && card.website) actions.push({ key: 'web', Icon: IconWorld, label: 'Website' })
+  const values: Record<string, string | null | undefined> = {
+    call: card.phone,
+    mail: card.email,
+    web: card.website?.replace(/^https?:\/\/(www\.)?|\/$/g, ''),
+  }
 
   return (
     <div
@@ -48,14 +54,18 @@ export default function CompactCardPreview({
           </p>
         ) : null}
 
-        <div
-          className={`mt-3 flex items-center justify-center rounded-btn font-semibold ${
-            lg ? 'text-[14.5px]' : 'text-[13px]'
-          }`}
-          style={{ background: accent, color: '#1a1205', height: lg ? 48 : 40 }}
-        >
-          Save contact
-        </div>
+        {/*
+          The large one stands on My Card, where it is the owner's card and
+          nothing on it can be pressed. A picture of a button there was pressed.
+        */}
+        {lg ? null : (
+          <div
+            className="mt-3 flex h-10 items-center justify-center rounded-btn text-[13px] font-semibold"
+            style={{ background: t.action ?? card.accent, color: t.onAction }}
+          >
+            Save contact
+          </div>
+        )}
 
         {/*
           A count, not a gallery. This preview exists to be glanced at; eight
@@ -69,7 +79,18 @@ export default function CompactCardPreview({
           </p>
         ) : null}
 
-        {actions.length > 0 ? (
+        {actions.length > 0 && lg ? (
+          <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 border-t pt-2.5" style={{ borderColor: t.border }}>
+            {actions.map((action) => (
+              <li key={action.key} className="flex min-w-0 max-w-full items-center gap-2 text-[14px] leading-[1.35]" style={{ color: t.text }}>
+                <action.Icon size={17} stroke={1.8} className="shrink-0" style={{ color: accent }} aria-hidden="true" />
+                <span className="truncate">{values[action.key]}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {actions.length > 0 && !lg ? (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {actions.map((action) => (
               <span
@@ -84,7 +105,7 @@ export default function CompactCardPreview({
           </div>
         ) : null}
 
-        <div style={{ height: lg ? 20 : 16 }} aria-hidden />
+        <div style={{ height: 16 }} aria-hidden />
       </CardHero>
     </div>
   )

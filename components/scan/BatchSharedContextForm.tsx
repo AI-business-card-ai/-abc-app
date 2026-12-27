@@ -1,7 +1,9 @@
 'use client'
 
+import { IconCheck, IconX } from '@tabler/icons-react'
 import PlannedEventSelect from '@/components/events/PlannedEventSelect'
-import { SectionLabel } from '@/components/ui/abc/Bits'
+import Field from '@/components/ui/abc/Field'
+import { shortDate } from '@/lib/clock'
 import type { BatchSharedContext } from '@/lib/scan/batch'
 
 /**
@@ -13,9 +15,6 @@ import type { BatchSharedContext } from '@/lib/scan/batch'
  * would be a second vocabulary for meetings that the contact screen, follow-ups
  * and CRM export would each have to learn.
  */
-
-const INPUT =
-  'h-11 w-full rounded-inner border border-abc-border bg-abc-raised px-3 text-[16px] text-abc-text outline-none sm:text-[15px] transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent'
 
 const FOLLOW_UP_PRESETS: { label: string; days: number }[] = [
   { label: 'Today', days: 0 },
@@ -61,70 +60,74 @@ export default function BatchSharedContextForm({
     (preset) => value.followUpAt && toDateInput(value.followUpAt) === toDateInput(isoInDays(preset.days))
   )
 
+  const chosenDay = toDateInput(value.followUpAt)
+
   return (
-    <section className="abc-surface p-4 sm:p-5">
-      <SectionLabel>Shared meeting context</SectionLabel>
-      <p className="mt-1.5 text-[13px] leading-[1.55] text-abc-secondary">
+    <section className="wk-panel wk-pad" style={{ margin: 0 }} aria-labelledby="batch-meeting">
+      <h2 id="batch-meeting" className="wk-h2">
+        The meeting
+      </h2>
+      <p className="wk-hint" style={{ marginTop: 4 }}>
         {count === 1
           ? 'Applied to the card you keep.'
           : `Applied to all ${count} contacts you keep. You can add details to any one of them afterwards.`}
       </p>
 
-      <div className="mt-4 flex flex-col gap-3.5">
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-[12px] text-abc-muted">Where you met</span>
-            <input
-              value={value.event}
-              onChange={(e) => set('event', e.target.value)}
-              disabled={disabled}
-              placeholder="Trade fair, conference, meeting"
-              className={INPUT}
-            />
-          </label>
-
-          <label className="block">
-            <span className="mb-1.5 block text-[12px] text-abc-muted">Where</span>
-            <input
-              value={value.location}
-              onChange={(e) => set('location', e.target.value)}
-              disabled={disabled}
-              placeholder="Venue, hall or city"
-              className={INPUT}
-            />
-          </label>
-        </div>
-
+      <div className="mt-4 flex flex-col gap-4">
         {onPlannedEventChange ? (
-          <PlannedEventSelect value={plannedEventId} onChange={onPlannedEventChange} disabled={disabled} />
+          <PlannedEventSelect
+            value={plannedEventId}
+            onChange={onPlannedEventChange}
+            disabled={disabled}
+            labelClassName="wk-label"
+            selectClassName="bc-select"
+          />
         ) : null}
 
-        <label className="block">
-          <span className="mb-1.5 block text-[12px] text-abc-muted">What did you discuss?</span>
-          <textarea
-            value={value.discussed}
-            onChange={(e) => set('discussed', e.target.value)}
+        <div className="bc-two">
+          <Field
+            label="Where you met"
+            value={value.event}
+            onChange={(next) => set('event', next)}
             disabled={disabled}
-            rows={3}
-            placeholder="What the stand was about, what you promised"
-            className="w-full resize-y rounded-inner border border-abc-border bg-abc-raised px-3 py-2.5 text-[16px] leading-[1.5] text-abc-text outline-none sm:text-[15px] transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent"
+            placeholder="Trade fair, conference, meeting"
+            maxLength={200}
+            enterKeyHint="next"
           />
-        </label>
-
-        <label className="block">
-          <span className="mb-1.5 block text-[12px] text-abc-muted">What is the next step?</span>
-          <input
-            value={value.nextAction}
-            onChange={(e) => set('nextAction', e.target.value)}
+          <Field
+            label="Place"
+            value={value.location}
+            onChange={(next) => set('location', next)}
             disabled={disabled}
-            placeholder="Send pricing, share the deck…"
-            className={INPUT}
+            placeholder="Venue, hall or city"
+            maxLength={200}
+            enterKeyHint="next"
           />
-        </label>
+        </div>
 
-        <div>
-          <span className="mb-2 block text-[12px] text-abc-muted">When should you follow up?</span>
-          <div className="flex flex-wrap gap-2">
+        <Field
+          label="What did you discuss?"
+          value={value.discussed}
+          onChange={(next) => set('discussed', next)}
+          disabled={disabled}
+          rows={3}
+          placeholder="What the stand was about, what you promised"
+        />
+
+        <Field
+          label="What is the next step?"
+          value={value.nextAction}
+          onChange={(next) => set('nextAction', next)}
+          disabled={disabled}
+          placeholder="Send pricing, share the deck…"
+          enterKeyHint="done"
+        />
+
+        <div role="group" aria-labelledby="batch-follow-up">
+          <span id="batch-follow-up" className="wk-label">
+            When should you follow up?
+          </span>
+          <div className="wk-chips">
             {FOLLOW_UP_PRESETS.map((preset) => {
               const active = activePreset?.label === preset.label
               return (
@@ -134,24 +137,29 @@ export default function BatchSharedContextForm({
                   disabled={disabled}
                   onClick={() => set('followUpAt', isoInDays(preset.days))}
                   aria-pressed={active}
-                  className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
-                    active
-                      ? 'border-transparent text-[#1a1205]'
-                      : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
-                  }`}
-                  style={active ? { background: 'var(--abc-gold)' } : undefined}
+                  className="wk-chip abc-focus-ring"
                 >
+                  {active ? <IconCheck size={16} stroke={2.4} aria-hidden="true" /> : null}
                   {preset.label}
                 </button>
               )
             })}
+            {/* A day chosen earlier that is none of the four today. */}
+            {chosenDay && !activePreset ? (
+              <span className="wk-chip" data-on="">
+                <IconCheck size={16} stroke={2.4} aria-hidden="true" />
+                {shortDate(chosenDay)}
+              </span>
+            ) : null}
             {value.followUpAt ? (
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => set('followUpAt', null)}
-                className="rounded-full border border-abc-border bg-abc-raised px-3.5 py-2 text-[12.5px] font-medium text-abc-muted transition-colors duration-200 ease-abc hover:text-abc-text abc-focus-ring"
+                className="wk-chip abc-focus-ring"
+                style={{ borderColor: 'transparent', color: 'var(--brand-ink-2)' }}
               >
+                <IconX size={16} stroke={2} aria-hidden="true" />
                 Clear
               </button>
             ) : null}

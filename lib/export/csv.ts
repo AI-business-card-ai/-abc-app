@@ -208,3 +208,8 @@ export function buildRows(
 export function csvFilename(now: Date = new Date()): string {
   return `abc-contacts-${now.toISOString().slice(0, 10)}.csv`
 }
+
+/** Any table, with the same guard, quoting, mark and line endings as the contact export. */
+export function toCsvTable(rows: readonly (readonly string[])[]): string {
+  return '\uFEFF' + rows.map((row) => row.map((value) => quote(guardValue(value, 'text'))).join(',')).join('\r\n') + '\r\n'
+}

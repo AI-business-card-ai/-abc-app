@@ -8,7 +8,7 @@ import GoldTrace from '@/components/dashboard/GoldTrace'
 import Avatar from '@/components/ui/abc/Avatar'
 import { EventChip } from '@/components/ui/abc/Bits'
 import type { DashboardContact } from '@/lib/dashboard-data'
-import { relativeDay } from '@/lib/format-date'
+import { agoOf, type Clock } from '@/lib/clock'
 
 /**
  * CONTACTS: the last three people met, with where — from real rows only.
@@ -21,9 +21,11 @@ import { relativeDay } from '@/lib/format-date'
 export default function ContactsCard({
   contacts,
   total,
+  clock,
 }: {
   contacts: DashboardContact[]
   total: number
+  clock: Clock
 }) {
   const router = useRouter()
   const [query, setQuery] = useState('')
@@ -47,7 +49,7 @@ export default function ContactsCard({
         </header>
 
         <h2 id="home-contacts-title" className="abc-dash-title mt-3.5">
-          CONTACTS
+          Contacts
         </h2>
         <p className="abc-dash-sub mt-1.5">People you met, with context.</p>
 
@@ -65,7 +67,7 @@ export default function ContactsCard({
         ) : (
           <>
             <form role="search" onSubmit={search} className="abc-dash-search mt-4 flex h-[46px] items-center gap-2.5 rounded-full px-4">
-              <IconSearch size={18} stroke={1.75} className="shrink-0 text-[#4a453e]" aria-hidden="true" />
+              <IconSearch size={18} stroke={1.75} className="shrink-0 text-[var(--abc-ink-icon)]" aria-hidden="true" />
               <input
                 type="search"
                 name="q"
@@ -78,24 +80,24 @@ export default function ContactsCard({
               />
             </form>
 
-            <ul className="mt-1.5 flex-1 divide-y divide-[rgba(201,150,40,0.16)]">
+            <ul className="mt-1.5 flex-1 divide-y divide-[var(--abc-line-soft)]">
               {contacts.map((contact) => (
                 <li key={contact.id}>
                   <Link
                     href={`/contacts/${contact.id}`}
-                    className="-mx-2 flex items-start gap-3 rounded-[14px] px-2 py-2.5 transition-colors duration-200 ease-abc hover:bg-[rgba(201,150,40,0.07)] abc-focus-ring"
+                    className="-mx-2 flex items-start gap-3 rounded-[14px] px-2 py-2.5 transition-colors duration-200 ease-abc hover:bg-[var(--abc-tint)] abc-focus-ring"
                   >
                     <Avatar src={contact.photoUrl} name={contact.name} size={42} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[14.5px] font-semibold leading-tight text-[#161412]">
+                        <span className="truncate text-[14.5px] font-semibold leading-tight text-[var(--abc-ink-strong)]">
                           {contact.name}
                         </span>
-                        <span className="shrink-0 text-[11.5px] text-[#756d63]">
-                          {relativeDay(contact.scannedAt)}
+                        <span className="shrink-0 text-[11.5px] text-[var(--abc-ink-muted)]">
+                          {agoOf(contact.scannedAt, clock)}
                         </span>
                       </span>
-                      <span className="mt-1 block truncate text-[12.5px] leading-[1.3] text-[#6a645b]">
+                      <span className="mt-1 block truncate text-[12.5px] leading-[1.3] text-[var(--abc-ink-soft)]">
                         {[contact.role, contact.company].filter(Boolean).join(' • ') || '—'}
                       </span>
                       {contact.eventName ? (
@@ -115,8 +117,8 @@ export default function ContactsCard({
                 <IconChevronRight size={16} stroke={2} />
               </Link>
               <span
-                className="rounded-full px-3 py-1 text-[13px] font-semibold tabular-nums text-[#8a6410]"
-                style={{ background: 'rgba(201, 150, 40, 0.12)' }}
+                className="rounded-full px-3 py-1 text-[13px] font-semibold tabular-nums text-[var(--abc-gold-ink)]"
+                style={{ background: 'var(--abc-tint)' }}
                 aria-label={`${total} contacts in total`}
               >
                 {total}

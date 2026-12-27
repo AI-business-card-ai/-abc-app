@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
 
     if (providerError || !code || !state) {
       // Still consume the state — an aborted attempt must not leave a live binding.
-      consumeOAuthState({ state, provider: 'hubspot' })
+      await consumeOAuthState({ state, provider: 'hubspot' })
 
       if (providerError) logStage('hubspot_returned_error', safeErrorName(providerError))
       else if (!code) logStage('missing_code')
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
       return backTo(request, 'error')
     }
 
-    const validated = consumeOAuthState({ state, provider: 'hubspot' })
+    const validated = await consumeOAuthState({ state, provider: 'hubspot' })
     if (!validated.ok) {
       logStage(STATE_STAGE[validated.reason] ?? 'state_malformed')
       return backTo(request, 'error')

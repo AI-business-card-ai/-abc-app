@@ -19,25 +19,33 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   }, [error])
 
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-12 text-center">
-      <p className="text-[15px] font-semibold text-abc-text">This screen could not be opened</p>
-      <p className="mt-1.5 text-[13px] leading-[1.5] text-abc-secondary">
-        Something went wrong while loading it. Try again, or go back to your home screen.
-      </p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={reset}
-          className="inline-flex h-[48px] items-center justify-center rounded-btn bg-abc-gold px-5 text-[15px] font-semibold text-[#1a1205] transition-[filter] hover:brightness-[1.06] abc-focus-ring"
-        >
-          Try again
-        </button>
-        <Link
-          href="/home"
-          className="inline-flex h-[48px] items-center justify-center rounded-btn border border-abc-border bg-abc-raised px-5 text-[15px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
-        >
-          Go home
-        </Link>
+    <div className="mx-auto flex min-h-[60dvh] w-full max-w-[34rem] flex-col justify-center px-4 py-10">
+      <div
+        className="rounded-[20px] border p-6 sm:p-8"
+        style={{ background: 'var(--brand-paper)', borderColor: 'var(--brand-line)', color: 'var(--brand-ink)', boxShadow: '0 18px 44px rgba(16, 19, 21, 0.08)' }}
+      >
+        <span aria-hidden="true" className="block h-[6px] w-14 -skew-x-[18deg] rounded-[2px]" style={{ background: 'var(--brand-lime)', boxShadow: 'inset 0 0 0 1px var(--brand-ink)' }} />
+        <h1 className="mt-5 text-[24px] font-bold leading-[1.15] tracking-[-0.03em]">This screen could not be opened</h1>
+        <p className="mt-2 text-[16px] leading-[1.5]" style={{ color: 'var(--brand-ink-2)' }}>
+          Something went wrong while loading it. Try again, or go back to your home screen.
+        </p>
+        <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[12px] px-5 text-[16px] font-bold transition-transform active:scale-[.98] abc-focus-ring"
+            style={{ background: 'var(--brand-lime)', color: 'var(--brand-ink)', boxShadow: 'inset 0 0 0 1px var(--brand-ink)' }}
+          >
+            Try again
+          </button>
+          <Link
+            href="/home"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-[12px] border px-5 text-[16px] font-bold transition-transform active:scale-[.98] abc-focus-ring"
+            style={{ borderColor: 'var(--brand-edge)', color: 'var(--brand-ink)' }}
+          >
+            Go home
+          </Link>
+        </div>
       </div>
     </div>
   )

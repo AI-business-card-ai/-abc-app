@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { IconX } from '@tabler/icons-react'
 import Button from '@/components/ui/abc/Button'
 import { useNativeBackHandler } from '@/lib/native/back-handlers'
+import { paletteOnPage } from '@/lib/ui/palette'
 
 /**
  * What Expo Mission will do — information only.
@@ -76,6 +77,7 @@ export default function ExpoMissionInfo({ onClose }: { onClose: () => void }) {
   // inside a transform is sized to that card instead of the screen.
   return createPortal(
     <div
+      {...paletteOnPage()}
       className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-6"
       style={{ background: 'rgba(4,4,5,0.72)' }}
       role="dialog"
@@ -108,7 +110,7 @@ export default function ExpoMissionInfo({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-abc-muted transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
+            className="-mr-1.5 flex h-9 w-9 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-abc-muted transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
           >
             <IconX size={19} stroke={1.9} />
           </button>

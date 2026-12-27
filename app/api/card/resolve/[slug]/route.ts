@@ -15,7 +15,8 @@ import { CARD_PUBLIC_BASE } from '@/lib/card/types'
  * or anything else the owner has stored.
  */
 
-export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   try {
     const identifier = decodeURIComponent(params.slug || '').trim()
     if (!identifier) {

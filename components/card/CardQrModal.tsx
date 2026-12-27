@@ -6,6 +6,10 @@ import { IconCheck, IconCopy, IconDownload, IconX } from '@tabler/icons-react'
 import CardQrImage, { cardPublicUrl, cardQrSrc } from '@/components/card/CardQrImage'
 import { useNativeBackHandler } from '@/lib/native/back-handlers'
 import { SAFE_LEFT, SAFE_RIGHT } from '@/lib/ui/layout'
+import { useDragDismiss } from '@/lib/ui/useDragDismiss'
+import { useModalFocus } from '@/lib/ui/useModalFocus'
+import { useWakeLock } from '@/lib/ui/useWakeLock'
+import { paletteOnPage } from '@/lib/ui/palette'
 
 type Props = {
   slug: string
@@ -26,9 +30,14 @@ type Props = {
 export default function CardQrModal({ slug, open, onClose, name, company }: Props) {
   const [copied, setCopied] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
+  // Pull down to put it away. The code itself never moves on its own once it is up.
+  const { panel, handle } = useDragDismiss<HTMLDivElement>(onClose)
 
   // Android Back closes the QR before it leaves the page underneath.
   useNativeBackHandler(open, onClose)
+  useModalFocus(open, panel)
+  // Held up for minutes at a time.
+  useWakeLock(open)
 
   const cardUrl = cardPublicUrl(slug)
   const shareUrl = `${cardUrl}?src=qr`
@@ -58,33 +67,9 @@ export default function CardQrModal({ slug, open, onClose, name, company }: Prop
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    // Keep the screen on while the QR is being shown. Unsupported browsers
-    // simply skip this — there is no fallback worth faking.
-    let released = false
-    let sentinel: { release: () => Promise<void> } | null = null
-    const wakeLock = (
-      navigator as Navigator & {
-        wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> }
-      }
-    ).wakeLock
-
-    if (wakeLock) {
-      wakeLock
-        .request('screen')
-        .then((lock) => {
-          if (released) void lock.release()
-          else sentinel = lock
-        })
-        .catch(() => {
-          /* denied or unsupported — not an error worth surfacing */
-        })
-    }
-
     return () => {
-      released = true
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previousOverflow
-      void sentinel?.release().catch(() => {})
     }
   }, [open, onClose])
 
@@ -94,13 +79,16 @@ export default function CardQrModal({ slug, open, onClose, name, company }: Prop
   // inside a transform is sized to that card instead of the screen.
   return createPortal(
     <div
+      ref={panel}
+      {...handle}
+      {...paletteOnPage()}
       role="dialog"
       aria-modal="true"
       aria-label="Your card QR code"
-      className="abc-dark-context fixed inset-0 z-[210] flex flex-col"
+      className="abc-dark-context abc-qr-full m-dialog fixed inset-0 z-[210] flex flex-col"
       // Sideways, the notch sits over one edge: keep the close button and the
       // code clear of it. Zero upright.
-      style={{ background: '#000000', paddingLeft: SAFE_LEFT, paddingRight: SAFE_RIGHT }}
+      style={{ background: 'var(--abc-qr-ground, #000000)', touchAction: 'pan-x pinch-zoom', paddingLeft: SAFE_LEFT, paddingRight: SAFE_RIGHT }}
     >
       <header
         className="flex shrink-0 items-center justify-between px-4"
@@ -147,15 +135,15 @@ export default function CardQrModal({ slug, open, onClose, name, company }: Prop
           <button
             type="button"
             onClick={() => void copyLink()}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-btn border border-abc-border bg-abc-raised text-[14px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
+            className="flex h-12 min-h-[44px] flex-1 items-center justify-center gap-2 rounded-btn border border-abc-border bg-abc-raised text-[14px] font-medium text-abc-text m-press hover:border-abc-border-strong abc-focus-ring"
           >
-            {copied ? <IconCheck size={17} stroke={1.9} /> : <IconCopy size={17} stroke={1.8} />}
+            {copied ? <IconCheck size={17} stroke={1.9} className="m-pop" /> : <IconCopy size={17} stroke={1.8} />}
             {copied ? 'Copied' : 'Copy link'}
           </button>
           <a
             href={cardQrSrc(slug, 2048)}
             download={`${slug}-qr.png`}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-btn border border-abc-border bg-abc-raised text-[14px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
+            className="flex h-12 min-h-[44px] flex-1 items-center justify-center gap-2 rounded-btn border border-abc-border bg-abc-raised text-[14px] font-medium text-abc-text m-press hover:border-abc-border-strong abc-focus-ring"
           >
             <IconDownload size={17} stroke={1.8} />
             Print PNG

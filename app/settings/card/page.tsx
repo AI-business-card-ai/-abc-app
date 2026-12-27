@@ -1,9 +1,10 @@
 import CardEditorShell from '@/components/card/CardEditorShell'
+import './editor.css'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'My Card Settings — ABC',
+  title: 'Edit my card — ABC',
 }
 
 /**

@@ -1,13 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   IconAlertTriangle,
   IconArrowBackUp,
   IconArrowLeft,
   IconCameraPlus,
-  IconCheck,
+  IconCloudCheck,
+  IconCloudOff,
   IconDeviceMobileRotated,
   IconLayoutGrid,
   IconPhoto,
@@ -15,6 +16,7 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import Button from '@/components/ui/abc/Button'
+import SuccessTick from '@/components/ui/abc/SuccessTick'
 import BatchCardList from '@/components/scan/BatchCardList'
 import BatchExportPanel from '@/components/scan/BatchExportPanel'
 import BatchSharedContextForm from '@/components/scan/BatchSharedContextForm'
@@ -29,11 +31,16 @@ import {
   useOrientation,
 } from '@/lib/scan/useOrientation'
 import type { ContactCandidate } from '@/lib/scan/candidate'
+import { bodyOf, createKeeper, hasEdits, type Edits, type KeepState } from '@/lib/scan/keep'
+import { checkedIn, forgetOpenBatch, openBatchId, rememberOpenBatch } from '@/lib/scan/open-batch'
+import { countStates, leftOut, mergeBatch, nextToCheck, reviewHeadline, stateOf } from '@/lib/scan/review'
+import { dropDraft, keepDraft, takeDraft } from '@/lib/ui/unsaved'
 import { useNativeBackHandler } from '@/lib/native/back-handlers'
 import { ABOVE_MOBILE_NAV, MOBILE_NAV_HEIGHT, SAFE_TOP } from '@/lib/ui/layout'
 import {
   batchSaveCount,
   emptySharedContext,
+  isActiveBatchItem,
   MAX_BATCH_CARDS,
   MULTI_CARD_IMAGE_POLICY,
   remainingInBatch,
@@ -57,7 +64,18 @@ import {
  * abandoning a batch free, the same property the single-card candidate has.
  */
 
-type Stage = 'capture' | 'detecting' | 'review' | 'saving' | 'saved'
+type Stage = 'opening' | 'capture' | 'detecting' | 'review' | 'saving' | 'saved'
+
+/** A review as it was left, for the moment its screen is opened again. Memory only. */
+type Left = {
+  batch: ScanBatch
+  context: BatchSharedContext
+  plannedEventId: string | null
+  checked: string[]
+  /** What the server had not confirmed. */
+  unsent: Edits
+}
+const LEFT = 'scan-batch'
 
 const DETECT_STEPS = [
   'Finding the cards…',
@@ -108,10 +126,23 @@ type SaveOutcome = {
   stoppedForCredits: boolean
 }
 
-export default function MultiCardClient() {
+export default function MultiCardClient({
+  resume = null,
+  onStage,
+}: {
+  /** A batch named in the address, after a reload or from its own page. */
+  resume?: string | null
+  /** Lets the page drop its own heading once there are cards to check. */
+  onStage?: (stage: Stage) => void
+}) {
   const router = useRouter()
 
-  const [stage, setStage] = useState<Stage>('capture')
+  /*
+    `opening` until the browser has said whether a batch is waiting: the camera
+    must not start, and ask for its permission, for somebody who came back to
+    finish checking.
+  */
+  const [stage, setStage] = useState<Stage>('opening')
   const [batch, setBatch] = useState<ScanBatch | null>(null)
   const [context, setContext] = useState<BatchSharedContext>(emptySharedContext)
   /** Only ever set by the owner choosing an event in the shared context form. */
@@ -129,8 +160,19 @@ export default function MultiCardClient() {
   /** Back was pressed in the full-screen camera; cleared when the phone goes upright or a new capture begins. */
   const [immersiveExited, setImmersiveExited] = useState(false)
 
+  /** Cards the owner looked at and found right. */
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [keep, setKeep] = useState<KeepState>('kept')
+  /** The batch could not be fetched. It is on the server all the same. */
+  const [unopened, setUnopened] = useState<string | null>(null)
+  /** Brought back rather than just photographed. */
+  const [returned, setReturned] = useState(false)
+  const [askNew, setAskNew] = useState(false)
+
   const uploadRef = useRef<HTMLInputElement>(null)
   const undoRef = useRef<HTMLButtonElement>(null)
+  const headRef = useRef<HTMLHeadingElement>(null)
   /*
     Removals and restores, in the order they happened. Each is sent as it is
     made, because a removed card frees its place for the next photo and the
@@ -139,12 +181,32 @@ export default function MultiCardClient() {
   */
   const selectionSync = useRef<Promise<void>>(Promise.resolve())
 
+  /*
+    Corrections and the shared meeting go to the server as they are made, in the
+    same queue as removals, so nothing depends on this screen staying open. Save
+    still carries every card's final state.
+  */
+  const batchRef = useRef<ScanBatch | null>(null)
+  batchRef.current = batch
+  const [keeper] = useState(() =>
+    createKeeper({
+      onState: setKeep,
+      send: (body) => {
+        const id = batchRef.current?.id
+        if (!id) return Promise.resolve(true)
+        const sent = selectionSync.current.then(() => patchBatch(id, body))
+        selectionSync.current = sent.then(() => undefined)
+        return sent
+      },
+    })
+  )
+
   // The camera runs only while capturing, and is released for review and save.
   const cameraActive = stage === 'capture'
   const { videoRef, status, captureFrame } = useCamera(cameraActive)
   const orientation = useOrientation()
 
-  const items = batch?.items ?? []
+  const items = useMemo(() => batch?.items ?? [], [batch])
   const selectedCount = batchSaveCount(items)
   const activeCount = items.filter((item) => item.selected).length
   /*
@@ -195,14 +257,14 @@ export default function MultiCardClient() {
   }, [immersive])
 
   /**
-   * Local edits, applied to state immediately and sent with Save.
+   * Local edits, applied to state immediately.
    *
-   * Deliberately not a request per keystroke. A batch review is ten rows of
-   * eight fields, and PATCHing each one would put the owner's typing at the
-   * mercy of trade-fair wifi; the edits ride along with the save that needs
-   * them, which is also the request that cannot be skipped.
+   * Deliberately not a request per keystroke: trade-fair wifi never stands
+   * between the owner and the field. The keeper sends them when the typing
+   * rests, and Save carries them again.
    */
   const patchItemFields = useCallback((itemId: string, fields: ContactCandidate) => {
+    keeper.note({ fields: { [itemId]: fields } })
     setBatch((current) =>
       current
         ? {
@@ -211,7 +273,12 @@ export default function MultiCardClient() {
           }
         : current
     )
-  }, [])
+  }, [keeper])
+
+  const changeContext = useCallback((next: BatchSharedContext) => {
+    setContext(next)
+    keeper.note({ context: next })
+  }, [keeper])
 
   /*
     Remove and restore are the one edit that is not held back for Save: the
@@ -311,6 +378,7 @@ export default function MultiCardClient() {
   }, [stage])
 
   const patchItemLink = useCallback((itemId: string, linkToExisting: boolean) => {
+    keeper.note({ links: { [itemId]: linkToExisting } })
     setBatch((current) =>
       current
         ? {
@@ -321,6 +389,136 @@ export default function MultiCardClient() {
           }
         : current
     )
+  }, [keeper])
+
+  /** Opens the first card that needs somebody, or the one after `after`. */
+  const showNext = useCallback((after?: string | null, done: ReadonlySet<string> = checked) => {
+    const next = nextToCheck(batchRef.current?.items ?? [], done, after)
+    setOpenId(next)
+    if (next) bringCard(next)
+    return next
+  }, [checked])
+
+  /** The owner looked at this card and it is right as it stands. */
+  const settle = useCallback((itemId: string) => {
+    const done = new Set(checked).add(itemId)
+    setChecked(done)
+    void keeper.flush()
+    const next = showNext(itemId, done)
+    if (!next) requestAnimationFrame(() => headRef.current?.focus({ preventScroll: false }))
+  }, [checked, keeper, showNext])
+
+  /** Cards are on the screen: the first one that needs a look is open. */
+  const review = useCallback((next: ScanBatch, done: ReadonlySet<string>) => {
+    setOpenId(nextToCheck(next.items, done))
+    setStage('review')
+  }, [])
+
+  const openBatch = useCallback(async (id: string) => {
+    setUnopened(null)
+    setStage('opening')
+    let res: Response
+    try {
+      res = await fetch(`/api/scan/batch/${id}`, { cache: 'no-store' })
+    } catch {
+      return setUnopened(id)
+    }
+    const data = await res.json().catch(() => ({}))
+    if (res.status >= 500) return setUnopened(id)
+    const found = data.batch as ScanBatch | undefined
+    // Somebody else's, finished, or empty: there is nothing here to go on with.
+    if (!res.ok || !found || batchSaveCount(found.items) === 0) {
+      forgetOpenBatch()
+      nameBatch(null)
+      return setStage('capture')
+    }
+    setBatch(found)
+    setContext(found.sharedContext)
+    setPlannedEventId(new URLSearchParams(window.location.search).get('event'))
+    setReturned(true)
+    const done = new Set(checkedIn(id))
+    setChecked(done)
+    nameBatch(id, new URLSearchParams(window.location.search).get('event'))
+    review(found, done)
+  }, [review])
+
+  // Back on this screen: what was left in this tab first, then what the server has.
+  const opened = useRef(false)
+  useLayoutEffect(() => {
+    if (opened.current) return
+    opened.current = true
+    const left = takeDraft<Left>(LEFT)
+    if (left && (!resume || resume === left.batch.id)) {
+      const done = new Set(left.checked)
+      batchRef.current = left.batch
+      setBatch(left.batch)
+      setContext(left.context)
+      setPlannedEventId(left.plannedEventId)
+      setChecked(done)
+      setReturned(true)
+      nameBatch(left.batch.id, left.plannedEventId)
+      if (hasEdits(left.unsent)) keeper.note(left.unsent)
+      if (batchSaveCount(left.batch.items) > 0) return review(left.batch, done)
+      return setStage('capture')
+    }
+    const id = resume ?? openBatchId()
+    if (id) void openBatch(id)
+    else setStage('capture')
+  }, [keeper, openBatch, resume, review])
+
+  /*
+    Leaving, in any way. Another screen keeps the review in memory; a closed or
+    hidden page sends what is left, in a request that outlives it.
+  */
+  const now = useRef({ batch, context, plannedEventId, checked, stage })
+  now.current = { batch, context, plannedEventId, checked, stage }
+  useEffect(() => {
+    const send = () => {
+      const [id, unsent] = [batchRef.current?.id, keeper.unsent()]
+      if (id && hasEdits(unsent)) void patchBatch(id, bodyOf(unsent), true)
+    }
+    // Seen again, it tries at once. In between the keeper asks on its own, every few seconds.
+    const onSeen = () => (document.visibilityState === 'hidden' ? send() : void keeper.flush())
+    window.addEventListener('pagehide', send)
+    document.addEventListener('visibilitychange', onSeen)
+    return () => {
+      window.removeEventListener('pagehide', send)
+      document.removeEventListener('visibilitychange', onSeen)
+      const last = now.current
+      const unsent = keeper.unsent()
+      keeper.stop()
+      if (last.batch && last.stage !== 'saved') {
+        keepDraft(LEFT, { ...last, batch: last.batch, checked: Array.from(last.checked), unsent } satisfies Left & { stage: Stage })
+      }
+      send()
+    }
+  }, [keeper])
+
+  // What the server would not take cannot be brought back by it either: the browser asks.
+  const unkept =
+    (stage === 'review' || stage === 'saving') &&
+    (keep !== 'kept' || (batch?.items ?? []).some((item) => isActiveBatchItem(item) && !item.createdContactId && leftOut(item.fields).length > 0))
+  useEffect(() => {
+    if (!unkept) return
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [unkept])
+
+  // Which batch is open, and what was found right in it, outlive a closed app.
+  const openHere = batch && stage !== 'saved' ? batch.id : null
+  useEffect(() => {
+    if (openHere) rememberOpenBatch(openHere, Array.from(checked))
+  }, [checked, openHere])
+
+  useEffect(() => {
+    onStage?.(stage)
+    if (stage === 'review') headRef.current?.focus({ preventScroll: true })
+  }, [onStage, stage])
+
+  const choosePlannedEvent = useCallback((id: string | null) => {
+    setPlannedEventId(id)
+    if (batchRef.current) nameBatch(batchRef.current.id, id)
   }, [])
 
   /** Opens the batch on first use, then reuses it for every later photo. */
@@ -339,7 +537,9 @@ export default function MultiCardClient() {
     }
 
     setBatch(data.batch as ScanBatch)
-    return (data.batch as ScanBatch).id
+    batchRef.current = data.batch as ScanBatch
+    nameBatch(batchRef.current.id)
+    return batchRef.current.id
   }, [batch])
 
   const detect = useCallback(
@@ -368,6 +568,7 @@ export default function MultiCardClient() {
         form.append('image', compressed)
 
         // A card removed a moment ago has to have freed its place first.
+        void keeper.flush()
         await selectionSync.current
 
         const res = await fetch(`/api/scan/batch/${targetId}/detect`, {
@@ -387,14 +588,16 @@ export default function MultiCardClient() {
           throw new Error(data.error || 'Could not read that photo.')
         }
 
-        setBatch(data.batch as ScanBatch)
+        // The new cards are the server's; what was typed on the others stays.
+        const joined = mergeBatch(batchRef.current, data.batch as ScanBatch)
+        setBatch(joined)
         if (data.cappedByPlan) {
           setNotice(
             `Your plan covered ${data.added} of the cards in that photo. See Settings → Plan & Billing.`
           )
         }
         hapticSuccess()
-        setStage('review')
+        review(joined, checked)
       } catch (err) {
         setError(userFacingRequestError(err, 'Could not read that photo.'))
         // A failed photo must not lose the cards already in the batch.
@@ -403,7 +606,7 @@ export default function MultiCardClient() {
         timers.forEach(clearTimeout)
       }
     },
-    [ensureBatch, items.length]
+    [checked, ensureBatch, items.length, keeper, review]
   )
 
   const capture = useCallback(async () => {
@@ -448,7 +651,15 @@ export default function MultiCardClient() {
         throw new Error(data.error || 'Could not save these contacts.')
       }
 
-      setBatch(data.batch as ScanBatch)
+      // A card that was not saved keeps every word, also one the server would not take.
+      const after = mergeBatch(batch, data.batch as ScanBatch)
+      keeper.forget()
+      setBatch(after)
+      if (batchSaveCount(after.items) === 0) {
+        forgetOpenBatch()
+        dropDraft(LEFT)
+        nameBatch(null)
+      }
       setOutcome({
         created: data.created || [],
         failed: data.failed || [],
@@ -462,17 +673,51 @@ export default function MultiCardClient() {
       setError(userFacingRequestError(err, 'Could not save these contacts.'))
       setStage('review')
     }
-  }, [batch, context, plannedEventId])
+  }, [batch, context, keeper, plannedEventId])
 
   const restart = useCallback(() => {
+    keeper.forget()
+    forgetOpenBatch()
+    dropDraft(LEFT)
+    nameBatch(null)
+    setChecked(new Set())
+    setOpenId(null)
+    setReturned(false)
+    setAskNew(false)
     setBatch(null)
+    batchRef.current = null
     setContext(emptySharedContext())
     setPlannedEventId(null)
     setOutcome(null)
     setError(null)
     setNotice(null)
     setStage('capture')
-  }, [])
+  }, [keeper])
+
+  const count = useMemo(() => countStates(items, checked), [items, checked])
+  const undo = removed ? (
+    <div
+      className="bc-undo m-pop"
+      onFocus={() => setHoldUndo(true)}
+      onBlur={() => setHoldUndo(false)}
+      onPointerEnter={() => setHoldUndo(true)}
+      onPointerLeave={() => setHoldUndo(false)}
+    >
+      <span>Card removed</span>
+      <span aria-hidden="true">·</span>
+      <button
+        ref={undoRef}
+        type="button"
+        onClick={undoRemove}
+        disabled={restoreRoom(items) === 0}
+        className="flex h-[44px] items-center gap-1.5 rounded-inner px-2.5 font-semibold underline underline-offset-4 abc-focus-ring disabled:opacity-40"
+      >
+        <IconArrowBackUp size={16} stroke={2} aria-hidden="true" />
+        Undo
+      </button>
+    </div>
+  ) : null
+  const reviewing = (stage === 'review' || stage === 'saving') && batch !== null
 
   return (
     <div className="flex w-full flex-col">
@@ -504,101 +749,124 @@ export default function MultiCardClient() {
 
       {stage === 'detecting' ? <Detecting step={detectStep} /> : null}
 
-      {(stage === 'review' || stage === 'saving') && batch ? (
-        <div className="mt-4 flex flex-col gap-3">
-          <BatchCardList
-            items={items}
-            onFieldsChange={patchItemFields}
-            onSelectedChange={(itemId, selected) =>
-              selected ? restoreCards([itemId]) : removeCard(itemId)
-            }
-            onRestore={restoreCards}
-            onLinkChange={patchItemLink}
-            disabled={stage === 'saving'}
-          />
+      {stage === 'opening' ? <Opening failed={unopened !== null} onRetry={() => unopened && void openBatch(unopened)} onLeave={restart} /> : null}
 
-          <BatchSharedContextForm
-            value={context}
-            onChange={setContext}
-            count={Math.max(selectedCount, 1)}
-            disabled={stage === 'saving'}
-            plannedEventId={plannedEventId}
-            onPlannedEventChange={setPlannedEventId}
-          />
-
-          {remaining > 0 && !blocked ? (
-            <button
-              type="button"
-              onClick={() => setStage('capture')}
-              className="abc-surface flex items-center justify-center gap-2 p-3.5 text-[13.5px] font-semibold text-abc-gold-accent transition-colors duration-200 ease-abc hover:border-abc-border-strong abc-focus-ring"
-            >
-              <IconCameraPlus size={17} stroke={1.8} />
-              Add another photo ({remaining} card{remaining === 1 ? '' : 's'} left)
-            </button>
-          ) : null}
-
-          {/*
-            Every card removed. Nothing to save, and nothing wrong either — the
-            owner can photograph more, or begin a fresh batch.
-          */}
-          {activeCount === 0 && stage === 'review' ? (
-            <button
-              type="button"
-              onClick={restart}
-              className="mx-auto flex h-[44px] items-center px-4 text-[13px] font-medium text-abc-secondary transition-colors duration-200 ease-abc hover:text-abc-text abc-focus-ring rounded-inner"
-            >
-              Start over
-            </button>
-          ) : null}
-
-          {/*
-            Sits above the bottom navigation on a phone, like the editor's save
-            bar, so the count and Undo are on screen while the list scrolls.
-          */}
-          <div
-            className="sticky z-[60] -mx-4 mt-1 border-t border-abc-border bg-abc-bg px-4 py-3 sm:mx-0 sm:rounded-card sm:border sm:px-4 lg:!bottom-0"
-            style={{ bottom: ABOVE_MOBILE_NAV }}
-          >
-            <div aria-live="polite" aria-atomic="true">
-              {removed ? (
-                <div
-                  className="mb-2.5 flex items-center gap-2 rounded-inner border border-abc-border bg-abc-raised py-0.5 pl-3.5 pr-1 text-[13px] text-abc-secondary"
-                  onFocus={() => setHoldUndo(true)}
-                  onBlur={() => setHoldUndo(false)}
-                  onPointerEnter={() => setHoldUndo(true)}
-                  onPointerLeave={() => setHoldUndo(false)}
-                >
-                  <span>Card removed</span>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    ref={undoRef}
-                    type="button"
-                    onClick={undoRemove}
-                    disabled={restoreRoom(items) === 0}
-                    className="flex h-[44px] items-center gap-1.5 rounded-inner px-2.5 font-semibold text-abc-gold-accent transition-colors duration-200 ease-abc hover:bg-abc-card abc-focus-ring disabled:opacity-40"
-                  >
-                    <IconArrowBackUp size={15} stroke={2} aria-hidden="true" />
-                    Undo
-                  </button>
-                </div>
-              ) : null}
-            </div>
-
-            <Button
-              onClick={() => void save()}
-              disabled={stage === 'saving' || selectedCount === 0}
-              size="lg"
-              fullWidth
-            >
-              {stage === 'saving'
-                ? 'Saving…'
-                : selectedCount === 0
-                  ? 'No cards to save'
-                  : `Save ${selectedCount} contact${selectedCount === 1 ? '' : 's'}`}
-            </Button>
-            <p className="mt-2 text-center text-[12px] text-abc-muted">
-              You can add individual details to any contact afterwards.
+      {reviewing ? (
+        <div className="bc-review">
+          <header className="bc-band">
+            <h1 ref={headRef} tabIndex={-1}>{reviewHeadline(count)}</h1>
+            <p>
+              {count.waiting > 0
+                ? 'The rest read well. Open any card to change it.'
+                : count.toSave > 0
+                  ? 'Add the meeting once, then save them all.'
+                  : 'Photograph more, or start over.'}
+              {count.known > 0
+                ? ` ${count.known === 1 ? 'One is' : `${count.known} are`} already in your contacts.`
+                : ''}
             </p>
+            {count.toSave + count.saved > 1 ? <States items={items.filter(isActiveBatchItem).map((item) => stateOf(item, checked))} /> : null}
+          </header>
+
+          <div className="bc-main">
+            <BatchCardList
+              items={items}
+              checked={checked}
+              openId={openId}
+              onOpen={setOpenId}
+              onSettle={settle}
+              onFieldsChange={patchItemFields}
+              onSelectedChange={(itemId, selected) =>
+                selected ? restoreCards([itemId]) : removeCard(itemId)
+              }
+              onRestore={restoreCards}
+              onLinkChange={patchItemLink}
+              disabled={stage === 'saving'}
+            />
+
+            {remaining > 0 && !blocked ? (
+              <button
+                type="button"
+                onClick={() => setStage('capture')}
+                disabled={stage === 'saving'}
+                className="wk-button m-press w-full abc-focus-ring"
+              >
+                <IconCameraPlus size={19} stroke={1.8} aria-hidden="true" />
+                Add another photo ({remaining} card{remaining === 1 ? '' : 's'} left)
+              </button>
+            ) : null}
+
+            {/*
+              Every card removed. Nothing to save, and nothing wrong either — the
+              owner can photograph more, or begin a fresh batch.
+            */}
+            {activeCount === 0 && stage === 'review' ? (
+              <button
+                type="button"
+                onClick={restart}
+                className="mx-auto flex h-[44px] items-center px-4 text-[14px] font-medium text-abc-secondary transition-colors duration-200 ease-abc hover:text-abc-text abc-focus-ring rounded-inner"
+              >
+                Start over
+              </button>
+            ) : returned && stage === 'review' ? (
+              askNew ? (
+                <div className="wk-note" role="group" aria-label="Start a new batch?">
+                  <div>
+                    <p>These {count.toSave === 1 ? 'card is' : `${count.toSave} cards are`} not saved. A new batch leaves them out of your contacts.</p>
+                    <div className="wk-actions" style={{ marginTop: 10 }}>
+                      <button type="button" onClick={restart} className="wk-button m-press abc-focus-ring" data-danger="">Start a new batch</button>
+                      <button type="button" onClick={() => setAskNew(false)} autoFocus className="wk-button m-press abc-focus-ring">Keep these</button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setAskNew(true)} className="wk-link mx-auto text-[14px] abc-focus-ring">
+                  Start a new batch instead
+                </button>
+              )
+            ) : null}
+          </div>
+
+          <div className="bc-side">
+            <BatchSharedContextForm
+              value={context}
+              onChange={changeContext}
+              count={Math.max(selectedCount, 1)}
+              disabled={stage === 'saving'}
+              plannedEventId={plannedEventId}
+              onPlannedEventChange={choosePlannedEvent}
+            />
+
+            {/*
+              Sits above the bottom navigation on a phone, like the editor's save
+              bar, so the count and Undo are on screen while the list scrolls.
+            */}
+            <div className="bc-foot" style={{ bottom: ABOVE_MOBILE_NAV }}>
+              <div aria-live="polite" aria-atomic="true">
+                {undo}
+              </div>
+
+              <div className="bc-acts">
+                {count.waiting > 0 && stage === 'review' ? (
+                  <button type="button" onClick={() => showNext(openId)} className="wk-button m-press abc-focus-ring">
+                    Next to check
+                  </button>
+                ) : null}
+                <Button
+                  onClick={() => void save()}
+                  disabled={stage === 'saving' || selectedCount === 0}
+                  size="lg"
+                  fullWidth
+                >
+                  {stage === 'saving'
+                    ? 'Saving…'
+                    : selectedCount === 0
+                      ? 'No cards to save'
+                      : `Save ${selectedCount} contact${selectedCount === 1 ? '' : 's'}`}
+                </Button>
+              </div>
+              <Kept state={keep} />
+            </div>
           </div>
         </div>
       ) : null}
@@ -607,6 +875,11 @@ export default function MultiCardClient() {
         <SavedStage
           batchId={batch.id}
           outcome={outcome}
+          left={batchSaveCount(batch.items)}
+          onFinish={() => {
+            setOutcome(null)
+            review(batch, checked)
+          }}
           onScanMore={restart}
           onViewContacts={() => router.push('/contacts')}
           onViewBatch={() => router.push(`/batches/${batch.id}`)}
@@ -628,20 +901,101 @@ export default function MultiCardClient() {
   )
 }
 
+/** One revision of the batch. True when the server took it. */
+async function patchBatch(id: string, body: unknown, leaving = false): Promise<boolean> {
+  try {
+    const res = await fetch(`/api/scan/batch/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      keepalive: leaving,
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+/** The address names the batch, so a reload opens it again. Nothing in it is about a person. */
+function nameBatch(id: string | null, event: string | null = null) {
+  if (window.location.pathname !== '/scan') return
+  const query = new URLSearchParams(id ? { batch: id, ...(event ? { event } : {}) } : {}).toString()
+  window.history.replaceState(null, '', query ? `/scan?${query}` : '/scan')
+}
+
+/** The card under the header, its heading in view, wherever the list was. */
+function bringCard(itemId: string) {
+  requestAnimationFrame(() => {
+    const row = document.querySelector<HTMLElement>(`[data-batch-item="${itemId}"]`)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
+    row?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
+  })
+}
+
 function Banner({ tone, text }: { tone: 'error' | 'notice'; text: string }) {
   const error = tone === 'error'
   return (
-    <p
-      className="mt-4 rounded-inner px-3.5 py-3 text-[13.5px]"
-      style={{
-        background: error ? 'rgba(239, 68, 68, 0.1)' : 'rgba(234, 179, 8, 0.1)',
-        border: `1px solid ${error ? 'rgba(239, 68, 68, 0.3)' : 'rgba(234, 179, 8, 0.28)'}`,
-        color: error ? '#fca5a5' : '#e5c07b',
-      }}
-      role={error ? 'alert' : 'status'}
-    >
+    <p className="wk-note mt-4" data-tone={error ? 'bad' : undefined} role={error ? 'alert' : 'status'}>
+      <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
       {text}
     </p>
+  )
+}
+
+/** How far the check is, card by card, in the order they lie in the photo. */
+function States({ items }: { items: ReturnType<typeof stateOf>[] }) {
+  return (
+    <div className="bc-states" aria-hidden="true">
+      {items.map((state, index) => (
+        <i key={index} data-state={state} />
+      ))}
+    </div>
+  )
+}
+
+/** Whether the corrections would survive this phone. */
+function Kept({ state }: { state: KeepState }) {
+  return (
+    <p className="bc-kept" role="status">
+      {state === 'waiting' ? (
+        <>
+          <IconCloudOff size={16} stroke={1.9} aria-hidden="true" />
+          No connection. Your corrections are on this screen and will be sent again. Leave it open.
+        </>
+      ) : state === 'keeping' ? (
+        'Keeping your corrections…'
+      ) : (
+        <>
+          <IconCloudCheck size={16} stroke={1.9} aria-hidden="true" />
+          Corrections are kept
+        </>
+      )}
+    </p>
+  )
+}
+
+function Opening({ failed, onRetry, onLeave }: { failed: boolean; onRetry: () => void; onLeave: () => void }) {
+  if (failed) {
+    return (
+      <div className="wk-note mt-4" data-tone="bad" role="alert">
+        <IconCloudOff size={20} stroke={1.8} aria-hidden="true" />
+        <div>
+          <p>Your cards did not load. They are safe, and nothing was changed.</p>
+          <div className="wk-actions" style={{ marginTop: 10 }}>
+            <button type="button" onClick={onRetry} className="wk-button m-press abc-focus-ring" data-ink="" style={{ margin: 0 }}>Try again</button>
+            <button type="button" onClick={onLeave} className="wk-button m-press abc-focus-ring" style={{ margin: 0 }}>Scan new cards</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="mt-4 flex flex-col gap-3" role="status" aria-label="Opening your cards">
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="m-skeleton block h-[84px] rounded-[20px]" style={{ background: 'var(--brand-well)' }} />
+      ))}
+    </div>
   )
 }
 
@@ -1077,12 +1431,17 @@ function Detecting({ step }: { step: number }) {
 function SavedStage({
   batchId,
   outcome,
+  left,
+  onFinish,
   onScanMore,
   onViewContacts,
   onViewBatch,
 }: {
   batchId: string
   outcome: SaveOutcome
+  /** Cards of this batch that are not contacts yet. */
+  left: number
+  onFinish: () => void
   onScanMore: () => void
   onViewContacts: () => void
   onViewBatch: () => void
@@ -1091,60 +1450,59 @@ function SavedStage({
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <section className="abc-surface flex flex-col items-center px-6 py-10 text-center">
-        <span
-          className="flex h-14 w-14 items-center justify-center rounded-full"
-          style={{ background: 'var(--abc-gold-soft)', border: '1px solid var(--abc-gold-border)' }}
-        >
-          <IconCheck size={26} stroke={2} style={{ color: 'var(--abc-gold-accent)' }} />
-        </span>
-        <h2 className="mt-4 text-[22px] font-bold tracking-tight text-abc-text">
+      <section className="wk-panel bc-saved">
+        {saved > 0 ? <SuccessTick size={56} /> : <IconAlertTriangle size={44} stroke={1.6} aria-hidden="true" />}
+        <h1 tabIndex={-1}>
           {saved} card{saved === 1 ? '' : 's'} saved
-        </h2>
+        </h1>
         {/*
           New people and people met again are counted separately, because they
           are different things and only one of them costs a credit. Saying "10
           contacts saved" when three were already in the book would be claiming
           contacts that were not created.
         */}
-        <p className="mt-1.5 text-[14px] text-abc-secondary">
+        <p>
           {outcome.linkedContacts > 0
             ? `${outcome.newContacts} new contact${outcome.newContacts === 1 ? '' : 's'}, and ${outcome.linkedContacts} meeting${outcome.linkedContacts === 1 ? '' : 's'} added to ${outcome.linkedContacts === 1 ? 'someone' : 'people'} you already had.`
-            : 'They all share the meeting you entered. Open any one to add details of your own.'}
+            : saved > 0
+              ? 'They all share the meeting you entered. You can add individual details to any contact afterwards.'
+              : 'Nothing was lost. The cards are still in this batch.'}
         </p>
 
         {outcome.stoppedForCredits ? (
-          <p
-            className="mt-3 w-full rounded-inner px-3 py-2.5 text-left text-[12.5px] leading-[1.5]"
-            style={{ background: 'rgba(234, 179, 8, 0.1)', border: '1px solid rgba(234, 179, 8, 0.28)', color: '#e5c07b' }}
-          >
+          <p className="wk-note w-full text-left">
+            <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
             You ran out of Smart Scan credits partway through. The remaining cards are still in
             this batch — top up and press Save again to finish.
           </p>
         ) : null}
 
         {outcome.failed.length > 0 ? (
-          <div
-            className="mt-5 w-full rounded-inner p-3 text-left"
-            style={{ background: 'rgba(234, 179, 8, 0.1)', border: '1px solid rgba(234, 179, 8, 0.28)' }}
-          >
-            <p className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: '#e5c07b' }}>
-              <IconAlertTriangle size={14} stroke={2} />
-              {outcome.failed.length} card{outcome.failed.length === 1 ? '' : 's'} still need
-              attention
-            </p>
-            <ul className="mt-1.5 flex flex-col gap-1">
-              {outcome.failed.map((row) => (
-                <li key={row.itemId} className="text-[12.5px] text-abc-secondary">
-                  <span className="text-abc-text">{row.name}</span> — {row.reason}
-                </li>
-              ))}
-            </ul>
+          <div className="wk-note w-full text-left">
+            <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
+            <div>
+              <p className="font-semibold">
+                {outcome.failed.length} card{outcome.failed.length === 1 ? '' : 's'} still need
+                attention
+              </p>
+              <ul className="mt-1 flex flex-col gap-1">
+                {outcome.failed.map((row) => (
+                  <li key={row.itemId}>
+                    <strong className="font-semibold">{row.name}</strong> — {row.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         ) : null}
 
-        <div className="mt-6 flex w-full max-w-[340px] flex-col gap-2">
-          <Button onClick={onViewContacts} size="lg" fullWidth>
+        <div className="mt-2 flex w-full max-w-[340px] flex-col gap-2">
+          {left > 0 ? (
+            <Button onClick={onFinish} size="lg" fullWidth>
+              Finish the other {left === 1 ? 'card' : left}
+            </Button>
+          ) : null}
+          <Button onClick={onViewContacts} variant={left > 0 ? 'surface' : 'gold'} size="lg" fullWidth>
             View contacts
           </Button>
           <Button onClick={onViewBatch} variant="surface" size="lg" fullWidth>
@@ -1156,7 +1514,7 @@ function SavedStage({
         </div>
       </section>
 
-      <BatchExportPanel batchId={batchId} contactCount={saved} />
+      {saved > 0 ? <BatchExportPanel batchId={batchId} contactCount={saved} /> : null}
     </div>
   )
 }

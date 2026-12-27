@@ -1,6 +1,7 @@
 import { createServerComponentClient } from '@/lib/supabase-server'
-import type { CardTheme } from '@/lib/card/types'
-import { bucketFollowUps, type FollowUpBuckets } from '@/lib/followups'
+import { normalizeCardTheme, type CardTheme } from '@/lib/card/types'
+import type { Clock } from '@/lib/clock'
+import { requestClock } from '@/lib/clock-server'
 import { sortForPlanning, toPlannedEvent, type PlannedEvent } from '@/lib/events/planned'
 
 export type DashboardContact = {
@@ -45,7 +46,13 @@ export type DashboardData = {
   firstName: string
   contacts: DashboardContact[]
   contactsTotal: number
-  followUps: FollowUpBuckets
+  /**
+   * When each open follow-up falls due. Dates, not counts: which of them are
+   * today is for the person's own clock to say, and Home stays open past
+   * midnight. Null when they could not be read, so Home does not print zeros.
+   */
+  followUps: string[] | null
+  clock: Clock
   activity: DashboardActivity[]
   card: DashboardCard
   /** The planned events that are happening or next, for the way in to Events. */
@@ -187,9 +194,11 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     }
   })
 
+  const clock = await requestClock()
   // Before the planned events migration this query fails, and Home simply has none to show.
   const events = sortForPlanning(
-    ((plannedRes.error ? [] : plannedRes.data ?? []) as Record<string, unknown>[]).map(toPlannedEvent)
+    ((plannedRes.error ? [] : plannedRes.data ?? []) as Record<string, unknown>[]).map(toPlannedEvent),
+    clock.day
   )
 
   return {
@@ -199,7 +208,8 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     opportunities: pipelineRes.error ? null : pipelineRes.count ?? 0,
     contacts,
     contactsTotal: countRes.count ?? contacts.length,
-    followUps: bucketFollowUps(dueRes.data ?? []),
+    followUps: dueRes.error ? null : (dueRes.data ?? []).map((row) => String(row.next_action_date)),
+    clock,
     activity,
     card: {
       fullName: profile?.full_name || 'Your name',
@@ -212,8 +222,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
       website: profile?.website || null,
       location: profile?.location || null,
       accent: profile?.card_accent || '#d9a441',
-      // Same rule the public card uses: anything that is not 'light' is graphite.
-      theme: profile?.card_theme === 'light' ? 'light' : 'graphite',
+      theme: normalizeCardTheme(profile?.card_theme),
       slug: profile?.card_slug || null,
       published: Boolean(profile?.card_published),
     },

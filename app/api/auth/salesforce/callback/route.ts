@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
 
     if (providerError || !code || !state) {
       // Still consume the state — an aborted attempt must not leave a live binding.
-      consumeOAuthState({ state, provider: 'salesforce' })
+      await consumeOAuthState({ state, provider: 'salesforce' })
 
       if (providerError) logStage('salesforce_returned_error', safeErrorName(providerError))
       else if (!code) logStage('missing_code')
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
       return backTo(request, 'error')
     }
 
-    const validated = consumeOAuthState({ state, provider: 'salesforce' })
+    const validated = await consumeOAuthState({ state, provider: 'salesforce' })
     if (!validated.ok) {
       logStage(STATE_STAGE[validated.reason] ?? 'state_malformed')
       return backTo(request, 'error')

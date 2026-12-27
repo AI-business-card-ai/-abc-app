@@ -1,0 +1,190 @@
+/* ============================================================
+   THE WORK SCREENS: settings, events, a scanned batch, the card
+   ============================================================
+   What they share: a band that says the state, panels of rows, fields, one save
+   bar. A row says what it is and what it is set to, so most visits end without
+   opening it. Colours come from brand.css, movement from motion.css.
+   Loaded by the routes that use it, after palette-lime.css.
+   ============================================================ */
+
+.wk { width: 100%; max-width: 1240px; margin-inline: auto; padding: 28px 1rem 40px; color: var(--brand-ink); }
+.wk h1 { font-size: clamp(27px, 7.6vw, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -0.026em; text-wrap: balance; overflow-wrap: anywhere; outline: none; }
+.wk-lede { margin-top: 7px; font-size: 15px; line-height: 1.45; color: var(--brand-ink-2); overflow-wrap: anywhere; }
+.wk-h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.wk-back {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0 2px -6px; padding: 0 12px 0 4px;
+  border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--brand-ink-2);
+}
+.wk-back:hover { color: var(--brand-ink); }
+
+/* ---------- The band ---------- */
+
+:where([data-abc-screen='work-settings'], [data-abc-screen='work-events'], [data-abc-screen='work-event'], [data-abc-screen='work-card']) { --abc-header-bg: var(--brand-lime); }
+:is([data-abc-screen='work-settings'], [data-abc-screen='work-events'], [data-abc-screen='work-event'], [data-abc-screen='work-card'])[data-abc-screen] .abc-app-header.border-abc-border { border-color: transparent; }
+
+.wk-band { margin: -28px -1rem 0; padding: 14px 1rem 20px; border-radius: 0 0 26px 26px; background: var(--brand-lime); color: var(--brand-ink); }
+.wk-band .wk-lede { color: #2b3134; }
+.wk-band .wk-back { margin-top: -6px; color: #2b3134; }
+
+/* ---------- Panels and rows ---------- */
+
+.wk-group { margin-top: 26px; }
+.wk-panel { margin-top: 10px; border-radius: 22px; background: var(--brand-paper); box-shadow: 0 0 0 1px var(--brand-line); }
+.wk-pad { padding: 16px; }
+.wk-row {
+  position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 2px 14px;
+  width: 100%; min-height: 66px; padding: 11px 14px 11px 16px; border-radius: 22px; text-align: left;
+}
+.wk-row + .wk-row::before { content: ''; position: absolute; top: 0; right: 16px; left: 54px; height: 1px; background: var(--brand-line); }
+.wk-row > svg:last-child { color: var(--brand-ink-3); }
+.wk-row b, .wk-name { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.wk-row small, .wk-value { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--brand-ink-2); overflow-wrap: anywhere; }
+@media (hover: hover) { :is(a, button).wk-row:hover { background: var(--brand-ground); } }
+:is(a, button).wk-row:active { background: var(--brand-well); }
+.wk-row:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -3px; }
+.wk-row[data-danger] { color: #9a1f17; }
+
+/* A state: its icon and its word first, its colour last. */
+.wk-state { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--brand-ink-2); white-space: nowrap; }
+.wk-state[data-tone='good'] { color: var(--abc-green); }
+.wk-state[data-tone='warn'] { color: #7a4a00; }
+.wk-state[data-tone='bad'] { color: var(--abc-overdue); }
+
+.wk-note { display: flex; gap: 10px; padding: 13px 14px; border-radius: 16px; background: var(--brand-well); font-size: 14.5px; line-height: 1.45; }
+.wk-note > svg { flex: none; margin-top: 1px; }
+.wk-note[data-tone='bad'] { background: #fbeae7; color: #7d1710; }
+.wk-note[data-tone='lime'] { background: var(--brand-lime); color: var(--brand-ink); }
+.wk-note a, .wk-note button, .wk-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.wk-note button { min-height: 44px; margin: -11px 0; padding-inline: 4px; }
+.wk-link, .wk-value a { display: inline-flex; align-items: center; min-height: 44px; }
+.wk-value a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* A field reached with Tab or from an error stops clear of the header and the save bar. */
+.wk :is(input, textarea, select) { scroll-margin-block: 84px 170px; }
+
+/* A second control: paper with an edge that can be found. */
+.wk-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px;
+  border: 1px solid var(--brand-edge); border-radius: 13px; background: var(--brand-paper); font-size: 15px; font-weight: 600; color: var(--brand-ink);
+}
+.wk-button:hover { border-color: var(--brand-ink); }
+.wk-button:disabled { opacity: 0.5; }
+.wk-button[data-danger] { border-color: #c98a84; color: #9a1f17; }
+.wk-button[data-danger='full'] { border-color: #9a1f17; background: #9a1f17; color: #fff; }
+.wk-button[data-ink] { border-color: var(--brand-ink); background: var(--brand-ink); color: var(--brand-lime); }
+.wk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* ---------- Fields ---------- */
+
+.wk-label { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--brand-ink); }
+.wk-hint { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--brand-ink-2); }
+.wk-wrong { display: flex; gap: 6px; margin-top: 7px; font-size: 14px; font-weight: 500; line-height: 1.4; color: #9a1f17; }
+.wk-wrong svg { flex: none; margin-top: 1px; }
+.wk-box {
+  display: flex; align-items: center; margin-top: 7px; border: 1px solid var(--brand-edge); border-radius: 14px; background: var(--brand-paper);
+  transition: border-color var(--m-fast) linear, box-shadow var(--m-fast) linear;
+}
+.wk-box:hover { border-color: var(--brand-ink-2); }
+.wk-box:focus-within { border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink); }
+.wk-box[data-wrong] { border-color: #9a1f17; }
+.wk-box[data-wrong]:focus-within { box-shadow: 0 0 0 1px #9a1f17; }
+/* 16px: with less, an iPhone zooms the page when the field is tapped. */
+.wk-box :is(input, textarea, select) { width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 14px; background: transparent; font-size: 16px; color: var(--brand-ink); outline: none; }
+.wk-box textarea { display: block; padding-block: 12px; line-height: 1.5; resize: vertical; }
+.wk-box ::placeholder { color: var(--brand-ink-3); opacity: 1; }
+.wk-box > span { flex: none; padding-left: 14px; font-size: 15px; color: var(--brand-ink-2); }
+.wk-box > span + input { padding-left: 2px; }
+
+/* One of several. The chosen one is filled and carries a tick. */
+.wk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.wk-chip {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 15px; border: 1px solid var(--brand-edge); border-radius: 99px;
+  background: var(--brand-paper); font-size: 15px; font-weight: 500; color: var(--brand-ink); transition: background-color var(--m-fast) linear, color var(--m-fast) linear, border-color var(--m-fast) linear;
+}
+.wk-chip:hover { border-color: var(--brand-ink); }
+.wk-chip:has(:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.wk-chip:is([aria-pressed='true'], [aria-checked='true'], [data-on]) { border-color: var(--brand-ink); background: var(--brand-ink); color: var(--brand-lime); font-weight: 600; }
+.wk-chip svg { flex: none; margin-left: -3px; }
+
+.wk-switch { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 44px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--brand-ink-2); }
+.wk-switch > i { position: relative; width: 50px; height: 30px; border: 1px solid var(--brand-edge); border-radius: 99px; background: var(--brand-well); transition: background-color var(--m-fast) linear, border-color var(--m-fast) linear; }
+.wk-switch > i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 99px; background: var(--brand-ink-3); transition: transform var(--m-base) var(--ease-out), background-color var(--m-fast) linear; }
+.wk-switch[aria-checked='true'] { color: var(--brand-ink); }
+.wk-switch[aria-checked='true'] > i { border-color: var(--brand-ink); background: var(--brand-ink); }
+.wk-switch[aria-checked='true'] > i::after { background: var(--brand-lime); transform: translateX(20px); }
+.wk-switch > span { min-width: 46px; text-align: left; }
+
+/* ---------- The save bar ---------- */
+
+.wk-save { position: sticky; z-index: 60; height: 0; pointer-events: none; }
+.wk-save-in {
+  position: absolute; right: 0; bottom: 10px; left: 0; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 8px 8px 8px 16px; border-radius: 20px;
+  background: var(--brand-paper); box-shadow: 0 0 0 1px var(--brand-edge), 0 18px 40px -16px rgba(16, 19, 21, 0.5);
+  visibility: hidden; opacity: 0; transform: translateY(20px);
+  transition: opacity var(--m-fast) linear, transform var(--m-base) var(--ease-out), visibility 0s var(--m-base);
+}
+.wk-save[data-shown] .wk-save-in { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+.wk-save-say { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.wk-save-say p { display: flex; align-items: flex-start; gap: 7px; }
+.wk-save-say svg { flex: none; margin-top: 1px; }
+.wk-save-say [data-tone='good'] { color: var(--abc-green); }
+.wk-undo { flex: none; min-height: 48px; padding: 0 10px; border-radius: 13px; font-size: 14.5px; font-weight: 600; color: var(--brand-ink-2); }
+.wk-undo:hover { background: var(--brand-ground); color: var(--brand-ink); }
+.wk-save-button { flex: none; min-height: 50px; padding: 0 20px; border-radius: 14px; background: var(--brand-ink); font-size: 15.5px; font-weight: 600; color: var(--brand-lime); }
+.wk-save-button:hover:not(:disabled) { background: #262c2f; }
+.wk-save-button:disabled { background: var(--brand-well); color: var(--brand-ink-3); }
+/* Nothing to say yet: only the button, where a thumb finds it. */
+.wk-save-in:has(> .wk-save-say:empty) { gap: 0; padding-left: 8px; }
+.wk-save-in > .wk-save-say:empty { flex: none; width: 0; }
+.wk-save-in > .wk-save-say:empty ~ .wk-save-button { flex: 1; }
+.wk-spin { animation: wk-spin 800ms linear infinite; }
+@keyframes wk-spin { to { transform: rotate(360deg); } }
+/* Room under the last field, so the bar never lies on it. */
+.wk-clear { height: 84px; }
+
+/* ---------- The question before leaving ---------- */
+
+.wk-sheet-title { flex: 1; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.wk-sheet-x { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 99px; }
+.wk-sheet-x:hover { background: var(--brand-well); }
+.wk-sheet-text { font-size: 16px; line-height: 1.5; color: var(--brand-ink-2); }
+.wk-drop { width: 100%; min-height: 48px; margin-top: 6px; border-radius: 13px; font-size: 15.5px; font-weight: 600; color: #9a1f17; }
+.wk-drop:hover { background: #fbeae7; }
+
+/* ---------- Waiting: the shape of what is coming ---------- */
+
+.wk-ghost { border-radius: 10px; }
+[data-loading].wk .m-skeleton { background: var(--brand-well); }
+
+/* ---------- Wider ---------- */
+
+@media (max-width: 379px) {
+  .wk-save-in { gap: 4px; padding-left: 12px; }
+  .wk-save-button { padding: 0 16px; }
+  .wk-save-say:has([data-tone='bad']) + .wk-undo { display: none; }
+}
+@media (min-width: 640px) {
+  .wk { padding-inline: 1.5rem; }
+  .wk-band {
+    margin-inline: calc(-1.5rem - env(safe-area-inset-left)) calc(-1.5rem - env(safe-area-inset-right));
+    padding-inline: calc(1.5rem + env(safe-area-inset-left)) calc(1.5rem + env(safe-area-inset-right));
+  }
+  .wk h1 { font-size: 36px; }
+  .wk-lede { font-size: 16px; }
+  .wk-pad { padding: 20px; }
+}
+@media (min-width: 1024px) {
+  .wk { padding: 24px 2rem 48px; }
+  .wk-band { margin: -12px 0 0; padding: 22px 24px 26px; border-radius: 26px; }
+  .wk-save { bottom: 12px !important; }
+  .wk-save-in:has(> .wk-save-say:empty) { left: auto; }
+}
+/* A phone held sideways has little height: the bar is one thin line. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wk-save-in { min-height: 56px; padding-block: 4px; border-radius: 16px; }
+  .wk-save-button { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-save-in { transform: none; }
+  .wk-switch > i::after { transition-property: background-color; }
+  .wk-spin { animation-duration: 2.4s; }
+}

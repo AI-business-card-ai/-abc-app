@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { IconChevronDown } from '@tabler/icons-react'
 import Avatar from '@/components/ui/abc/Avatar'
 import { ACTION_ICON, DueLabel, InteractionLine, MISSING_ICON } from '@/components/opportunities/parts'
 import {
@@ -93,7 +92,7 @@ export default function OpportunityCard({
             value={opportunity.stage}
             disabled={moving}
             onChange={(e) => onMove(opportunity.id, e.target.value as OpportunityStage)}
-            className="min-h-[44px] cursor-pointer appearance-none rounded-full bg-transparent py-1 pl-3 pr-7 text-[12.5px] font-medium text-abc-secondary outline-none transition-colors hover:text-abc-text focus-visible:ring-2 focus-visible:ring-abc-gold-accent disabled:opacity-50 lg:min-h-[36px]"
+            className="min-h-[44px] cursor-pointer rounded-full bg-transparent py-1 pl-3 text-[12.5px] font-medium text-abc-secondary outline-none transition-colors hover:text-abc-text focus-visible:ring-2 focus-visible:ring-abc-gold-accent disabled:opacity-50 lg:min-h-[36px]"
           >
             {ALL_STAGES.map((stage) => (
               <option key={stage} value={stage}>
@@ -101,7 +100,6 @@ export default function OpportunityCard({
               </option>
             ))}
           </select>
-          <IconChevronDown size={14} stroke={2} className="pointer-events-none absolute right-2.5 text-abc-muted" aria-hidden="true" />
         </label>
       </div>
     </article>

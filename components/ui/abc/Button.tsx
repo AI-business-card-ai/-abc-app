@@ -20,8 +20,7 @@ const SIZES: Record<Size, string> = {
 function classes(variant: Variant, size: Size, fullWidth: boolean, extra: string) {
   return [
     'inline-flex items-center justify-center rounded-btn',
-    'transition-[filter,background-color,border-color,transform] duration-200 ease-abc',
-    'active:scale-[0.99] disabled:opacity-45 disabled:pointer-events-none',
+    'm-press disabled:opacity-45 disabled:pointer-events-none',
     'abc-focus-ring touch-target',
     VARIANTS[variant],
     SIZES[size],
@@ -56,6 +55,16 @@ export default function Button({
   ariaLabel?: string
 }) {
   const cls = classes(variant, size, fullWidth, className)
+
+  // An /api/ route is an action, not a page. <Link> would call it as soon as the
+  // button is on the screen (see IconTile in Bits.tsx); an anchor waits for the tap.
+  if (href?.startsWith('/api/') && !disabled) {
+    return (
+      <a href={href} className={cls} aria-label={ariaLabel}>
+        {children}
+      </a>
+    )
+  }
 
   if (href && !disabled) {
     return (

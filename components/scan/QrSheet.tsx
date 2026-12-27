@@ -17,14 +17,14 @@ export default function QrSheet({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center"
+      className="m-scrim fixed inset-0 z-[110] flex items-end justify-center sm:items-center"
       style={{ background: 'rgba(4,4,5,0.72)' }}
       role="dialog"
       aria-modal="true"
       aria-label="QR code detected"
     >
       <div
-        className="w-full max-w-[440px] rounded-t-card border border-abc-border bg-abc-card p-5 sm:rounded-card"
+        className="m-sheet w-full max-w-[440px] rounded-t-card border border-abc-border bg-abc-card p-5 sm:rounded-card"
         style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -42,7 +42,7 @@ export default function QrSheet({
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
+            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
           >
             <IconX size={19} stroke={1.8} />
           </button>

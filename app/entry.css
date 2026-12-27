@@ -1,0 +1,338 @@
+/*
+  Every way into ABC — sign-in, registration, passwords, the first card, and
+  the pages for when something is not there — on the landing's ground:
+  near-black, white condensed italics, one lime.
+
+  Everything here stays inside .gate, because Next keeps a stylesheet loaded
+  after a client navigation. scripts/test-entry-screens.ts holds that.
+
+  Phone first: 560, 960, 1200. Nothing loops, so there is nothing to pause;
+  what moves, moves once and because of something the person did.
+*/
+
+/* The workspace sets a smaller root size at some widths; these pages are drawn at the browser's own. */
+html:has(.gate) { font-size: 100%; background: #080a0b; color-scheme: dark; }
+body:has(.gate) { background: #080a0b; }
+/* A page that is not there has no place in the app, so the app's own bars step aside. */
+body:has(.gate-lost) [data-abc-bar] { display: none; }
+.gate-lost { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: #080a0b; }
+
+.gate {
+  --night: #080a0b; --panel: #101315; --well: #0a0c0d; --paper: #f6f6ef; --lime: #dfff54; --ink: #131616; --black: #030506;
+  --soft: #bdc1bf; --quiet: #a7afad; --ash: #636c67; --edge-line: #7b8487;
+  --line: #ffffff2e; --hair: #ffffff1c; --shadow: #0009; --glow: #dfff5414;
+  --bad: #ffb4a6; --bad-line: #ff8a75; --bad-well: #ff8a7517; --good-well: #dfff5412;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --text: var(--font-brand-text), "Brand Text Fallback", Arial, sans-serif;
+  --display: var(--font-brand-display), "Brand Display Fallback", "Arial Narrow", sans-serif;
+  /* What people type may need letters the brand face does not have: Dvořák, Łukasz. */
+  --typed: var(--font-inter), system-ui, sans-serif;
+  --gutter: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --abc-mark-edge: var(--lime); --abc-mark-fill: var(--panel); --abc-mark-ink: var(--lime);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow-x: clip;
+  padding: env(safe-area-inset-top) var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse 90% 26rem at 78% 0, var(--glow), transparent 70%), var(--night); color: #fff;
+  font: 400 1.0625rem/1.48 var(--text); letter-spacing: -.02em; -webkit-font-smoothing: auto;
+}
+.gate[data-lang="en"] .de, .gate[data-lang="de"] .en { display: none; }
+.gate ::selection { background: var(--lime); color: var(--black); }
+.gate :is(a, button, label) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.gate button { letter-spacing: inherit; cursor: pointer; }
+.gate :is(h1, h2, p, ul, ol) { margin: 0; padding: 0; }
+.gate :is(a, button):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gate .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gate em { color: var(--lime); font-style: inherit; }
+
+/* ---------- The light ---------- */
+
+.gate .lines { position: absolute; z-index: -1; top: 0; left: -34%; width: 180%; height: 25rem; overflow: clip; pointer-events: none; color: var(--lime); opacity: .55; -webkit-mask: linear-gradient(#000 35%, transparent); mask: linear-gradient(#000 35%, transparent); }
+.gate .lines svg { width: 100%; height: 100%; }
+.gate .lines path { stroke: url(#gate-tail); stroke-width: 1.5; stroke-dasharray: 1; }
+
+/* ---------- The bar ---------- */
+
+.gate .mast { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; }
+.gate .brand { display: flex; align-items: center; gap: .36em; min-height: 2.75rem; font-size: 1.42rem; line-height: 1; white-space: nowrap; }
+.gate .brand svg { width: 1.32em; height: 1.32em; }
+.gate .brand b { font-weight: 700; transform: skewX(-11deg); letter-spacing: -.07em; -webkit-text-stroke: .036em; }
+.gate .logo { width: auto; height: 1.4em; }
+.gate .language { display: flex; margin-right: -.6rem; font-size: .875rem; letter-spacing: 0; }
+.gate .language button { position: relative; width: 44px; height: 44px; font-weight: 700; text-align: center; color: var(--quiet); }
+.gate .language button[aria-pressed="true"] { color: var(--lime); }
+.gate .language button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 28% .4rem; height: 2px; background: currentColor; }
+
+/* ---------- The stage ---------- */
+
+.gate .stage { flex: 1; display: grid; align-content: start; gap: 1.5rem; width: 100%; max-width: 30rem; margin-inline: auto; padding-block: .6rem 2rem; }
+.gate .about { position: relative; min-width: 0; }
+.gate h1 { margin-left: -.03em; font: italic 700 clamp(3.1rem, 15.2vw, 4.6rem)/.875 var(--display); letter-spacing: -.022em; text-transform: uppercase; -webkit-text-stroke: .022em; overflow-wrap: break-word; }
+/* German capitals carry dots, and the lines leave room for them. */
+.gate[data-lang="de"] h1 { font-size: clamp(2.6rem, 13vw, 4.1rem); line-height: 1; }
+.gate .about > p { max-width: 25em; margin-top: .85rem; line-height: 1.42; color: var(--soft); text-wrap: pretty; }
+.gate .desk { min-width: 0; padding: 1.25rem; border: 1px solid var(--hair); border-radius: 1.25rem; background: var(--panel); box-shadow: inset 0 1px 0 #ffffff24, 0 28px 60px var(--shadow); }
+.gate form { display: grid; gap: 1.05rem; }
+
+/* ---------- Fields ---------- */
+
+.gate .field { min-width: 0; }
+.gate .field > label, .gate legend { display: block; margin-bottom: .42rem; font-size: .9375rem; font-weight: 700; color: #fff; }
+.gate .box { position: relative; }
+.gate :is(input:not([type="radio"], [type="checkbox"], [type="file"]), textarea) {
+  display: block; width: 100%; min-height: 3.375rem; padding: .75rem 1rem; border: 1px solid var(--edge-line); border-radius: .8rem; background: var(--well); color: #fff;
+  font: 500 1.0625rem/1.4 var(--typed); letter-spacing: -.01em; caret-color: var(--lime); outline: none; transition: border-color .16s, box-shadow .16s;
+}
+.gate textarea { min-height: 7.5rem; resize: vertical; }
+.gate :is(input, textarea)::placeholder { color: #8d9698; opacity: 1; }
+.gate :is(input:not([type="radio"], [type="checkbox"], [type="file"]), textarea):focus { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime), 0 0 0 5px #dfff5426; }
+.gate :is(input, textarea)[aria-invalid] { border-color: var(--bad-line); }
+.gate :is(input, textarea)[aria-invalid]:focus { border-color: var(--bad-line); box-shadow: 0 0 0 1px var(--bad-line), 0 0 0 5px #ff8a7526; }
+.gate input:disabled { opacity: .55; }
+/* The browser paints what it fills in itself in its own colour; keep ours. */
+.gate input:autofill { -webkit-text-fill-color: #fff; box-shadow: inset 0 0 0 5rem #171b16; }
+.gate input:autofill:focus { box-shadow: inset 0 0 0 5rem #171b16, 0 0 0 1px var(--lime), 0 0 0 5px #dfff5426; }
+.gate .box:has(.reveal) input { padding-right: 3.6rem; }
+.gate .reveal { position: absolute; inset: 0 .25rem 0 auto; display: grid; place-items: center; width: 3rem; border-radius: .6rem; color: var(--quiet); transition: color .16s; }
+.gate .reveal[aria-pressed="true"] { color: var(--lime); }
+.gate .problem { margin-top: .45rem; font-size: .9375rem; line-height: 1.38; color: var(--bad); }
+.gate .hint { display: flex; align-items: center; gap: .3rem; margin-top: .45rem; font-size: .9375rem; line-height: 1.38; color: var(--quiet); transition: color .2s; }
+.gate .hint[data-met] { color: var(--lime); }
+
+/* ---------- Buttons ---------- */
+
+.gate .go { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 3.5rem; padding: .8rem 1.5rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; line-height: 1.22; text-align: center; }
+.gate .go::before { content: ""; position: absolute; inset: 0 .28rem; z-index: -1; overflow: hidden; border-radius: .75rem; background: var(--lime); box-shadow: inset 0 1px 0 #fff; transform: skewX(-7deg); transition: transform .2s, box-shadow .2s, background-color .2s; }
+.gate .go:active::before { transform: skewX(-7deg) scale(.97); }
+.gate .go svg { flex: none; transition: translate .22s var(--ease); }
+.gate .go:disabled { cursor: default; }
+.gate .go:disabled:not([data-busy])::before { background: #8b9a4c; box-shadow: none; }
+.gate .go[data-busy]::before { background: linear-gradient(100deg, var(--lime) 35%, #f7ffce 50%, var(--lime) 65%) 0 0 / 300% 100%; animation: gate-work 1.15s linear infinite; }
+.gate .second { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3.125rem; padding: .7rem 1.25rem; border: 1px solid var(--edge-line); border-radius: .8rem; color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.25; text-align: center; transition: border-color .16s, background-color .16s; }
+.gate .second:active { background: #ffffff14; }
+.gate .provider { display: flex; align-items: center; justify-content: center; gap: .65rem; width: 100%; min-height: 3.25rem; padding: .7rem 1rem; border: 1px solid #8e918f; border-radius: .8rem; background: #131314; color: #e3e3e3; font-size: 1.0625rem; font-weight: 700; line-height: 1.25; transition: border-color .16s, background-color .16s; }
+.gate .provider[data-provider="apple"] { border-color: #fff; background: #000; color: #fff; }
+.gate .provider svg { flex: none; }
+.gate .provider:disabled { opacity: .7; cursor: default; }
+.gate .provider + .provider { margin-top: .7rem; }
+.gate .provider + .problem + .provider { margin-top: .8rem; }
+.gate .or { display: flex; align-items: center; gap: .8rem; margin-block: 1.15rem .9rem; font-size: .9375rem; color: var(--quiet); }
+.gate .or::before, .gate .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- Smaller words ---------- */
+
+.gate .quiet { justify-self: end; display: inline-flex; align-items: center; min-height: 44px; margin-block: -.95rem -.7rem; font-size: .9375rem; color: var(--soft); text-decoration: underline; text-decoration-color: var(--ash); text-underline-offset: .22em; }
+.gate .other { margin-top: 1.1rem; text-align: center; font-size: 1rem; color: var(--soft); }
+.gate .other a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -.6rem; padding-inline: .15rem; font-weight: 700; color: var(--lime); }
+.gate .plain { margin-block: 1rem 1.25rem; line-height: 1.45; color: var(--soft); }
+.gate .notice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid; border-radius: .8rem; font-size: 1rem; line-height: 1.42; }
+.gate form > .notice, .gate .notice:last-child { margin-bottom: 0; }
+.gate .notice svg { margin-top: .1em; }
+.gate .notice[data-tone="error"] { border-color: var(--bad-line); background: var(--bad-well); color: var(--bad); }
+.gate .notice[data-tone="good"] { border-color: #dfff5480; background: var(--good-well); color: var(--lime); }
+.gate .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; font-size: .9rem; color: var(--quiet); }
+.gate .foot a { display: inline-flex; justify-content: center; min-width: 44px; align-items: center; min-height: 44px; }
+
+/* ---------- When it is done ---------- */
+
+.gate .after { display: grid; justify-items: start; gap: .7rem; margin-bottom: 1.35rem; line-height: 1.45; color: var(--soft); }
+.gate .after h2 { font-size: 1.0625rem; font-weight: 700; color: #fff; }
+.gate .after .address { max-width: 100%; margin-top: -.6rem; font: 700 1.125rem/1.35 var(--typed); overflow-wrap: anywhere; color: var(--lime); }
+.gate .after p:first-of-type { color: #fff; }
+.gate .after .address:first-of-type { color: var(--lime); }
+.gate .done { width: 3.5rem; height: 3.5rem; stroke: var(--lime); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gate .done > * { stroke-dasharray: 1; animation: gate-draw .55s var(--ease) both; }
+.gate .done path { animation-delay: .28s; }
+
+/* ---------- The card ---------- */
+
+.gate .scene { display: none; }
+.gate .card { width: 100%; aspect-ratio: 1.7; container-type: inline-size; perspective: 1100px; }
+.gate .turn { position: relative; width: 100%; height: 100%; transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg)); transition: transform .5s var(--ease); }
+.gate .side { position: absolute; inset: 0; overflow: hidden; border-radius: 3.6cqw; box-shadow: 0 2px 0 var(--ash), 0 25px 55px var(--shadow); }
+.gate .front { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 6.5cqw; background: var(--lime); color: var(--black); }
+.gate .ornament { position: absolute; top: -27%; right: -42%; height: 153%; color: var(--ink); }
+.gate .mark { --abc-mark-edge: var(--ink); --abc-mark-fill: var(--lime); --abc-mark-ink: var(--ink); position: relative; display: flex; align-items: center; gap: .4em; font-size: 5cqw; font-weight: 700; letter-spacing: -.05em; }
+.gate .mark svg { width: 1.5em; height: 1.5em; }
+.gate .who { position: relative; display: grid; gap: .25em; max-width: 58%; font: 500 4cqw/1.22 var(--typed); letter-spacing: -.02em; }
+.gate .who b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .06em; font-size: 8cqw; font-weight: 700; line-height: 1.06; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.gate .who b[data-long="1"] { font-size: 6.6cqw; }
+.gate .who b[data-long="2"] { font-size: 5.6cqw; }
+.gate .who > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.gate .who [data-empty] { opacity: .5; }
+.gate .code { position: absolute; right: 5%; bottom: 8%; width: 12%; height: auto; padding: 1.6%; border-radius: 1.8cqw; background: var(--lime); color: var(--ink); }
+.gate .face { position: absolute; top: 9%; right: 5%; width: 22%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--ink); box-shadow: 0 0 0 .8cqw var(--ink); }
+.gate .shine { position: absolute; inset: -20% auto -20% 0; width: 34%; background: linear-gradient(90deg, transparent, #ffffffb0, transparent); transform: translateX(-160%) skewX(-18deg); animation: gate-shine .85s .06s ease-out both; pointer-events: none; }
+.gate .back { display: grid; place-items: center; background: #fff; color: var(--ink); }
+
+/* Turned over: the code lies flat and still, as sharp as on paper. */
+.gate .card[data-over] { --lean-x: 0deg !important; --lean-y: 0deg !important; }
+.gate .card[data-over] .front { visibility: hidden; }
+.gate .card .back { grid-template-columns: 50% minmax(0, 1fr); align-items: center; gap: 3cqw; padding: 4cqw 5cqw 4cqw 4cqw; }
+.gate .qr { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.gate .back .who { max-width: 100%; }
+.gate .back .who b { font-size: 6.6cqw; }
+.gate .back .who b[data-long] { font-size: 5.4cqw; }
+
+/* ---------- Setting up ---------- */
+
+.gate .step { display: grid; gap: 1.05rem; }
+.gate h1:focus { outline: none; }
+.gate .scene[data-always] { display: block; width: min(68%, 16rem); margin: .35rem 0 1.5rem .5rem; transform: rotate(-5deg); }
+.gate .scene[data-over] { width: 100%; max-width: 25rem; margin-left: 0; transform: none; }
+.gate .stage[data-step] h1 { font-size: clamp(2.9rem, 13.6vw, 4.3rem); }
+.gate[data-lang="de"] .stage[data-step] h1 { font-size: clamp(2.6rem, 12vw, 3.9rem); }
+.gate .progress p { white-space: nowrap; }
+.gate .progress { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; font-size: .9375rem; color: var(--quiet); }
+.gate .progress div { display: flex; gap: .3rem; }
+.gate .progress i { width: 1.9rem; height: 4px; border-radius: 2px; background: #3a4245; transform: skewX(-20deg); }
+.gate .progress i[data-on] { background: var(--lime); }
+.gate .plan { display: grid; gap: .1rem; margin-bottom: .3rem; list-style: none; counter-reset: plan; }
+.gate .plan li { position: relative; display: grid; gap: .05rem; padding: .7rem 0 .7rem 3.3rem; color: var(--soft); counter-increment: plan; }
+.gate .plan li + li { border-top: 1px solid var(--hair); }
+.gate .plan li::before { content: counter(plan); position: absolute; left: .2rem; top: .62rem; font: italic 700 2.7rem/1 var(--display); color: var(--lime); }
+.gate .plan b { font-weight: 700; color: #fff; }
+.gate .photo { display: flex; flex-wrap: wrap; gap: .6rem; }
+.gate .photo .second { flex: 1 1 9rem; width: auto; position: relative; cursor: pointer; }
+.gate .photo .second:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.gate .photo [data-busy] { color: var(--soft); cursor: default; }
+.gate .box[data-before] { display: flex; align-items: center; border: 1px solid var(--edge-line); border-radius: .8rem; background: var(--well); transition: border-color .16s, box-shadow .16s; }
+.gate .box[data-before]:focus-within { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime), 0 0 0 5px #dfff5426; }
+.gate .box[data-before]:has([aria-invalid]) { border-color: var(--bad-line); }
+.gate .box[data-before]:has([aria-invalid]):focus-within { box-shadow: 0 0 0 1px var(--bad-line), 0 0 0 5px #ff8a7526; }
+.gate .box[data-before] input:focus { box-shadow: none; }
+.gate .box[data-before] input { min-width: 0; padding-left: .1rem; border: 0; background: none; box-shadow: none; }
+.gate .before { flex: none; padding-left: 1rem; font: 500 1.0625rem/1.4 var(--typed); letter-spacing: -.01em; color: var(--quiet); cursor: text; }
+.gate .link { display: flex; align-items: center; gap: .5rem; padding: .3rem .3rem .3rem 1rem; border: 1px solid #dfff5466; border-radius: .8rem; background: var(--good-well); }
+.gate .link p { flex: 1; min-width: 0; font: 600 1.0625rem/1.35 var(--typed); letter-spacing: -.015em; overflow-wrap: anywhere; color: var(--lime); }
+.gate .link button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 2.75rem; padding: .4rem .8rem; border-radius: .6rem; background: #ffffff17; font-size: .9375rem; font-weight: 700; color: #fff; }
+.gate .later { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .8rem; margin-top: .2rem; padding: 1rem .2rem .2rem; border-top: 1px solid var(--line); font-size: 1rem; line-height: 1.4; text-align: left; color: var(--soft); }
+.gate .later svg { color: var(--lime); }
+.gate .later b { display: block; font-weight: 700; color: #fff; text-decoration: underline; text-decoration-color: var(--ash); text-underline-offset: .22em; }
+.gate .undo { justify-self: center; min-width: 6rem; min-height: 44px; margin-block: -.35rem -.5rem; font-size: 1rem; font-weight: 700; color: var(--soft); }
+.gate .undo:disabled { opacity: .5; }
+
+.gate fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.gate .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.gate :is(.options, .chips) label { position: relative; display: block; cursor: pointer; }
+.gate :is(.options, .chips) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.gate .options span { display: grid; place-items: center; }
+.gate :is(.options, .chips) label > span { min-height: 3.125rem; padding: .6rem .75rem; border: 1px solid var(--edge-line); border-radius: .8rem; font-size: 1rem; font-weight: 700; line-height: 1.22; text-align: center; color: var(--soft); transition: color .16s, background-color .16s, border-color .16s; }
+.gate .options label > span > span { display: block; }
+.gate[data-lang="en"] :is(.options, .chips) .de, .gate[data-lang="de"] :is(.options, .chips) .en { display: none; }
+.gate :is(.options, .chips) input:checked + span { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+.gate :is(.options, .chips) input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+.gate .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.gate .chips legend { float: left; width: 100%; margin-bottom: .1rem; }
+.gate .chips label > span { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .95rem; border-radius: 1.5rem; }
+.gate .draft { margin: .1rem 0 0; padding: 1rem 1.1rem 1.1rem; border-radius: .25rem 1rem 1rem 1rem; background: var(--paper); color: var(--ink); }
+.gate .draft figcaption { display: flex; flex-wrap: wrap; gap: 0 .5rem; margin-bottom: .5rem; font-size: .875rem; line-height: 1.35; color: #545d58; }
+.gate .draft figcaption b { font-weight: 700; color: var(--ink); }
+.gate .draft p { font: 500 1rem/1.5 var(--typed); letter-spacing: -.012em; }
+
+/* ---------- A page with one thing to say ---------- */
+
+.gate .lone { align-content: center; gap: 1.9rem; padding-bottom: 14vh; }
+.gate .lone .go { max-width: 20rem; }
+.gate .lone .sign { display: block; margin-bottom: 1rem; color: var(--lime); }
+
+/* ---------- Long texts ---------- */
+
+.gate .doc { flex: 1; width: 100%; max-width: 46rem; margin-inline: auto; padding-block: 1.4rem 2rem; }
+.gate .doc h1 { font-size: clamp(2.9rem, 9.5vw, 5.2rem); line-height: .92; }
+.gate .doc .meta { margin-top: 1rem; color: var(--soft); }
+.gate .doc .notice { margin-block: 1.2rem 0; }
+.gate .doc .sheet { display: grid; gap: 1.9rem; margin-top: 2rem; padding-top: 1.9rem; border-top: 1px solid var(--line); }
+.gate .doc h2 { margin-bottom: .45rem; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; letter-spacing: -.03em; color: #fff; }
+.gate .doc .sheet :is(p, li) { font-size: 1.0625rem; line-height: 1.62; letter-spacing: -.012em; color: #cdd1cd; overflow-wrap: break-word; }
+.gate .doc ul { padding-left: 1.25rem; list-style: disc; }
+.gate .doc li::marker { color: var(--lime); }
+.gate .doc li + li { margin-top: .45rem; }
+.gate .doc .sheet a { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+.gate .doc .next { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.gate .doc .next a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--lime); }
+.gate .doc .only-english { margin-bottom: 1rem; color: var(--quiet); }
+.gate[data-lang="de"] .doc .only-english { display: block; }
+
+/* ---------- What moves, once ---------- */
+
+
+@keyframes gate-work { from { background-position: 150% 0; } to { background-position: 0 0; } }
+@keyframes gate-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gate-shine { to { transform: translateX(420%) skewX(-18deg); } }
+@keyframes gate-deal { from { opacity: 0; transform: translate(-3rem, 5rem) rotate(-19deg) scale(.9); } }
+@keyframes gate-on { from { opacity: .25; transform: translateX(var(--from, 1.6rem)); } }
+@keyframes gate-word { from { background: var(--lime); box-shadow: 0 0 0 .18em var(--lime); } }
+@keyframes gate-away { from { visibility: visible; transform: none; } to { visibility: hidden; transform: rotateY(-90deg); } }
+@keyframes gate-over { from { transform: rotateY(90deg); } }
+@keyframes gate-in { from { opacity: 0; transform: translateY(.5rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .gate .lines path { animation: gate-draw 1.5s var(--ease) both; }
+  .gate .lines path:nth-child(2n) { animation-delay: .12s; }
+  .gate .lines path:nth-child(3n) { animation-delay: .22s; }
+  .gate :is(.problem, .notice, .after) { animation: gate-in .26s var(--ease) both; }
+  .gate .step[data-way] { animation: gate-on .34s var(--ease) both; }
+  .gate :is(.step, h1)[data-way="back"] { --from: -1.6rem; }
+  .gate h1[data-way] { animation: gate-on .42s var(--ease) both; }
+  .gate .draft p span { animation: gate-word .5s var(--ease) both; }
+  .gate .scene[data-always] { transition: width .5s var(--ease), margin .5s var(--ease), transform .5s var(--ease); }
+  .gate .card[data-over] .front { animation: gate-away .28s ease-in both; }
+  .gate .card .back { animation: gate-over .5s .27s var(--ease) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate *, .gate *::before, .gate *::after { animation: none !important; transition: none !important; }
+  .gate .shine { display: none; }
+}
+@media (hover: hover) {
+  .gate .go:not(:disabled):hover::before { box-shadow: inset 0 1px 0 #fff, 0 0 34px #dfff5461; }
+  .gate .go:not(:disabled):hover svg { translate: .2rem 0; }
+  .gate :is(.second, .provider):not(:disabled):hover { border-color: #fff; background: #1b1f21; }
+  .gate .reveal:hover, .gate .foot a:hover, .gate .quiet:hover, .gate .language button:hover { color: #fff; }
+  .gate .other a:hover { text-decoration: underline; text-underline-offset: .22em; }
+}
+
+/* The narrowest phones. */
+@media (max-width: 359.98px) {
+  .gate { --gutter: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .gate .desk { padding: 1rem; }
+  .gate .go { padding-inline: .9rem; font-size: 1rem; }
+  .gate .options label > span { padding-inline: .35rem; font-size: .9375rem; }
+  .gate .foot { gap: 0 .85rem; font-size: .875rem; }
+}
+
+/* ---------- Wider ---------- */
+
+@media (min-width: 560px) {
+  .gate { --gutter: max(2rem, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .gate .stage { align-content: center; padding-block: 1rem 3rem; }
+  .gate .desk { padding: 1.75rem; }
+  .gate .lines { height: 30rem; }
+}
+@media (min-width: 960px) {
+  .gate { --gutter: max(4.6%, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .gate .mast { min-height: 5.25rem; }
+  .gate .brand { font-size: clamp(1.42rem, 2.1vw, 2.05rem); }
+  .gate .stage { grid-template-columns: minmax(0, 1.16fr) minmax(24rem, .84fr); align-items: center; gap: clamp(2.5rem, 6vw, 7rem); max-width: 82rem; padding-block: .5rem 2rem; }
+  .gate h1 { font-size: clamp(4.9rem, 7.9vw, 7.5rem); line-height: .865; }
+  .gate[data-lang="de"] h1 { font-size: clamp(4.2rem, 6.7vw, 6.4rem); line-height: .97; }
+  .gate .stage.lone { grid-template-columns: minmax(0, 40rem); align-content: center; }
+  .gate:has(.doc) .lines { top: 0; bottom: auto; height: 24rem; opacity: .4; -webkit-mask: linear-gradient(#000 30%, transparent); mask: linear-gradient(#000 30%, transparent); }
+  .gate .about > p { margin-top: 1.3rem; font-size: clamp(1.0625rem, 1.42vw, 1.3rem); }
+  .gate .desk { padding: clamp(1.75rem, 2.3vw, 2.25rem); }
+  .gate .lines { top: auto; bottom: 0; left: -11%; width: 123%; height: 96%; opacity: .62; -webkit-mask: linear-gradient(90deg, #000 55%, #0003 68%, #0003); mask: linear-gradient(90deg, #000 55%, #0003 68%, #0003); }
+  .gate .stage[data-step] h1 { font-size: clamp(4.4rem, 6.9vw, 6.6rem); }
+  .gate[data-lang="de"] .stage[data-step] h1 { font-size: clamp(3.9rem, 6vw, 5.7rem); }
+  .gate .stage[data-step] .about { display: flex; flex-direction: column; }
+  .gate .stage[data-step] .scene { order: 1; }
+  .gate .scene, .gate .scene[data-always] { display: block; width: min(76%, 25rem); margin: clamp(1.6rem, 3.6vh, 3rem) 0 0 1.4rem; transform: rotate(-6deg); }
+}
+@media (min-width: 960px) {
+  .gate .scene[data-over] { width: min(84%, 27rem); margin-left: 0; transform: none; }
+}
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .gate .scene { animation: gate-deal .95s .05s var(--ease) both; }
+}
+/* A low laptop window: the card gives way before the form does. */
+@media (min-width: 960px) and (max-height: 760px) {
+  .gate h1 { font-size: clamp(4rem, 6.4vw, 5.6rem); }
+  .gate[data-lang="de"] h1 { font-size: clamp(3.6rem, 5.5vw, 4.9rem); }
+  .gate .scene, .gate .scene[data-always] { width: min(60%, 18rem); margin-top: 1.4rem; }
+}

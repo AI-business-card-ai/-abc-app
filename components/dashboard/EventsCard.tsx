@@ -11,6 +11,7 @@ import {
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
 import GoldTrace from '@/components/dashboard/GoldTrace'
+import type { Clock } from '@/lib/clock'
 import { eventDateLabel, eventPhase, type PlannedEvent } from '@/lib/events/planned'
 
 type Metric = { icon: TablerIcon; label: string; value: number; href: string }
@@ -36,12 +37,14 @@ export default function EventsCard({
   eventsTotal,
   opportunities,
   contactsTotal,
+  clock,
   children,
 }: {
   events: PlannedEvent[]
   eventsTotal: number
   opportunities: number | null
   contactsTotal: number
+  clock: Clock
   children?: ReactNode
 }) {
   const next = events[0]
@@ -73,7 +76,7 @@ export default function EventsCard({
               aria-hidden="true"
             />
             <div className="min-w-0 flex-1">
-              <h2 id="home-eei-title" className="text-[20px] font-bold leading-tight tracking-tight text-[#161412] sm:text-[22px]">
+              <h2 id="home-eei-title" className="text-[20px] font-bold leading-tight tracking-tight text-[var(--abc-ink-strong)] sm:text-[22px]">
                 Event &amp; Expo Intelligence
               </h2>
               <p className="abc-dash-sub mt-1">
@@ -91,16 +94,16 @@ export default function EventsCard({
               <li key={metric.label}>
                 <Link
                   href={metric.href}
-                  className="abc-eei-glass abc-lift flex min-h-[62px] items-center gap-2.5 rounded-[14px] px-3 py-2.5 hover:border-[rgba(201,150,40,0.38)] abc-focus-ring"
+                  className="abc-eei-glass abc-lift flex min-h-[62px] items-center gap-2.5 rounded-[14px] px-3 py-2.5 hover:border-[var(--abc-line-hover)] abc-focus-ring"
                 >
                   <metric.icon size={24} stroke={1.5} className="shrink-0" style={{ color: 'var(--abc-gold)' }} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11.5px] leading-tight text-[#6a645b]">{metric.label}</span>
-                    <span className="mt-0.5 block text-[18px] font-bold leading-tight tabular-nums text-[#161412]">
+                    <span className="block truncate text-[11.5px] leading-tight text-[var(--abc-ink-soft)]">{metric.label}</span>
+                    <span className="mt-0.5 block text-[18px] font-bold leading-tight tabular-nums text-[var(--abc-ink-strong)]">
                       {metric.value}
                     </span>
                   </span>
-                  <IconChevronRight size={16} stroke={1.75} className="shrink-0 text-[#4a453e]" aria-hidden="true" />
+                  <IconChevronRight size={16} stroke={1.75} className="shrink-0 text-[var(--abc-ink-icon)]" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -110,17 +113,16 @@ export default function EventsCard({
           {next ? (
             <Link
               href={`/events/planned/${next.id}`}
-              className="mt-2 flex min-h-[44px] items-center gap-1 rounded-[10px] text-[12.5px] text-[#6a645b] abc-focus-ring lg:hidden"
+              className="mt-2 flex min-h-[44px] items-center gap-1 rounded-[10px] text-[12.5px] text-[var(--abc-ink-soft)] abc-focus-ring lg:hidden"
             >
-              {/* Dates follow the visitor's locale, which the server cannot know. */}
-              <span className="min-w-0 truncate" suppressHydrationWarning>
-                {eventPhase(next) === 'past' ? 'Latest' : 'Next'}: <span className="font-semibold text-[#8f6812]">{next.name}</span>
+              <span className="min-w-0 truncate">
+                {eventPhase(next, clock.day) === 'past' ? 'Latest' : 'Next'}: <span className="font-semibold text-[var(--abc-gold-ink)]">{next.name}</span>
                 {eventDateLabel(next) ? ` · ${eventDateLabel(next)}` : ''}
               </span>
               <IconChevronRight size={14} stroke={2} className="shrink-0" aria-hidden="true" />
             </Link>
           ) : (
-            <p className="mt-3 text-[12.5px] leading-[1.5] text-[#6a645b] lg:hidden">
+            <p className="mt-3 text-[12.5px] leading-[1.5] text-[var(--abc-ink-soft)] lg:hidden">
               No planned events yet. Plan your next fair and arrive prepared.
             </p>
           )}

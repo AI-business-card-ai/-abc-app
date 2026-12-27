@@ -28,5 +28,10 @@ export async function GET() {
     getCrmConnectionStatus(user.id, 'salesforce'),
   ])
 
+  // "Not connected" is something the database said. When it said nothing, neither do we.
+  if (connections.some((connection) => connection.unread)) {
+    return NextResponse.json({ error: 'Your connections could not be read. Try again.' }, { status: 503 })
+  }
+
   return NextResponse.json({ connections })
 }

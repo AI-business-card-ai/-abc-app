@@ -2,11 +2,10 @@ import { Skeleton } from '@/components/ui/abc/Bits'
 
 export default function ContactsLoading() {
   return (
-    <div className="mx-auto w-full max-w-[1100px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8">
+    <div data-loading className="mx-auto w-full max-w-[1100px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="mt-3 h-8 w-56" />
+          <Skeleton className="h-8 w-56" />
           <Skeleton className="mt-3 h-4 w-72" />
         </div>
         <Skeleton className="h-11 w-[190px]" radius={13} />

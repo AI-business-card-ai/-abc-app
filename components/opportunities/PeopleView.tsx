@@ -82,14 +82,14 @@ export default function PeopleView({ rows, failed }: { rows: PeopleRow[]; failed
           }}
           placeholder="Search people, companies, events…"
           aria-label="Search people"
-          className="h-12 min-h-[44px] w-full rounded-inner border border-abc-border bg-abc-card pl-11 pr-10 text-[16px] text-abc-text outline-none transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent sm:text-[15px]"
+          className="h-12 min-h-[44px] w-full rounded-inner border border-abc-border bg-abc-card pl-11 pr-12 text-[16px] text-abc-text outline-none transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent sm:text-[15px]"
         />
         {query ? (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
+            className="absolute right-0.5 top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
           >
             <IconX size={16} stroke={1.9} />
           </button>

@@ -1,25 +1,33 @@
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { createServerSupabase } from '@/lib/supabase'
 import { loadOwnWalletPayload } from '@/lib/card/wallet-payload'
 import { WALLET_REQUIREMENTS, walletCapabilities } from '@/lib/card/wallet'
+import { answerFor } from '@/lib/card/wallet-answer'
 import { createGoogleSaveUrl, readGoogleWalletConfig } from '@/lib/card/wallet-google'
 
 /**
  * The owner's Google Wallet pass.
  *
  * Same shape as the Apple route and for the same reason: no card address in
- * the request, so the card is whatever the session says it is. The response is
- * a redirect into Google's save flow rather than a link handed back as JSON,
- * because the owner pressed a button and the next thing they should see is
- * Google asking whether to save.
+ * the request, so the card is whatever the session says it is. A browser that
+ * opens this address is redirected into Google's save flow, because the next
+ * thing the owner should see is Google asking whether to save. The button on My
+ * Card asks for the same link as JSON, so it can wait for it and explain when
+ * there is none (lib/card/wallet-answer.ts).
  */
 
 /* RS256 signing via node:crypto. */
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+/* The answer is finished first; only then is it put in the form its reader can use. */
 export async function GET() {
+  return answerFor((await headers()).get('accept'), 'google', await issue())
+}
+
+async function issue(): Promise<Response> {
   try {
     const auth = createRouteHandlerClient()
     const {

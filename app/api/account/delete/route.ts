@@ -44,7 +44,7 @@ async function endSession(auth: ReturnType<typeof createRouteHandlerClient>) {
     // Expired below regardless.
   }
   try {
-    const jar = cookies()
+    const jar = await cookies()
     for (const cookie of jar.getAll()) {
       if (/^sb-.*-auth-token(\.\d+)?$/.test(cookie.name)) jar.delete(cookie.name)
     }

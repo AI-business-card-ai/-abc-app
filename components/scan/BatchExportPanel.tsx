@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { IconAlertTriangle, IconCheck, IconCloudUpload } from '@tabler/icons-react'
 import Button from '@/components/ui/abc/Button'
-import { SectionLabel } from '@/components/ui/abc/Bits'
 import { userFacingRequestError } from '@/lib/network-error'
 
 /**
@@ -105,12 +104,12 @@ export default function BatchExportPanel({
   const failed = rows?.filter((row) => !row.ok) || []
 
   return (
-    <section className="abc-surface p-4 sm:p-5">
-      <SectionLabel>Send to CRM</SectionLabel>
+    <section className="wk-panel wk-pad" style={{ margin: 0 }} aria-labelledby="batch-export">
+      <h2 id="batch-export" className="wk-h2">Send to CRM</h2>
 
       {providers.length === 0 ? (
         <>
-          <p className="mt-1.5 text-[13px] leading-[1.55] text-abc-secondary">
+          <p className="wk-hint">
             No CRM is connected yet. Connect one and every contact in this batch can go across in
             one press.
           </p>
@@ -122,14 +121,14 @@ export default function BatchExportPanel({
         </>
       ) : (
         <>
-          <p className="mt-1.5 text-[13px] leading-[1.55] text-abc-secondary">
+          <p className="wk-hint">
             {contactCount === 1
               ? 'Push this contact and its meeting across.'
               : `Push all ${contactCount} contacts and their meeting across in one go.`}
           </p>
 
           {providers.length > 1 ? (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="wk-chips">
               {providers.map((provider) => {
                 const active = chosen === provider
                 return (
@@ -138,13 +137,9 @@ export default function BatchExportPanel({
                     type="button"
                     onClick={() => setChosen(provider)}
                     aria-pressed={active}
-                    className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
-                      active
-                        ? 'border-transparent text-[#1a1205]'
-                        : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
-                    }`}
-                    style={active ? { background: 'var(--abc-gold)' } : undefined}
+                    className="wk-chip abc-focus-ring"
                   >
+                    {active ? <IconCheck size={16} stroke={2.4} aria-hidden="true" /> : null}
                     {LABELS[provider]}
                   </button>
                 )
@@ -164,14 +159,14 @@ export default function BatchExportPanel({
       )}
 
       {error ? (
-        <p className="mt-3 text-[13px]" style={{ color: 'var(--abc-overdue)' }} role="alert">
+        <p className="wk-wrong" role="alert">
           {error}
         </p>
       ) : null}
 
       {rows ? (
-        <div className="mt-4 rounded-inner border border-abc-border bg-abc-raised p-3">
-          <p className="flex items-center gap-2 text-[13.5px] font-semibold text-abc-text">
+        <div className="mt-4 rounded-[16px] bg-abc-raised p-3.5">
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-abc-text">
             {exported > 0 ? (
               <IconCheck size={15} stroke={2.2} style={{ color: 'var(--abc-gold-accent)' }} />
             ) : (
@@ -181,9 +176,9 @@ export default function BatchExportPanel({
           </p>
 
           {needsReconnect ? (
-            <p className="mt-2 text-[12.5px] leading-[1.5] text-abc-secondary">
+            <p className="mt-2 text-[14px] leading-[1.5] text-abc-secondary">
               Your CRM connection needs renewing.{' '}
-              <a href="/settings/integrations" className="text-abc-gold-accent abc-focus-ring">
+              <a href="/settings/integrations" className="font-semibold text-abc-text underline underline-offset-4 abc-focus-ring">
                 Reconnect it
               </a>{' '}
               and push again — contacts that already went across will not be duplicated.
@@ -193,7 +188,7 @@ export default function BatchExportPanel({
           {failed.length > 0 && !needsReconnect ? (
             <ul className="mt-2 flex flex-col gap-1">
               {failed.map((row) => (
-                <li key={row.contactId} className="text-[12.5px] text-abc-secondary">
+                <li key={row.contactId} className="text-[14px] text-abc-secondary">
                   <span className="text-abc-text">{row.name}</span> — {row.message}
                 </li>
               ))}

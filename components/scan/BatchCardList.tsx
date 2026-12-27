@@ -4,22 +4,16 @@ import { useState } from 'react'
 import {
   IconAlertTriangle,
   IconArrowBackUp,
-  IconBriefcase,
-  IconBuilding,
-  IconBrandLinkedin,
   IconCheck,
   IconChevronDown,
+  IconPencil,
   IconTrash,
-  IconMail,
-  IconPhone,
-  IconUser,
-  IconWorld,
+  IconUserCheck,
 } from '@tabler/icons-react'
-import type { TablerIcon } from '@tabler/icons-react'
-import { SectionLabel } from '@/components/ui/abc/Bits'
+import Field from '@/components/ui/abc/Field'
 import type { ContactCandidate } from '@/lib/scan/candidate'
 import {
-  batchItemIsSaveable,
+  deriveWarnings,
   isActiveBatchItem,
   MAX_BATCH_CARDS,
   removedBatchItems,
@@ -28,31 +22,53 @@ import {
   warningLabel,
   type BatchItem,
 } from '@/lib/scan/batch'
+import { leftOut, stateOf, type CardField, type CardState } from '@/lib/scan/review'
 
 /**
  * The detected cards, as a list the owner can work down.
  *
  * A row is closed by default and shows only what identifies the person, because
- * the common case is that the read was correct and the owner is scanning the
- * list rather than reading it. Opening a row reveals the same eight fields the
- * single-card review edits — not a reduced set, because a card that needs
- * fixing usually needs the field that was missed, and sending the owner
- * elsewhere to fix it would defeat the batch.
+ * the common case is that the read was correct. The first card that needs
+ * somebody is open, and settling it opens the next one, so a batch is checked
+ * without looking for where to go. Opening a row reveals the same eight fields
+ * the single-card review edits — not a reduced set, because a card that needs
+ * fixing usually needs the field that was missed.
  */
 
-const FIELDS: { key: keyof ContactCandidate; label: string; icon: TablerIcon; type?: string }[] = [
-  { key: 'first_name', label: 'First name', icon: IconUser },
-  { key: 'last_name', label: 'Last name', icon: IconUser },
-  { key: 'company', label: 'Company', icon: IconBuilding },
-  { key: 'role', label: 'Role', icon: IconBriefcase },
-  { key: 'email', label: 'Email', icon: IconMail, type: 'email' },
-  { key: 'phone', label: 'Phone', icon: IconPhone, type: 'tel' },
-  { key: 'website', label: 'Website', icon: IconWorld, type: 'url' },
-  { key: 'linkedin_url', label: 'LinkedIn', icon: IconBrandLinkedin, type: 'url' },
+const FIELDS: {
+  key: CardField
+  label: string
+  /** Beside its neighbour also on a phone. On anything wider they all are. */
+  half?: boolean
+  type?: 'email' | 'tel' | 'url'
+  /** Said when what was typed would not be stored. */
+  wrong?: string
+}[] = [
+  { key: 'first_name', label: 'First name', half: true },
+  { key: 'last_name', label: 'Last name', half: true },
+  { key: 'company', label: 'Company' },
+  { key: 'role', label: 'Role' },
+  { key: 'email', label: 'Email', type: 'email', wrong: 'Not a whole address yet, so it would not be saved.' },
+  { key: 'phone', label: 'Phone', type: 'tel', wrong: 'Not a phone number, so it would not be saved.' },
+  { key: 'website', label: 'Website', type: 'url', wrong: 'Not a web address, so it would not be saved.' },
+  { key: 'linkedin_url', label: 'LinkedIn', type: 'url', wrong: 'Not a web address, so it would not be saved.' },
 ]
+
+/** An icon and a word for each state. The colour only repeats them. */
+const STATES: Record<CardState, { word: string; Icon: typeof IconCheck }> = {
+  blocked: { word: 'Needs a name', Icon: IconPencil },
+  check: { word: 'Check', Icon: IconAlertTriangle },
+  known: { word: 'Known', Icon: IconUserCheck },
+  ready: { word: 'Ready', Icon: IconCheck },
+  saved: { word: 'Saved', Icon: IconCheck },
+}
 
 export default function BatchCardList({
   items,
+  checked,
+  openId,
+  onOpen,
+  onSettle,
   onFieldsChange,
   onSelectedChange,
   onRestore,
@@ -60,6 +76,12 @@ export default function BatchCardList({
   disabled = false,
 }: {
   items: BatchItem[]
+  /** Cards the owner looked at and found right. */
+  checked: ReadonlySet<string>
+  openId: string | null
+  onOpen: (itemId: string | null) => void
+  /** This card is right as it stands. */
+  onSettle: (itemId: string) => void
   onFieldsChange: (itemId: string, fields: ContactCandidate) => void
   /**
    * The mechanism behind "Remove card". Removing sets `selected` to false,
@@ -74,34 +96,29 @@ export default function BatchCardList({
   onLinkChange: (itemId: string, linkToExisting: boolean) => void
   disabled?: boolean
 }) {
-  const [openId, setOpenId] = useState<string | null>(null)
   const active = items.filter(isActiveBatchItem)
   const removed = removedBatchItems(items)
 
   return (
-    <section className="abc-surface p-4 sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
-        <SectionLabel>Cards found</SectionLabel>
-        <span className="text-[12.5px] text-abc-muted" aria-live="polite">
-          {active.length} {active.length === 1 ? 'card' : 'cards'}
-        </span>
-      </div>
-
+    <section aria-label="Cards found">
       {active.length === 0 ? (
-        <p className="mt-3 rounded-inner border border-dashed border-abc-border px-4 py-6 text-center text-[13.5px] text-abc-secondary">
+        <p className="wk-panel wk-pad text-center text-[15px]" style={{ color: 'var(--brand-ink-2)' }}>
           No cards selected.
         </p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-2">
+        <ul className="bc-list">
           {active.map((item) => (
             <BatchCardRow
               key={item.id}
               item={item}
+              state={stateOf(item, checked)}
+              looked={checked.has(item.id)}
               open={openId === item.id}
-              onToggleOpen={() => setOpenId(openId === item.id ? null : item.id)}
+              onToggleOpen={() => onOpen(openId === item.id ? null : item.id)}
+              onSettle={() => onSettle(item.id)}
               onFieldsChange={(fields) => onFieldsChange(item.id, fields)}
               onRemove={() => {
-                if (openId === item.id) setOpenId(null)
+                if (openId === item.id) onOpen(null)
                 onSelectedChange(item.id, false)
               }}
               onLinkChange={(link) => onLinkChange(item.id, link)}
@@ -179,19 +196,19 @@ function RemovedCards({
   }
 
   return (
-    <div className="mt-3 border-t border-abc-border pt-2">
+    <div className="mt-2">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls="batch-removed-cards"
-        className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-inner px-1 text-left abc-focus-ring"
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[16px] px-3 text-left abc-focus-ring"
       >
-        <span className="flex items-center gap-2 text-[13.5px] font-medium text-abc-secondary">
+        <span className="flex items-center gap-2 text-[15px] font-medium text-abc-secondary">
           <IconTrash size={15} stroke={1.8} aria-hidden="true" />
           {count} {count === 1 ? 'card' : 'cards'} removed
         </span>
-        <span className="flex items-center gap-1 text-[12.5px] text-abc-muted">
+        <span className="flex items-center gap-1 text-[14px] text-abc-secondary">
           {open ? 'Hide' : 'Show'}
           <IconChevronDown
             size={15}
@@ -205,7 +222,7 @@ function RemovedCards({
       {open ? (
         <div id="batch-removed-cards" className="mt-1.5">
           {full ? (
-            <p className="mb-2 px-1 text-[12.5px] leading-[1.5] text-abc-muted">
+            <p className="mb-2 px-3 text-[14px] leading-[1.5] text-abc-secondary">
               A batch holds up to {MAX_BATCH_CARDS} cards. Remove one to restore another.
             </p>
           ) : null}
@@ -217,12 +234,12 @@ function RemovedCards({
                 <li
                   key={item.id}
                   data-removed-item={item.id}
-                  className="flex items-center gap-3 rounded-inner border border-dashed border-abc-border py-1 pl-3 pr-1"
+                  className="flex items-center gap-3 rounded-[16px] border border-dashed border-abc-border-strong py-1.5 pl-3.5 pr-1.5"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] text-abc-text">{title}</span>
+                    <span className="block truncate text-[15px] text-abc-text">{title}</span>
                     {detail ? (
-                      <span className="block truncate text-[12px] text-abc-muted">{detail}</span>
+                      <span className="block truncate text-[14px] text-abc-secondary">{detail}</span>
                     ) : null}
                   </span>
                   <button
@@ -230,7 +247,7 @@ function RemovedCards({
                     onClick={() => restore([item.id])}
                     disabled={disabled || full}
                     aria-label={`Restore card: ${title}`}
-                    className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-inner px-3 text-[13px] font-semibold text-abc-gold-accent transition-colors duration-200 ease-abc hover:bg-abc-card abc-focus-ring disabled:opacity-40"
+                    className="flex h-[44px] shrink-0 items-center gap-1.5 rounded-inner px-3 text-[14.5px] font-semibold text-abc-text transition-colors duration-200 ease-abc hover:bg-abc-card abc-focus-ring disabled:opacity-40"
                   >
                     <IconArrowBackUp size={15} stroke={2} aria-hidden="true" />
                     Restore
@@ -246,13 +263,13 @@ function RemovedCards({
                 type="button"
                 onClick={() => restore(items.map((item) => item.id))}
                 disabled={disabled || !allFit}
-                className="mt-2 flex h-[44px] w-full items-center justify-center gap-1.5 rounded-inner border border-abc-border text-[13px] font-semibold text-abc-gold-accent transition-colors duration-200 ease-abc hover:border-abc-border-strong abc-focus-ring disabled:opacity-40"
+                className="mt-2 flex h-[44px] w-full items-center justify-center gap-1.5 rounded-inner border border-abc-border-strong text-[14.5px] font-semibold text-abc-text transition-colors duration-200 ease-abc hover:border-abc-text abc-focus-ring disabled:opacity-40"
               >
                 <IconArrowBackUp size={15} stroke={2} aria-hidden="true" />
                 Restore all
               </button>
               {!allFit && !full ? (
-                <p className="mt-1.5 px-1 text-[12.5px] leading-[1.5] text-abc-muted">
+                <p className="mt-1.5 px-3 text-[14px] leading-[1.5] text-abc-secondary">
                   Only {room} more {room === 1 ? 'fits' : 'fit'} in this batch — restore them one by one.
                 </p>
               ) : null}
@@ -266,16 +283,22 @@ function RemovedCards({
 
 function BatchCardRow({
   item,
+  state,
+  looked,
   open,
   onToggleOpen,
+  onSettle,
   onFieldsChange,
   onRemove,
   onLinkChange,
   disabled,
 }: {
   item: BatchItem
+  state: CardState
+  looked: boolean
   open: boolean
   onToggleOpen: () => void
+  onSettle: () => void
   onFieldsChange: (fields: ContactCandidate) => void
   onRemove: () => void
   onLinkChange: (linkToExisting: boolean) => void
@@ -286,9 +309,10 @@ function BatchCardRow({
   const linking = matched && item.linkToExisting
   const name = [fields.first_name, fields.last_name].filter(Boolean).join(' ')
   const saved = Boolean(item.createdContactId)
-  const saveable = batchItemIsSaveable(item)
   const contactLine = [fields.email, fields.phone].filter(Boolean).join(' · ')
   const label = name || fields.company || 'Unreadable card'
+  const { word, Icon } = STATES[state]
+  const body = `card-${item.id}`
 
   /*
     Role and company under the name — and role on its own when there is no
@@ -299,81 +323,82 @@ function BatchCardRow({
   const secondary = [fields.role, name ? fields.company : ''].filter(Boolean).join(' · ')
 
   /*
-    A card that cannot be saved is not silently dropped at save time — it is
-    shown as needing a field, here, while the owner is still looking at it.
+    What is wrong is read from the fields as they stand: a warning is gone the
+    moment it is answered. What was typed and would not be stored is an error on
+    its own field, and only once that field has been left.
   */
-  const blocking = item.selected && !saveable
+  const [visited, setVisited] = useState<ReadonlySet<CardField>>(new Set())
+  const dropped = saved ? [] : leftOut(fields)
+  const doubts =
+    saved || looked || state === 'blocked'
+      ? []
+      : [
+          ...deriveWarnings(fields, item.confidence),
+          // With one match the choice below says the same thing and does something about it.
+          ...(!matched && item.warnings.includes('possible_duplicate') ? (['possible_duplicate'] as const) : []),
+        ]
+
+  const inputOf = (key: CardField) => document.getElementById(`${body}-${key}`) as HTMLInputElement | null
+
+  function settle() {
+    const missing = state === 'blocked' ? 'first_name' : dropped[0]
+    if (!missing) return onSettle()
+    setVisited(new Set(FIELDS.map((field) => field.key)))
+    inputOf(missing)?.focus()
+  }
+
+  /** Return goes to the next field, and from the last one to the next card. */
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return
+    e.preventDefault()
+    const at = FIELDS.findIndex((field) => inputOf(field.key) === e.target)
+    const next = FIELDS[at + 1]
+    if (next) inputOf(next.key)?.focus()
+    else settle()
+  }
 
   return (
-    <li
-      data-batch-item={item.id}
-      className="rounded-inner border border-abc-border bg-abc-raised transition-colors duration-200 ease-abc"
-    >
-      <div className="flex items-start gap-2 py-3 pl-3 pr-1.5">
+    <li data-batch-item={item.id} data-state={state} data-open={open ? '' : undefined} className="bc-card">
+      <div className="bc-head">
         <button
           type="button"
           onClick={onToggleOpen}
-          className="flex min-w-0 flex-1 items-start gap-2 rounded text-left abc-focus-ring"
+          className="bc-open abc-focus-ring"
           aria-expanded={open}
+          aria-controls={open ? body : undefined}
         >
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="truncate text-[14.5px] font-semibold text-abc-text">{label}</span>
-              {saved ? (
-                <span
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    background: 'var(--abc-gold-soft)',
-                    color: 'var(--abc-gold-accent)',
-                  }}
-                >
-                  <IconCheck size={11} stroke={2.5} />
-                  Saved
-                </span>
-              ) : null}
-            </span>
-
-            {secondary ? (
-              <span className="mt-0.5 block truncate text-[12.5px] text-abc-secondary">
-                {secondary}
-              </span>
-            ) : null}
-
-            {contactLine ? (
-              <span className="mt-0.5 block truncate text-[12px] text-abc-muted">{contactLine}</span>
-            ) : null}
-
-            {item.warnings.length > 0 || blocking ? (
-              <span className="mt-1.5 flex flex-wrap gap-1.5">
-                {blocking ? <Warning text="Add a name, company or email" /> : null}
-                {item.warnings
-                  // The duplicate warning is replaced by the choice below, which
-                  // says the same thing and does something about it.
-                  .filter((warning) => !(matched && warning === 'possible_duplicate'))
-                  .map((warning) => (
+          <span className="bc-mark" data-state={state}>
+            <Icon size={18} stroke={2} aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="bc-name">{label}</span>
+            {secondary ? <span className="bc-line">{secondary}</span> : null}
+            {contactLine ? <span className="bc-line">{contactLine}</span> : null}
+            <span className="bc-says">
+              {state === 'blocked' ? (
+                <Warning text="Add a name, company or email" />
+              ) : (
+                <>
+                  {dropped.length > 0 ? (
+                    <Warning text={`${FIELDS.find((field) => field.key === dropped[0])?.label} is not complete`} />
+                  ) : null}
+                  {doubts.map((warning) => (
                     <Warning key={warning} text={warningLabel(warning)} />
                   ))}
-              </span>
-            ) : null}
+                  {dropped.length + doubts.length === 0 ? <span className="bc-word">{word}</span> : null}
+                </>
+              )}
+            </span>
           </span>
-
-          <IconChevronDown
-            size={16}
-            stroke={2}
-            aria-hidden="true"
-            className={`mt-1 shrink-0 text-abc-muted transition-transform duration-200 ${
-              open ? 'rotate-180' : ''
-            }`}
-          />
+          <IconChevronDown size={18} stroke={2} aria-hidden="true" className="bc-turn" />
         </button>
 
         {/*
           Remove, top-right of the row it removes — so there is no doubt about
           which card goes. Secondary in weight: the data is what the owner is
-          reading, and a warning is what they should notice next; removal is
-          the choice they make last. A full 44px target, because this is used
-          with a thumb at a stand, and a named button rather than a bare icon so
-          a screen reader says which card it would remove.
+          reading, and removal is the choice they make last. A full 44px target,
+          because this is used with a thumb at a stand, and a named button so a
+          screen reader says which card it would remove.
 
           Not offered on a card that already became a contact: at that point it
           is a person, and deleting a person is the contact screen's decision.
@@ -385,9 +410,9 @@ function BatchCardRow({
             disabled={disabled}
             aria-label={`Remove card: ${label}`}
             title="Remove card"
-            className="-mt-1 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-inner text-abc-muted transition-colors duration-200 ease-abc hover:bg-abc-card hover:text-abc-text abc-focus-ring disabled:opacity-40"
+            className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[13px] text-abc-secondary transition-colors duration-200 ease-abc hover:bg-abc-raised hover:text-abc-text abc-focus-ring disabled:opacity-40"
           >
-            <IconTrash size={18} stroke={1.8} aria-hidden="true" />
+            <IconTrash size={19} stroke={1.8} aria-hidden="true" />
           </button>
         ) : null}
       </div>
@@ -402,12 +427,12 @@ function BatchCardRow({
         this one card without that decision leaking to the rest of the batch.
       */}
       {matched && !saved && item.selected ? (
-        <div className="border-t border-abc-border px-3 py-2.5">
-          <p className="text-[12.5px] leading-[1.5] text-abc-secondary">
+        <div className="bc-known">
+          <p>
             Already in your contacts as{' '}
-            <span className="text-abc-text">{item.linkContactName || 'an existing contact'}</span>.
+            <strong>{item.linkContactName || 'an existing contact'}</strong>.
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="wk-chips" role="group" aria-label={`${label}: already in your contacts`}>
             <LinkChoice
               label="Add this meeting"
               active={linking}
@@ -425,31 +450,39 @@ function BatchCardRow({
       ) : null}
 
       {open ? (
-        <div className="border-t border-abc-border p-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div id={body} className="bc-body m-fade" role="group" aria-label={label} onKeyDown={onKeyDown}>
+          <div className="bc-fields">
             {FIELDS.map((field) => (
-              <label key={field.key} className="block">
-                <span className="mb-1.5 flex items-center gap-1.5 text-[12px] text-abc-muted">
-                  <field.icon size={14} stroke={1.8} style={{ color: 'var(--abc-gold-accent)' }} />
-                  {field.label}
-                </span>
-                <input
-                  type={field.type || 'text'}
+              <div key={field.key} data-half={field.half ? '' : undefined}>
+                <Field
+                  id={`${body}-${field.key}`}
+                  label={field.label}
+                  type={field.type}
+                  inputMode={field.type}
                   value={fields[field.key]}
                   disabled={disabled || saved}
-                  onChange={(e) => onFieldsChange({ ...fields, [field.key]: e.target.value })}
-                  placeholder="—"
-                  className="h-11 w-full rounded-inner border border-abc-border bg-abc-card px-3 text-[16px] text-abc-text outline-none sm:text-[15px] transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent disabled:opacity-60"
+                  onChange={(value) => onFieldsChange({ ...fields, [field.key]: value })}
+                  onBlur={() => setVisited((was) => (was.has(field.key) ? was : new Set(was).add(field.key)))}
+                  error={dropped.includes(field.key) && (visited.has(field.key) || looked) ? field.wrong : null}
+                  autoComplete="off"
+                  autoCapitalize={field.type ? 'none' : 'words'}
+                  spellCheck={false}
+                  enterKeyHint={field.key === 'linkedin_url' ? 'done' : 'next'}
                 />
-              </label>
+              </div>
             ))}
           </div>
 
           {saved ? (
-            <p className="mt-3 text-[12.5px] text-abc-muted">
+            <p className="mt-3 text-[14px] text-abc-secondary">
               This card is already a contact. Edit it on the contact screen.
             </p>
-          ) : null}
+          ) : (
+            <button type="button" onClick={settle} disabled={disabled} className="wk-button m-press mt-4 w-full abc-focus-ring" data-ink="">
+              <IconCheck size={18} stroke={2.2} aria-hidden="true" />
+              {state === 'check' && dropped.length === 0 ? 'Looks right' : 'Done'}
+            </button>
+          )}
         </div>
       ) : null}
     </li>
@@ -468,18 +501,8 @@ function LinkChoice({
   onClick: () => void
 }) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors duration-200 ease-abc abc-focus-ring disabled:opacity-60 ${
-        active
-          ? 'border-transparent text-[#1a1205]'
-          : 'border-abc-border bg-abc-card text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
-      }`}
-      style={active ? { background: 'var(--abc-gold)' } : undefined}
-    >
+    <button type="button" disabled={disabled} onClick={onClick} aria-pressed={active} className="wk-chip abc-focus-ring">
+      {active ? <IconCheck size={16} stroke={2.4} aria-hidden="true" /> : null}
       {label}
     </button>
   )
@@ -487,11 +510,8 @@ function LinkChoice({
 
 function Warning({ text }: { text: string }) {
   return (
-    <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
-      style={{ background: 'rgba(234, 179, 8, 0.12)', color: '#e5c07b' }}
-    >
-      <IconAlertTriangle size={11} stroke={2} />
+    <span className="bc-warn">
+      <IconAlertTriangle size={14} stroke={2} aria-hidden="true" />
       {text}
     </span>
   )

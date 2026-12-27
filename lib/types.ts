@@ -230,7 +230,7 @@ export interface ABCProfile {
   card_published: boolean | null
   card_branding_removed: boolean | null
   card_accent: string | null
-  card_theme: 'graphite' | 'light' | null
+  card_theme: 'graphite' | 'light' | 'lime' | null
   card_tagline: string | null
   what_i_do: string | null
   looking_for: string | null

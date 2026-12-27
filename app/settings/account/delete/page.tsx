@@ -34,7 +34,7 @@ export default async function DeleteAccountPage() {
     <DeleteAccountView
       email={user.email ?? null}
       blocker={blocker}
-      manageBillingOnWeb={!webCheckoutAvailable(nativePlatformFromHeaders(headers()))}
+      manageBillingOnWeb={!webCheckoutAvailable(nativePlatformFromHeaders(await headers()))}
     />
   )
 }

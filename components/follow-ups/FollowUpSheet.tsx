@@ -1,142 +1,131 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
+  IconArrowLeft,
   IconBrandLinkedin,
   IconBrandWhatsapp,
+  IconCalendarDue,
   IconCheck,
   IconChevronRight,
-  IconClockPause,
   IconCopy,
   IconExternalLink,
   IconMail,
   IconMapPin,
   IconMessage2,
+  IconPencil,
+  IconPhone,
   IconSparkles,
   IconTargetArrow,
   IconX,
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
+import ProRequiredNote from '@/components/billing/ProRequiredNote'
+import { ErrorNote, FIELD_LABEL_CLASS, INPUT_CLASS } from '@/components/contacts/detail/parts'
+import { shortName } from '@/components/follow-ups/rows'
 import Avatar from '@/components/ui/abc/Avatar'
 import Button from '@/components/ui/abc/Button'
-import { ErrorNote, FIELD_LABEL_CLASS, INPUT_CLASS } from '@/components/contacts/detail/parts'
-import {
-  openEmailComposer,
-  openLinkedInComposer,
-  openWhatsAppComposer,
-} from '@/lib/outreach-composers'
-import type { FollowUpItem } from '@/lib/follow-ups-data'
+import Sheet from '@/components/ui/abc/Sheet'
+import { isProRequired } from '@/lib/billing/pro-features'
+import { dayLabel, longDate, nineOn, shiftDay, type Clock } from '@/lib/clock'
+import type { Row } from '@/lib/follow-ups/arrange'
+import { openEmailComposer, openLinkedInComposer, openWhatsAppComposer } from '@/lib/outreach-composers'
 
 type Channel = 'email' | 'whatsapp' | 'linkedin' | 'sms'
 
-const CHANNELS: { id: Channel; label: string; icon: TablerIcon; cta: string }[] = [
-  { id: 'email', label: 'Email', icon: IconMail, cta: 'Open in email' },
-  { id: 'whatsapp', label: 'WhatsApp', icon: IconBrandWhatsapp, cta: 'Open WhatsApp' },
-  { id: 'linkedin', label: 'LinkedIn', icon: IconBrandLinkedin, cta: 'Open LinkedIn' },
-  { id: 'sms', label: 'SMS', icon: IconMessage2, cta: 'Open messages' },
+const CHANNELS: { id: Channel; label: string; icon: TablerIcon; cta: string; to: (row: Row) => string | null }[] = [
+  { id: 'email', label: 'Email', icon: IconMail, cta: 'Open in email', to: (row) => row.email },
+  { id: 'whatsapp', label: 'WhatsApp', icon: IconBrandWhatsapp, cta: 'Open WhatsApp', to: (row) => row.phone },
+  { id: 'sms', label: 'SMS', icon: IconMessage2, cta: 'Open messages', to: (row) => row.phone },
+  { id: 'linkedin', label: 'LinkedIn', icon: IconBrandLinkedin, cta: 'Open LinkedIn', to: (row) => row.linkedinUrl },
 ]
 
-const SNOOZE: { label: string; days: number }[] = [
+const LATER = [
   { label: 'Tomorrow', days: 1 },
-  { label: '3 days', days: 3 },
-  { label: '1 week', days: 7 },
+  { label: 'In 3 days', days: 3 },
+  { label: 'In a week', days: 7 },
 ]
-
-function inDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  date.setHours(9, 0, 0, 0)
-  return date.toISOString()
-}
 
 /**
- * The quick action panel: everything needed to actually follow up, without
- * opening the contact and hunting for the generator.
+ * The message as it stands. The screen keeps one for each person for as long as
+ * it is open, so closing a sheet, or looking at somebody else, loses nothing.
  */
-export default function FollowUpSheet({
-  item,
-  onClose,
-  onDone,
-  onSnoozed,
-}: {
-  item: FollowUpItem
-  onClose: () => void
-  onDone: (id: string) => void
-  onSnoozed: (id: string) => void
-}) {
-  const [channel, setChannel] = useState<Channel>('email')
-  const [subject, setSubject] = useState('')
-  const [message, setMessage] = useState('')
-  const [generating, setGenerating] = useState(false)
-  const [working, setWorking] = useState(false)
-  const [showSnooze, setShowSnooze] = useState(false)
-  const [customDate, setCustomDate] = useState('')
+export type Draft = {
+  channel?: Channel
+  subject: string
+  message: string
+  /** There is a text to work with, even an empty one the person started. */
+  started: boolean
+  /** It has been handed to the other app. Whether it was sent only the person knows. */
+  opened: boolean
+}
+
+export const NO_DRAFT: Draft = { subject: '', message: '', started: false, opened: false }
+
+/**
+ * Everything needed to follow up with one person, in the order it is needed:
+ * why, what to say, finished. One main button follows the state. ABC never
+ * sends anything itself and does not say it did.
+ */
+function useFollowUp({ row, clock, draft, setDraft, onDone, onMove, startMoving = false }: WorkProps) {
+  const [drafting, setDrafting] = useState(false)
+  const [moving, setMoving] = useState(startMoving)
+  const [other, setOther] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [needsPro, setNeedsPro] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
-  const available: Record<Channel, boolean> = {
-    email: Boolean(item.email),
-    whatsapp: Boolean(item.phone),
-    linkedin: Boolean(item.linkedinUrl),
-    sms: Boolean(item.phone),
-  }
-
-  // Start on a channel the contact can actually be reached on.
+  // A text that has just appeared may be below the edge of a low screen: bring it up,
+  // and if the person is going to write it, put them in it.
+  const text = useRef<HTMLTextAreaElement>(null)
+  const appeared = useRef<'drafted' | 'own' | null>(null)
   useEffect(() => {
-    const first = CHANNELS.find((c) => available[c.id])
-    if (first && !available[channel]) setChannel(first.id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.id])
+    if (!text.current || !appeared.current) return
+    if (appeared.current === 'own') text.current.focus()
+    else text.current.closest('.fu-text')?.scrollIntoView({ block: 'nearest' })
+    appeared.current = null
+  }, [draft.started, draft.message])
 
-  // Lock the page behind the sheet so mobile doesn't scroll two layers.
-  useEffect(() => {
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = previous
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
+  const channels = CHANNELS.filter((channel) => channel.to(row))
+  const channel = channels.find((c) => c.id === draft.channel) ?? channels[0]
 
   function flash(text: string) {
     setNotice(text)
     setTimeout(() => setNotice(null), 2500)
   }
 
-  async function generate() {
-    setGenerating(true)
+  async function write() {
+    if (!channel) return
+    setDrafting(true)
     setError(null)
+    setNeedsPro(null)
     try {
       const res = await fetch('/api/contact/message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contactId: item.id, channel }),
+        body: JSON.stringify({ contactId: row.id, channel: channel.id }),
       })
       const data = await res.json()
+      if (isProRequired(data)) {
+        setNeedsPro(data.error)
+        return
+      }
       if (!res.ok || !data.success) throw new Error(data.error || 'failed')
-      setMessage(data.message || '')
-      setSubject(data.subject || '')
+      appeared.current = 'drafted'
+      setDraft({ subject: data.subject || '', message: data.message || '', started: true, opened: false })
     } catch (err) {
-      setError(
-        err instanceof Error && err.message !== 'failed'
-          ? err.message
-          : 'Could not draft a message. Try again.'
-      )
+      // The text that was there stays there: a failed second try must not cost the first.
+      const words = err instanceof Error && !['failed', 'Failed to fetch', 'Load failed'].includes(err.message) ? err.message : null
+      setError(navigator.onLine ? words ?? 'The message could not be drafted. Try again.' : 'You are offline. The draft needs a connection.')
     } finally {
-      setGenerating(false)
+      setDrafting(false)
     }
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(
-        channel === 'email' && subject ? `${subject}\n\n${message}` : message
-      )
+      await navigator.clipboard.writeText(channel?.id === 'email' && draft.subject ? `${draft.subject}\n\n${draft.message}` : draft.message)
       flash('Copied')
     } catch {
       setError('Could not copy to the clipboard.')
@@ -145,311 +134,280 @@ export default function FollowUpSheet({
 
   async function openChannel() {
     setError(null)
-    if (channel === 'email' && item.email) {
-      openEmailComposer(item.email, subject, message)
+    if (channel?.id === 'email' && row.email) openEmailComposer(row.email, draft.subject, draft.message)
+    if (channel?.id === 'whatsapp' && row.phone && !openWhatsAppComposer(row.phone, draft.message)) {
+      setError('That phone number could not be used for WhatsApp.')
       return
     }
-    if (channel === 'whatsapp' && item.phone) {
-      if (!openWhatsAppComposer(item.phone, message)) {
-        setError('That phone number could not be used for WhatsApp.')
-      }
-      return
+    if (channel?.id === 'sms' && row.phone) window.open(`sms:${row.phone}?body=${encodeURIComponent(draft.message)}`, '_blank')
+    if (channel?.id === 'linkedin' && row.linkedinUrl) {
+      await openLinkedInComposer(row.linkedinUrl, draft.message)
+      flash('Message copied. Paste it in LinkedIn.')
     }
-    if (channel === 'sms' && item.phone) {
-      window.open(`sms:${item.phone}?body=${encodeURIComponent(message)}`, '_blank')
-      return
-    }
-    if (channel === 'linkedin' && item.linkedinUrl) {
-      await openLinkedInComposer(item.linkedinUrl, message)
-      flash('Message copied — paste it in LinkedIn')
-    }
+    setDraft({ ...draft, channel: channel?.id, opened: true })
   }
 
-  async function act(action: 'complete' | 'snooze', until?: string) {
-    setWorking(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/follow-ups', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contactId: item.id, action, until }),
-      })
-      if (!res.ok) throw new Error('failed')
-      if (action === 'complete') onDone(item.id)
-      else onSnoozed(item.id)
-    } catch {
-      setError(
-        action === 'complete'
-          ? 'Could not mark that done.'
-          : 'Could not move that follow-up.'
-      )
-      setWorking(false)
-    }
-  }
+  const called = shortName(row)
+  const why = [
+    { icon: IconMapPin, label: 'Met at', text: row.event },
+    { icon: IconMessage2, label: 'You talked about', text: row.discussed },
+    { icon: IconTargetArrow, label: 'Next step', text: row.nextStep },
+  ].filter((line) => line.text)
 
-  const activeChannel = CHANNELS.find((c) => c.id === channel)!
-  const meta = [item.role, item.company].filter(Boolean).join(' · ')
+  const done = (
+    <Button key="done" onClick={onDone} variant="surface" size="lg" fullWidth>
+      <IconCheck size={19} stroke={2} aria-hidden="true" />
+      Mark done
+    </Button>
+  )
+  const move = (
+    <Button key="move" onClick={() => setMoving(true)} variant="surface" size="lg" fullWidth>
+      <IconCalendarDue size={19} stroke={1.8} aria-hidden="true" />
+      Move
+    </Button>
+  )
+  const open = channel ? (
+    <Button key="open" onClick={() => void openChannel()} variant={draft.opened ? 'surface' : 'gold'} size="lg" fullWidth>
+      <IconExternalLink size={19} stroke={1.9} aria-hidden="true" />
+      {draft.opened ? 'Open again' : channel.cta}
+    </Button>
+  ) : null
 
-  return (
-    <div
-      className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:p-6"
-      style={{ background: 'rgba(4,4,5,0.72)' }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Follow up with ${item.name}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-    >
-      <div
-        className="flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-card border border-abc-border bg-abc-card sm:max-h-[86vh] sm:rounded-card"
-        style={{ boxShadow: 'var(--abc-shadow-raised)' }}
-      >
-        {/* Header */}
-        <div className="flex items-start gap-3 border-b border-abc-border p-4 sm:p-5">
-          <Avatar src={item.photoUrl} name={item.name} size={44} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-semibold text-abc-text">{item.name}</p>
-            {meta ? (
-              <p className="mt-0.5 truncate text-[13px] text-abc-secondary">{meta}</p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-abc-muted transition-colors hover:bg-abc-raised hover:text-abc-text abc-focus-ring"
-          >
-            <IconX size={19} stroke={1.9} />
-          </button>
-        </div>
+  const message = (
+    <div className="fu-work" key="message">
+      {why.length > 0 ? (
+        <ul className="fu-why" data-reading={drafting || undefined}>
+          {why.map(({ icon: Icon, label, text }) => (
+            <li key={label}>
+              <Icon size={17} stroke={1.8} aria-hidden="true" />
+              <p>
+                <span>{label} </span>
+                {text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="fu-note">Nothing was written down about this meeting, so a draft can only say it was good to meet.</p>
+      )}
 
-        {/* Scrollable body */}
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
-          {/* Why this is due */}
-          {item.event || item.discussed || item.nextStep ? (
-            <div className="flex flex-col gap-2.5 rounded-inner border border-abc-border bg-abc-raised p-3.5">
-              {item.event ? (
-                <Row icon={IconMapPin} label="Met at">
-                  {item.event}
-                </Row>
-              ) : null}
-              {item.discussed ? (
-                <Row icon={IconMessage2} label="Discussed">
-                  {item.discussed}
-                </Row>
-              ) : null}
-              {item.nextStep ? (
-                <Row icon={IconTargetArrow} label="Next">
-                  {item.nextStep}
-                </Row>
-              ) : null}
-            </div>
-          ) : null}
-
-          {/* Channels */}
-          <div className="abc-scroll-x mt-4">
-            <div className="flex gap-2">
-              {CHANNELS.map((item2) => {
-                const isActive = item2.id === channel
-                const usable = available[item2.id]
-                return (
-                  <button
-                    key={item2.id}
-                    type="button"
-                    onClick={() => setChannel(item2.id)}
-                    disabled={!usable}
-                    aria-pressed={isActive}
-                    title={usable ? item2.label : `No ${item2.label.toLowerCase()} details saved`}
-                    className={`flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc disabled:opacity-35 abc-focus-ring ${
-                      isActive
-                        ? 'border-transparent text-[#1a1205]'
-                        : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
-                    }`}
-                    style={isActive ? { background: 'var(--abc-gold)' } : undefined}
-                  >
-                    <item2.icon size={15} stroke={1.9} />
-                    {item2.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {message ? (
-            <div className="mt-4 flex flex-col gap-3">
-              {channel === 'email' ? (
-                <label className="block">
-                  <span className={FIELD_LABEL_CLASS}>Subject</span>
-                  <input
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    className={`h-11 ${INPUT_CLASS}`}
-                  />
-                </label>
-              ) : null}
-              <label className="block">
-                <span className={FIELD_LABEL_CLASS}>Message</span>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  rows={6}
-                  className={`resize-y py-2.5 leading-[1.55] ${INPUT_CLASS}`}
-                />
-              </label>
-            </div>
-          ) : (
-            <p className="mt-4 rounded-inner border border-dashed border-abc-border px-4 py-5 text-center text-[13.5px] text-abc-secondary">
-              Generate a draft from the meeting context, then edit before sending.
-            </p>
-          )}
-
-          {error ? <div className="mt-3"><ErrorNote>{error}</ErrorNote></div> : null}
-
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Button
-              onClick={() => void generate()}
-              variant={message ? 'surface' : 'gold'}
-              disabled={generating}
-              fullWidth
-              className="sm:w-auto"
+      {channels.length > 1 ? (
+        <div className="fu-channels" role="group" aria-label="How to write">
+          {channels.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              aria-pressed={c.id === channel?.id}
+              onClick={() => setDraft({ ...draft, channel: c.id, opened: false })}
+              className="m-press abc-focus-ring"
             >
-              <IconSparkles size={17} stroke={1.9} />
-              {generating ? 'Drafting…' : message ? 'Regenerate' : 'Generate message'}
-            </Button>
-            {message ? (
-              <>
-                <Button onClick={() => void copy()} variant="surface" fullWidth className="sm:w-auto">
-                  <IconCopy size={17} stroke={1.9} />
-                  Copy
-                </Button>
-                <Button
-                  onClick={() => void openChannel()}
-                  disabled={!available[channel]}
-                  fullWidth
-                  className="sm:w-auto"
-                >
-                  <IconExternalLink size={17} stroke={1.9} />
-                  {activeChannel.cta}
-                </Button>
-              </>
-            ) : null}
-          </div>
+              <c.icon size={17} stroke={1.9} aria-hidden="true" />
+              {c.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {channel ? (
+        <p className="fu-to">
+          To <span>{channel.id === 'linkedin' ? `${row.name} on LinkedIn` : channel.to(row)}</span>
+        </p>
+      ) : (
+        <p className="fu-note">There is no email, phone or LinkedIn for {called ?? 'this person'} yet.</p>
+      )}
 
-          {notice ? (
-            <p className="mt-2.5 text-center text-[12.5px] text-abc-gold-accent" role="status">
-              {notice}
-            </p>
+      {draft.started ? (
+        <div className="fu-text m-fade">
+          {channel?.id === 'email' ? (
+            <label className="block">
+              <span className={FIELD_LABEL_CLASS}>Subject</span>
+              <input value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} className={`min-h-[48px] ${INPUT_CLASS}`} />
+            </label>
           ) : null}
-
-          <Link
-            href={`/contacts/${item.id}`}
-            className="mt-4 inline-flex items-center gap-1 rounded text-[13px] font-medium text-abc-secondary transition-colors hover:text-abc-text abc-focus-ring"
-          >
-            Open full contact
-            <IconChevronRight size={15} stroke={2} />
-          </Link>
+          <label className="block">
+            <span className={FIELD_LABEL_CLASS}>Message</span>
+            <textarea ref={text} value={draft.message} onChange={(e) => setDraft({ ...draft, message: e.target.value })} rows={8} className={`resize-y py-3 leading-[1.5] ${INPUT_CLASS}`} />
+          </label>
+          <div className="fu-tools">
+            <button type="button" onClick={() => void copy()} className="abc-focus-ring">
+              <IconCopy size={16} stroke={1.9} aria-hidden="true" />
+              Copy
+            </button>
+            <button type="button" onClick={() => void write()} disabled={drafting} className="abc-focus-ring">
+              <IconSparkles size={16} stroke={1.9} aria-hidden="true" />
+              {drafting ? 'Drafting…' : 'New draft'}
+            </button>
+          </div>
         </div>
+      ) : null}
 
-        {/* Footer actions */}
-        <div
-          className="border-t border-abc-border p-4 sm:p-5"
-          style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
-        >
-          {showSnooze ? (
-            <div>
-              <span className={FIELD_LABEL_CLASS}>Move this follow-up to</span>
-              <div className="flex flex-wrap gap-2">
-                {SNOOZE.map((option) => (
-                  <button
-                    key={option.label}
-                    type="button"
-                    disabled={working}
-                    onClick={() => void act('snooze', inDays(option.days))}
-                    className="rounded-full border border-abc-border bg-abc-raised px-3.5 py-2 text-[12.5px] font-medium text-abc-secondary transition-colors hover:border-abc-border-strong hover:text-abc-text disabled:opacity-40 abc-focus-ring"
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="date"
-                  value={customDate}
-                  onChange={(e) => setCustomDate(e.target.value)}
-                  className={`h-11 ${INPUT_CLASS}`}
-                />
-                <Button
-                  onClick={() =>
-                    void act('snooze', new Date(`${customDate}T09:00:00`).toISOString())
-                  }
-                  variant="surface"
-                  disabled={working || !customDate}
-                  className="shrink-0"
-                >
-                  Move
-                </Button>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSnooze(false)}
-                className="mt-2.5 text-[13px] text-abc-secondary transition-colors hover:text-abc-text"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2 sm:flex-row-reverse">
-              <Button
-                onClick={() => void act('complete')}
-                disabled={working}
-                size="lg"
-                fullWidth
-                className="sm:w-auto sm:flex-1"
-              >
-                <IconCheck size={18} stroke={2} />
-                {working ? 'Saving…' : 'Mark done'}
-              </Button>
-              <Button
-                onClick={() => setShowSnooze(true)}
-                variant="surface"
-                size="lg"
-                disabled={working}
-                fullWidth
-                className="sm:w-auto sm:flex-1"
-              >
-                <IconClockPause size={18} stroke={1.8} />
-                Snooze
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
+      {needsPro ? <ProRequiredNote message={needsPro} /> : null}
+      {error ? <ErrorNote>{error}</ErrorNote> : null}
+      <p className="fu-notice" role="status">
+        {notice ?? (draft.opened ? 'Sent it? Mark it done and the next one moves up.' : draft.started ? 'You send it yourself, from your own app.' : '')}
+      </p>
     </div>
+  )
+
+  const messageFoot = draft.opened ? (
+    <>
+      <Button key="finish" onClick={onDone} size="lg" fullWidth>
+        <IconCheck size={19} stroke={2} aria-hidden="true" />
+        Mark done
+      </Button>
+      <div className="fu-pair">
+        {open}
+        {move}
+      </div>
+    </>
+  ) : (
+    <>
+      {draft.started ? (
+        open
+      ) : channel ? (
+        <>
+          <Button key="write" onClick={() => void write()} disabled={drafting} size="lg" fullWidth>
+            <IconSparkles size={19} stroke={1.9} aria-hidden="true" />
+            {drafting ? 'Reading your meeting…' : 'Draft a message'}
+          </Button>
+          <button type="button" className="fu-own abc-focus-ring" onClick={() => {
+              appeared.current = 'own'
+              setDraft({ ...NO_DRAFT, channel: channel.id, started: true })
+            }}>
+            <IconPencil size={16} stroke={1.9} aria-hidden="true" />
+            Write it myself
+          </button>
+        </>
+      ) : (
+        <Button key="add" href={`/contacts/${row.id}`} size="lg" fullWidth>
+          <IconPencil size={19} stroke={1.9} aria-hidden="true" />
+          Add an email or phone
+        </Button>
+      )}
+      <div className="fu-pair">
+        {done}
+        {move}
+      </div>
+    </>
+  )
+
+  const calendar = (
+    <div className="fu-work" key="move">
+      <button type="button" className="fu-own fu-back abc-focus-ring" onClick={() => setMoving(false)}>
+        <IconArrowLeft size={17} stroke={1.9} aria-hidden="true" />
+        Back to the message
+      </button>
+      <ul className="fu-days m-list">
+        {LATER.map(({ label, days }) => {
+          const day = shiftDay(clock.day, days)
+          return (
+            <li key={label}>
+              <button type="button" className="m-press abc-focus-ring" onClick={() => onMove(nineOn(day))}>
+                <strong>{label}</strong>
+                <span>{longDate(day)}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <label className="block">
+        <span className={FIELD_LABEL_CLASS}>Another day</span>
+        <input type="date" min={shiftDay(clock.day, 1)} value={other} onChange={(e) => setOther(e.target.value)} className={`min-h-[48px] ${INPUT_CLASS}`} />
+      </label>
+    </div>
+  )
+
+  return {
+    moving,
+    body: moving ? calendar : message,
+    foot: !moving ? (
+      messageFoot
+    ) : other > clock.day ? (
+      <Button size="lg" fullWidth onClick={() => onMove(nineOn(other))}>
+        <IconCalendarDue size={19} stroke={1.8} aria-hidden="true" />
+        Move to {longDate(other)}
+      </Button>
+    ) : null,
+  }
+}
+
+type WorkProps = {
+  row: Row
+  clock: Clock
+  draft: Draft
+  setDraft: (next: Draft) => void
+  onDone: () => void
+  /** The moment it falls due next, as ISO. */
+  onMove: (until: string) => void
+  startMoving?: boolean
+}
+
+function Who({ row, clock, moving }: { row: Row; clock: Clock; moving: boolean }) {
+  const meta = [row.role, row.company].filter(Boolean).join(', ')
+  return (
+    <>
+      <Avatar src={row.photoUrl} name={row.name} size={46} />
+      <div className="fu-who">
+        <h2>{moving ? `Move ${shortName(row) ?? 'this follow-up'} to` : row.name}</h2>
+        <p>{moving ? `Now: ${dayLabel(row.day, clock)}` : meta || dayLabel(row.day, clock)}</p>
+      </div>
+    </>
   )
 }
 
-function Row({
-  icon: RowIcon,
-  label,
-  children,
-}: {
-  icon: TablerIcon
-  label: string
-  children: React.ReactNode
-}) {
+/** On a phone and a tablet: a sheet over the list. */
+export default function FollowUpSheet({ onClose, returnTo, ...work }: WorkProps & { onClose: () => void; returnTo?: () => HTMLElement | null | undefined }) {
+  const { body, foot, moving } = useFollowUp(work)
+  const { row, clock } = work
   return (
-    <div className="flex gap-2">
-      <RowIcon
-        size={15}
-        stroke={1.8}
-        className="mt-[3px] shrink-0"
-        style={{ color: 'var(--abc-gold-accent)' }}
-      />
-      <p className="min-w-0 text-[13.5px] leading-[1.5] text-abc-text">
-        <span className="text-abc-muted">{label}: </span>
-        {children}
-      </p>
+    <Sheet
+      label={`Follow up with ${row.name}`}
+      onClose={onClose}
+      returnTo={returnTo}
+      head={(close) => (
+        <>
+          <Who row={row} clock={clock} moving={moving} />
+          <button type="button" onClick={close} aria-label="Close" className="fu-close abc-focus-ring">
+            <IconX size={20} stroke={1.9} aria-hidden="true" />
+          </button>
+        </>
+      )}
+      foot={foot}
+    >
+      {body}
+      {moving ? null : <ContactLink row={row} />}
+    </Sheet>
+  )
+}
+
+/** On a wide screen: beside the list, for whoever is chosen in it. */
+export function FollowUpPanel(work: WorkProps) {
+  const { body, foot, moving } = useFollowUp(work)
+  const { row, clock } = work
+  return (
+    <section className="fu-panel" aria-label={`Follow up with ${row.name}`}>
+      <div className="fu-panel-head">
+        <Who row={row} clock={clock} moving={moving} />
+      </div>
+      {body}
+      {foot ? <div className="fu-panel-foot">{foot}</div> : null}
+      {moving ? null : <ContactLink row={row} />}
+    </section>
+  )
+}
+
+function ContactLink({ row }: { row: Row }) {
+  return (
+    <div className="fu-contact">
+      <Link href={`/contacts/${row.id}`} className="abc-focus-ring">
+        Open contact
+        <IconChevronRight size={16} stroke={2} aria-hidden="true" />
+      </Link>
+      {row.phone ? (
+        <a href={`tel:${row.phone.replace(/[^+\d]/g, '')}`} className="abc-focus-ring">
+          <IconPhone size={16} stroke={1.9} aria-hidden="true" />
+          Call {row.phone}
+        </a>
+      ) : null}
     </div>
   )
 }

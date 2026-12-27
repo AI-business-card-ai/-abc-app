@@ -24,18 +24,17 @@ export const metadata = {
  * runs the native flow, and whether the app was just sent back here by a web
  * connect route it cannot finish (lib/native/connect-gate.ts).
  */
-export default async function IntegrationsSettingsPage({
-  searchParams,
-}: {
-  searchParams?: { native?: string }
+export default async function IntegrationsSettingsPage(props: {
+  searchParams?: Promise<{ native?: string }>
 }) {
+  const searchParams = await props.searchParams
   const {
     data: { user },
   } = await createServerComponentClient().auth.getUser()
   if (!user) return null
 
   const supabase = createServerComponentClient()
-  const [{ pro }, { data: profile }] = await Promise.all([
+  const [{ pro }, { data: profile, error: unread }] = await Promise.all([
     resolveProEntitlement(createServiceClient(), user),
     // The two Gmail columns the browser may read; the tokens are never granted to it.
     supabase.from('abc_profiles').select('google_connected, google_email').eq('id', user.id).maybeSingle(),
@@ -44,12 +43,16 @@ export default async function IntegrationsSettingsPage({
   return (
     <IntegrationsSettingsView
       pro={pro}
-      nativeApp={nativePlatformFromHeaders(headers()) !== null}
+      nativeApp={nativePlatformFromHeaders(await headers()) !== null}
       nativeConnectRetry={searchParams?.native === 'connect-unavailable'}
-      gmail={{
-        connected: hasGmailGrant(profile),
-        mailbox: typeof profile?.google_email === 'string' ? profile.google_email : null,
-      }}
+      gmail={
+        unread
+          ? null
+          : {
+              connected: hasGmailGrant(profile),
+              mailbox: typeof profile?.google_email === 'string' ? profile.google_email : null,
+            }
+      }
     />
   )
 }

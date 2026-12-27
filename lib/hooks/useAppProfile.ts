@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { forgetOwnLists } from '@/lib/expo/finder/own-list'
 import { createClientComponent } from '@/lib/supabase'
 
 export type AppProfile = {
@@ -60,6 +61,8 @@ function setCached(next: AppProfile | null) {
  */
 function leaveAccount(userId: string | null) {
   document.documentElement.style.visibility = 'hidden'
+  // An exhibitor list is kept in this browser, and belongs to whoever is leaving.
+  forgetOwnLists()
   window.location.replace(userId ? '/home' : '/login')
 }
 

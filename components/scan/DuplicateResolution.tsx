@@ -49,7 +49,7 @@ export default function DuplicateResolution({
   const single = contacts.length === 1
 
   return (
-    <section className="abc-surface p-5">
+    <section className="abc-surface m-screen p-5">
       <div className="flex gap-2.5">
         <IconUserCheck
           size={20}

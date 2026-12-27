@@ -1,0 +1,216 @@
+/* ============================================================
+   DARK, for whoever chooses it in Settings
+   ============================================================
+   The palette of palette-lime.css turned over: ink ground, white type, lime for
+   the filled controls. It holds only under data-abc-appearance="dark", which
+   nothing but lib/ui/appearance.ts sets, and only on the app's own screens
+   (data-abc-screen). The landing, the sign-in pages and public cards have one
+   appearance and keep it.
+
+   Three things make it work, in this order:
+     1. the names turn over, so every screen that uses them follows;
+     2. what is lime stays lime with ink on it, so inside it the names turn back;
+     3. a filled control is lime with ink here, and ink with lime there. It asks
+        --fill and --on-fill, which 1 and 2 set.
+   ============================================================ */
+
+[data-abc-appearance='dark'] body:has(> [data-abc-screen]) { background: #101315; }
+
+/* ---------- 1. The names, turned over ---------- */
+
+[data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen] {
+  color-scheme: dark;
+  --fill: var(--brand-lime);
+  --on-fill: #101315;
+  --fill-pressed: #eaff8c;
+
+  --brand-ink: #ffffff;
+  --brand-ink-2: #c3c9cb;
+  --brand-ink-3: #a1a8aa;
+  --brand-ground: #101315;
+  --brand-paper: #191e20;
+  --brand-well: #242a2d;
+  --brand-line: #2d3437;
+  --brand-edge: #757e82;
+
+  --abc-green: #8fe3b0;
+  --abc-orange: #ffc078;
+  --abc-today: #ffc078;
+  --abc-overdue: #ffaba0;
+  --abc-tint: rgba(255, 255, 255, 0.07);
+  --abc-shadow: none;
+  --abc-shadow-raised: 0 0 0 1px #3a4246, 0 18px 40px -12px #000000;
+
+  /* How far a deal is (lib/opportunities/model.ts): its word says it, the colour repeats it. */
+  --stage-new: #c3c9cb;
+  --stage-progress: #ffd27a;
+  --stage-proposal: var(--brand-lime);
+  --stage-proposal-dot: var(--brand-lime);
+  --stage-won: #8fe3b0;
+  --stage-lost: #ffaba0;
+
+  --abc-gold: var(--fill);
+  --abc-on-gold: var(--on-fill);
+  --abc-gold-accent: var(--brand-lime);
+  --abc-gold-soft: rgba(223, 255, 84, 0.12);
+  --abc-gold-border: rgba(223, 255, 84, 0.4);
+  --abc-gold-ink: var(--brand-lime);
+  --accent-gradient: var(--fill);
+  --abc-badge-bg: var(--fill);
+  --abc-badge-ring: var(--brand-ground);
+  --abc-trace: var(--brand-lime);
+
+  --abc-lens-1: #eaff8c;
+  --abc-lens-2: var(--brand-lime);
+  --abc-lens-glyph: #101315;
+  --abc-lens-ring: var(--brand-lime);
+  --abc-lens-glint: #101315;
+
+  --abc-tabbar-bg: rgba(16, 19, 21, 0.97);
+  --abc-tab-active-bg: var(--fill);
+  --abc-tab-active-icon: var(--on-fill);
+  --abc-tab-active-text: var(--on-fill);
+  --abc-nav-active-text: var(--on-fill);
+  --abc-nav-active-icon: var(--on-fill);
+  --abc-nav-hover: rgba(255, 255, 255, 0.07);
+
+  --abc-mark-edge: var(--brand-lime);
+  --abc-mark-ink: #101315;
+  --abc-qr-ground: #101315;
+  --abc-form-accent: var(--brand-lime);
+  --abc-form-on-accent: #101315;
+}
+/* Quietly, because the screens that open on lime say so for themselves. */
+:where([data-abc-appearance='dark']) [data-abc-palette='lime'][data-abc-screen]:not([data-abc-screen='home'], [data-abc-screen='follow-ups'], [data-abc-screen='work-settings'], [data-abc-screen='work-events'], [data-abc-screen='work-event'], [data-abc-screen='work-card'], [data-abc-screen='work-expo']) {
+  --abc-header-bg: rgba(16, 19, 21, 0.94);
+}
+
+/* ---------- 2. What stays lime, or white ---------- */
+
+[data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen] :is(
+  .abc-home-hero, .wk-band, .fu-hero, .bc-band,
+  .wk-note[data-tone='lime'], .mc-state[data-live], .ed-new, .mc-qr, .mc-stand,
+  .xp-hall-place
+),
+[data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen]:is([data-abc-screen='home'], [data-abc-screen='follow-ups'], [data-abc-screen='work-settings'], [data-abc-screen='work-events'], [data-abc-screen='work-event'], [data-abc-screen='work-card'], [data-abc-screen='work-expo']) .abc-app-header {
+  color-scheme: light;
+  --fill: #101315;
+  --on-fill: var(--brand-lime);
+  --fill-pressed: #262c2f;
+
+  --brand-ink: #101315;
+  --brand-ink-2: #2b3134;
+  --brand-ink-3: #3c4346;
+  --brand-ground: #f6f6ef;
+  --brand-paper: #ffffff;
+  --brand-well: #ebebe1;
+  --brand-line: rgba(16, 19, 21, 0.24);
+  --brand-edge: rgba(16, 19, 21, 0.6);
+
+  --abc-green: #14522f;
+  --abc-overdue: #8c1a13;
+  --abc-tint: rgba(16, 19, 21, 0.08);
+  --abc-card: var(--brand-paper);
+  --abc-border: var(--brand-line);
+  --abc-border-strong: var(--brand-edge);
+  --abc-text: var(--brand-ink);
+  --abc-text-secondary: var(--brand-ink-2);
+  --abc-text-muted: var(--brand-ink-3);
+  --abc-ink-strong: var(--brand-ink);
+  --abc-ink-soft: var(--brand-ink-2);
+  --abc-ink-icon: var(--brand-ink);
+  --abc-ink-muted: var(--brand-ink-3);
+  --abc-gold: var(--fill);
+  --abc-on-gold: var(--on-fill);
+  --abc-gold-accent: var(--brand-ink);
+  --abc-gold-ink: var(--brand-ink);
+  --abc-link: var(--brand-ink);
+  --abc-badge-bg: var(--brand-ink);
+  --abc-badge-ring: var(--brand-lime);
+  --abc-nav-text: var(--brand-ink);
+  --abc-nav-icon: var(--brand-ink);
+  --abc-mark-edge: var(--brand-ink);
+  --abc-mark-ink: var(--brand-ink);
+  color: var(--brand-ink);
+}
+
+/* ---------- 3. Filled controls and what is written on them ---------- */
+
+[data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen] {
+  :is(
+    .wk-button[data-ink], .wk-save-button,
+    .wk-chip:is([aria-pressed='true'], [aria-checked='true'], [data-on]),
+    .fu-channels button[aria-pressed='true'],
+    .mc-trouble :is(button, a), .bc-mark[data-state='saved'],
+    .ed .wk-save:not([data-shown]) .ed-swap,
+    .abc-gold-cta, .abc-quick--main, .abc-quick-count, .fu-week-count
+  ) { border-color: var(--fill); background: var(--fill); color: var(--on-fill); }
+  :is(.wk-button[data-ink], .abc-gold-cta):hover,
+  .wk-save-button:hover:not(:disabled) { background: var(--fill-pressed); }
+  .wk-save-button:disabled { background: var(--brand-well); color: var(--brand-ink-3); }
+  .wk-switch[aria-checked='true'] > i { border-color: var(--fill); background: var(--fill); }
+  .wk-switch[aria-checked='true'] > i::after { background: var(--on-fill); }
+  :is(.st-meter > i, .ed-bar i, .ev-days i[data-done]) { background: var(--fill); }
+  :is(.fu-tick:active, [data-leaving] .fu-tick) > span { border-color: var(--fill); background: var(--fill); color: var(--on-fill); }
+  :is(.fu-row, .fu-lead)::after { mix-blend-mode: normal; }
+  :is(.fu-row, .fu-lead)[data-lit]::after { opacity: 0.16; }
+  .fu-week-count[data-none] { background: rgba(16, 19, 21, 0.62); }
+  .abc-nav-active { background: var(--fill); }
+
+  /* People without a photo are lime with ink; on lime they are ink with lime. */
+  .abc-initials.abc-initials { background: var(--fill); }
+  .abc-initials.abc-initials > span { color: var(--on-fill) !important; }
+
+  /* What answers for a moment lies above everything: a step lighter than the panels. */
+  .fu-undo { --abc-on-gold: #101315; }
+  :is(.fu-undo-line, .bc-undo) { background: #2d3437; color: #ffffff; box-shadow: 0 0 0 1px #4a5357, 0 18px 34px -16px #000; }
+
+  /* Something went wrong, or is about to. */
+  [role='alert']:not(.abc-dark-context *) { color: #ffb4a9 !important; }
+  .wk-note[data-tone='bad'], .bc-mark[data-state='blocked'] { background: #3a1f1c; color: #ffc9c1; }
+  :is(.wk-wrong, .wk-row[data-danger], .wk-drop, .wk-button[data-danger], .bc-card[data-state='blocked'] .bc-warn) { color: #ffaba0; }
+  .wk-button[data-danger] { border-color: #a3635b; }
+  .wk-button[data-danger='full'] { border-color: #ffaba0; background: #ffaba0; color: #101315; }
+  .wk-drop:hover { background: #3a1f1c; }
+  .wk-box[data-wrong] { border-color: #ffaba0; }
+  :is(.wk-state[data-tone='warn'], .bc-warn) { color: #ffd27a; }
+  .fu-section:is([data-kind='overdue'], [data-kind='today']) > h2 > span { color: #101315; }
+
+  /* Edges and focus: a shadow says nothing on ink. */
+  .wk-box:focus-within { border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink); }
+  .abc-focus-ring:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; box-shadow: none; }
+  .ed-phone { background: #000000; box-shadow: 0 0 0 1px var(--brand-edge); }
+  .ed-slide input::-webkit-slider-thumb { border-color: #101315; }
+  :is(.ev-mission, .xp-home) { box-shadow: inset 0 0 0 1px var(--brand-line); background: #191e20; }
+  .xp-toast { background: #2d3437; }
+  .abc-sheet-scrim { background: rgba(0, 0, 0, 0.66); }
+  .abc-sheet { background: #191e20; box-shadow: 0 0 0 1px var(--brand-line); }
+  .shadow-abc-raised { box-shadow: var(--abc-shadow-raised); }
+  .abc-motif { background-image: none; }
+  /* The numbers on Home stand on light colours here. */
+  .abc-fu-list .rounded-full, .abc-fu-list .rounded-full * { color: #101315 !important; }
+
+  select option { background: #191e20; color: #ffffff; }
+  :is(main, .abc-sheet) select:not(.appearance-none), .xp-goods select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23c3c9cb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  }
+  :is(.abc-app-header, .abc-sidebar) [class~='text-[#4a453e]'] { color: var(--brand-ink-3); }
+}
+/* The camera has always been dark, and names its ink by the word that has just turned over. */
+[data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen] :is(
+  .abc-dark-context,
+  .abc-scan-route :has(> video),
+  .abc-scan-route :has(> .abc-scroll-x):has(> div > video)
+) {
+  --abc-bg: #101315;
+  --abc-on-gold: #101315;
+}
+/* Beside the card there is room, and Present is the main button there (my-card.css). */
+@media (min-width: 1024px) {
+  [data-abc-appearance='dark'] [data-abc-palette='lime'][data-abc-screen] .mc-present { border-color: var(--fill); background: var(--fill); color: var(--on-fill); }
+}
+[data-abc-appearance='dark'] [data-abc-screen='scan'][data-abc-palette] .abc-scan-route {
+  :has(> .abc-scroll-x):has(> div > video) { background: #191e20; box-shadow: inset 0 0 0 1px #2d3437; }
+  .abc-surface > span:has(> .tabler-icon-check) { background: var(--brand-lime) !important; }
+  .abc-surface > span > .tabler-icon-check { color: #101315 !important; }
+}

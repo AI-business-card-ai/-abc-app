@@ -1,3 +1,4 @@
+import '../../palette-lime.css'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -7,16 +8,18 @@ import PublicCardClient from '@/components/card/PublicCardClient'
 import { CARD_PUBLIC_BASE } from '@/lib/card/types'
 import { sanitizeCardViewSource } from '@/lib/card/view-source'
 import { SITE_URL } from '@/lib/site'
+import type { CardTheme } from '@/lib/card/types'
 
 /** A card must reflect the owner's latest edit the moment a visitor scans it. */
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  params: { slug: string }
-  searchParams?: { src?: string }
+  params: Promise<{ slug: string }>
+  searchParams?: Promise<{ src?: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const slug = decodeURIComponent(params.slug || '').trim().toLowerCase()
   const supabase = createServerSupabase()
   const card = await loadPublishedCardBySlug(supabase, slug)
@@ -59,7 +62,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function PublicDigitalCardPage({ params, searchParams }: Props) {
+/** The page around the card, on screens wider than it. */
+const PAGE_GROUND: Record<CardTheme, string> = {
+  graphite: '#0f0f0f',
+  light: '#ffffff',
+  lime: '#f6f6ef',
+}
+
+export default async function PublicDigitalCardPage(props: Props) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams])
   const slug = decodeURIComponent(params.slug || '').trim().toLowerCase()
   const supabase = createServerSupabase()
   const card = await loadPublishedCardBySlug(supabase, slug)
@@ -69,11 +80,14 @@ export default async function PublicDigitalCardPage({ params, searchParams }: Pr
   // Fire-and-forget tracking — never block / crash the page. The marker is
   // checked against the allowlist first: `?src=` is public input, and an
   // owner's analytics should only ever record a source ABC itself minted.
-  const referer = headers().get('referer')
+  const referer = (await headers()).get('referer')
   void recordCardView(supabase, card.userId, sanitizeCardViewSource(searchParams?.src), referer)
 
   return (
-    <div style={{ minHeight: '100vh', background: card.theme === 'light' ? '#ffffff' : '#0f0f0f' }}>
+    <div
+      data-abc-palette={card.theme === 'lime' ? 'lime' : undefined}
+      style={{ minHeight: '100vh', background: PAGE_GROUND[card.theme] }}
+    >
       <PublicCardClient card={card} />
     </div>
   )

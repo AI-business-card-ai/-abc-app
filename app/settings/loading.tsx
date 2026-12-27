@@ -1,35 +1,51 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import SettingsFrame from '@/components/settings/SettingsFrame'
 import { Skeleton } from '@/components/ui/abc/Bits'
+import { SETTINGS_SECTIONS } from '@/lib/settings/sections'
 
-/* Drawn to the Settings hub's own frame, so the real page lands without a jump. */
+/* Drawn to the frame of the page that is coming, so it lands without a jump. */
 export default function SettingsLoading() {
+  const pathname = usePathname()
+  const section = SETTINGS_SECTIONS.find((s) => s.href === pathname)
+  if (section) {
+    return (
+      <div data-loading>
+        <SettingsFrame section={section.id} title={section.title}>
+          <div className="wk-panel wk-pad" style={{ marginTop: 20 }}>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="mt-3 h-4 w-full" />
+            <Skeleton className="mt-3 h-4 w-2/3" />
+          </div>
+        </SettingsFrame>
+      </div>
+    )
+  }
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 sm:px-6">
-      <Skeleton className="h-3 w-20" />
-      <Skeleton className="mt-3 h-8 w-40" />
-      <Skeleton className="mt-3 h-4 w-64 max-w-full" />
-
-      <div className="mt-6 rounded-card border border-abc-border bg-abc-card p-4">
-        <div className="flex items-center gap-3.5">
-          <Skeleton className="h-12 w-12 shrink-0" radius={999} />
-          <div className="min-w-0 flex-1">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="mt-2 h-3 w-52 max-w-full" />
+    <div data-loading className="wk">
+      <div className="wk-band">
+        <div className="st-who" style={{ minHeight: 68 }}>
+          <span className="h-[64px] w-[64px] shrink-0 rounded-full" style={{ background: 'rgba(16,19,21,0.1)' }} />
+          <div>
+            <h1>Settings</h1>
           </div>
         </div>
-        <div className="mt-3.5 flex flex-col gap-2.5 border-t border-abc-border pt-3.5">
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-full" />
-          <Skeleton className="h-3 w-full" />
-        </div>
       </div>
-
-      <div className="mt-4 flex flex-col gap-3">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3.5 rounded-card border border-abc-border bg-abc-card p-4">
-            <Skeleton className="h-5 w-5 shrink-0" radius={6} />
-            <div className="min-w-0 flex-1">
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="mt-2 h-3 w-56 max-w-full" />
+      <div className="st-groups">
+        {[1, 2, 3].map((rows) => (
+          <div key={rows} className="wk-group">
+            <Skeleton className="h-[22px] w-32" />
+            <div className="wk-panel">
+              {Array.from({ length: rows }).map((_, i) => (
+                <div key={i} className="wk-row">
+                  <Skeleton className="h-5 w-5" radius={6} />
+                  <span>
+                    <Skeleton className="h-4 w-36" />
+                    <Skeleton className="mt-2 h-3 w-48 max-w-full" />
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         ))}

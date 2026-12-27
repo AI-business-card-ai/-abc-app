@@ -1,8 +1,10 @@
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { createServerSupabase } from '@/lib/supabase'
 import { loadOwnWalletPayload } from '@/lib/card/wallet-payload'
 import { WALLET_REQUIREMENTS, walletCapabilities } from '@/lib/card/wallet'
+import { answerFor } from '@/lib/card/wallet-answer'
 import {
   APPLE_PASS_CONTENT_TYPE,
   applePassFilename,
@@ -26,7 +28,12 @@ export const runtime = 'nodejs'
 /* A pass is per-owner and freshly signed. Nothing here may be cached. */
 export const dynamic = 'force-dynamic'
 
+/* The answer is finished first; only then is it put in the form its reader can use. */
 export async function GET() {
+  return answerFor((await headers()).get('accept'), 'apple', await issue())
+}
+
+async function issue(): Promise<Response> {
   try {
     const auth = createRouteHandlerClient()
     const {

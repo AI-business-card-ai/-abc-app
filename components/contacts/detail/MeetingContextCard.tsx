@@ -13,21 +13,14 @@ import {
 import Button from '@/components/ui/abc/Button'
 import MeetingContextForm from '@/components/contacts/detail/MeetingContextForm'
 import { CardTitle } from '@/components/contacts/detail/parts'
-import { dueDateLabel } from '@/lib/format-date'
-import { bucketFor } from '@/lib/followups'
+import { bucketOn, dateOf, dueLabel } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
 import type { ContactDetail } from '@/lib/contact-detail'
 
 const STATUS: Record<string, { label: string; color: string }> = {
   overdue: { label: 'Overdue', color: 'var(--abc-overdue)' },
   today: { label: 'Due today', color: 'var(--abc-today)' },
   upcoming: { label: 'Upcoming', color: 'var(--abc-upcoming)' },
-}
-
-function formatMetAt(iso: string | null): string | null {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /**
@@ -51,6 +44,7 @@ function formatMetAt(iso: string | null): string | null {
 export default function MeetingContextCard({ contact }: { contact: ContactDetail }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
+  const clock = useClock(contact.clock)
 
   /*
     The newest encounter, and the one this card edits.
@@ -71,7 +65,6 @@ export default function MeetingContextCard({ contact }: { contact: ContactDetail
         nextStep: latest.nextAction,
         followUpAt: latest.followUpAt,
         metAt: latest.metAt,
-        followUp: bucketFor(latest.followUpAt),
       }
     : {
         event: contact.event,
@@ -80,12 +73,12 @@ export default function MeetingContextCard({ contact }: { contact: ContactDetail
         nextStep: contact.nextStep,
         followUpAt: contact.followUpAt,
         metAt: contact.metAt,
-        followUp: contact.followUp,
       }
 
   const hasContext = Boolean(view.event || view.discussed || view.nextStep)
-  const status = view.followUp ? STATUS[view.followUp] : null
-  const metAt = formatMetAt(view.metAt)
+  const due = bucketOn(view.followUpAt, clock)
+  const status = due ? STATUS[due] : null
+  const metAt = dateOf(view.metAt, clock)
 
   return (
     <section className="abc-surface p-5">
@@ -187,7 +180,7 @@ export default function MeetingContextCard({ contact }: { contact: ContactDetail
           {view.followUpAt ? (
             <Detail icon={IconCalendarEvent} label="Follow up">
               <span className="inline-flex flex-wrap items-center gap-x-2">
-                <span>{dueDateLabel(view.followUpAt)}</span>
+                <span>{dueLabel(view.followUpAt, clock)}</span>
                 {status ? (
                   <span
                     className="inline-flex items-center gap-1.5 text-[12.5px] font-medium"

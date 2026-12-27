@@ -14,7 +14,7 @@ import GoldTrace from '@/components/dashboard/GoldTrace'
  */
 export default function ScanActionCard() {
   return (
-    <section className="abc-dash-card abc-lift flex h-full flex-col" aria-labelledby="home-scan-title">
+    <section className="abc-dash-card abc-lift abc-scan-card flex h-full flex-col" aria-labelledby="home-scan-title">
       <GoldTrace phase={0.08} />
       <div className="abc-dash-clip">
         <ScanThreads />
@@ -34,11 +34,11 @@ export default function ScanActionCard() {
             <div className="min-w-0 sm:mt-6">
               <h2
                 id="home-scan-title"
-                className="text-[24px] font-bold leading-none tracking-tight text-[#161412] sm:text-[27px]"
+                className="text-[24px] font-bold leading-none tracking-tight text-[var(--abc-ink-strong)] sm:text-[27px]"
               >
-                SCAN
+                Scan
               </h2>
-              <p className="mt-2.5 max-w-[16rem] text-[14.5px] leading-[1.5] text-[#5d574f] sm:mx-auto sm:text-[15px]">
+              <p className="mt-2.5 max-w-[16rem] text-[14.5px] leading-[1.5] text-[var(--abc-ink-soft)] sm:mx-auto sm:text-[15px]">
                 Scan a business card, badge, QR, flyer or screen.
               </p>
             </div>
@@ -80,7 +80,7 @@ function ScanMotif() {
           cy="110"
           r="90"
           fill="none"
-          stroke="#fff4d2"
+          stroke="var(--abc-lens-glint, #fff4d2)"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeDasharray="42 524"
@@ -96,20 +96,20 @@ function ScanRings() {
     <>
       <defs>
         <radialGradient id="abc-scan-halo" cx="110" cy="110" r="110" gradientUnits="userSpaceOnUse">
-          <stop offset="0.45" stopColor="#e2b64e" stopOpacity="0.34" />
-          <stop offset="0.8" stopColor="#e2b64e" stopOpacity="0.08" />
-          <stop offset="1" stopColor="#e2b64e" stopOpacity="0" />
+          <stop offset="0.45" stopColor="var(--abc-lens-line, #e2b64e)" stopOpacity="0.34" />
+          <stop offset="0.8" stopColor="var(--abc-lens-line, #e2b64e)" stopOpacity="0.08" />
+          <stop offset="1" stopColor="var(--abc-lens-line, #e2b64e)" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="abc-scan-lens" cx="92" cy="84" r="90" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#3a3226" />
-          <stop offset="0.55" stopColor="#17140f" />
-          <stop offset="1" stopColor="#0b0a08" />
+          <stop offset="0" stopColor="var(--abc-lens-1, #3a3226)" />
+          <stop offset="0.55" stopColor="var(--abc-lens-2, #17140f)" />
+          <stop offset="1" stopColor="var(--abc-lens-2, #0b0a08)" />
         </radialGradient>
         <linearGradient id="abc-scan-ring" x1="30" y1="20" x2="190" y2="200" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f2d58c" />
-          <stop offset="0.4" stopColor="#c99628" />
-          <stop offset="0.75" stopColor="#a97d1c" />
-          <stop offset="1" stopColor="#e9c46a" />
+          <stop offset="0" stopColor="var(--abc-lens-ring, #f2d58c)" />
+          <stop offset="0.4" stopColor="var(--abc-lens-ring, #c99628)" />
+          <stop offset="0.75" stopColor="var(--abc-lens-ring, #a97d1c)" />
+          <stop offset="1" stopColor="var(--abc-lens-ring, #e9c46a)" />
         </linearGradient>
         <filter id="abc-scan-soft" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="2.6" />
@@ -117,14 +117,14 @@ function ScanRings() {
       </defs>
 
       <circle cx="110" cy="110" r="110" fill="url(#abc-scan-halo)" />
-      <circle cx="110" cy="110" r="101" fill="none" stroke="#c99628" strokeOpacity="0.24" strokeWidth="1" />
-      <circle cx="110" cy="110" r="90" fill="none" stroke="#e2b64e" strokeOpacity="0.55" strokeWidth="5" filter="url(#abc-scan-soft)" />
+      <circle cx="110" cy="110" r="101" fill="none" stroke="var(--abc-lens-ring, #c99628)" strokeOpacity="0.24" strokeWidth="1" />
+      <circle cx="110" cy="110" r="90" fill="none" stroke="var(--abc-lens-line, #e2b64e)" strokeOpacity="0.55" strokeWidth="5" filter="url(#abc-scan-soft)" />
       <circle cx="110" cy="110" r="90" fill="none" stroke="url(#abc-scan-ring)" strokeWidth="2.2" />
-      <circle cx="110" cy="110" r="78" fill="none" stroke="#c99628" strokeOpacity="0.42" strokeWidth="1" />
-      <circle cx="110" cy="110" r="65" fill="url(#abc-scan-lens)" stroke="#e2b64e" strokeOpacity="0.55" strokeWidth="1.2" />
+      <circle cx="110" cy="110" r="78" fill="none" stroke="var(--abc-lens-ring, #c99628)" strokeOpacity="0.42" strokeWidth="1" />
+      <circle cx="110" cy="110" r="65" fill="url(#abc-scan-lens)" stroke="var(--abc-lens-line, #e2b64e)" strokeOpacity="0.55" strokeWidth="1.2" />
 
       {/* The scan glyph: four corners, in gold. */}
-      <g fill="none" stroke="#e2b64e" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke="var(--abc-lens-glyph)" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M84 98v-6a8 8 0 0 1 8-8h6" />
         <path d="M122 84h6a8 8 0 0 1 8 8v6" />
         <path d="M136 122v6a8 8 0 0 1-8 8h-6" />
@@ -146,10 +146,10 @@ function ScanThreads() {
     >
       <defs>
         <linearGradient id="abc-scan-thread" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#c99628" stopOpacity="0" />
-          <stop offset="0.3" stopColor="#c99628" stopOpacity="0.75" />
-          <stop offset="0.7" stopColor="#e2b64e" stopOpacity="0.7" />
-          <stop offset="1" stopColor="#e2b64e" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--abc-lens-ring, #c99628)" stopOpacity="0" />
+          <stop offset="0.3" stopColor="var(--abc-lens-ring, #c99628)" stopOpacity="0.75" />
+          <stop offset="0.7" stopColor="var(--abc-lens-line, #e2b64e)" stopOpacity="0.7" />
+          <stop offset="1" stopColor="var(--abc-lens-line, #e2b64e)" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g stroke="url(#abc-scan-thread)" strokeWidth="1" vectorEffect="non-scaling-stroke">

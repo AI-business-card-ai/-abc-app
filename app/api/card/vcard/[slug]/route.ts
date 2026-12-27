@@ -3,10 +3,8 @@ import { createServerSupabase } from '@/lib/supabase'
 import { loadPublishedCardBySlug } from '@/lib/card/public-data'
 import { splitName } from '@/lib/data-model'
 
-export async function GET(
-  _req: NextRequest,
-  { params }: { params: { slug: string } }
-) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   try {
     const slug = decodeURIComponent(params.slug || '').trim().toLowerCase()
     if (!slug) {

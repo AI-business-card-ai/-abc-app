@@ -6,6 +6,8 @@ import { IconCalendarEvent, IconMapPin, IconPlus, IconTargetArrow } from '@table
 import Button from '@/components/ui/abc/Button'
 import MeetingContextForm from '@/components/contacts/detail/MeetingContextForm'
 import { CardTitle } from '@/components/contacts/detail/parts'
+import { dateOf, type Clock } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
 import type { ContactDetail, ContactEncounterView } from '@/lib/contact-detail'
 
 /**
@@ -17,16 +19,10 @@ import type { ContactDetail, ContactEncounterView } from '@/lib/contact-detail'
  * someone again produces a second meeting instead of a second contact.
  */
 
-function formatMetAt(iso: string | null): string | null {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 export default function MeetingHistoryCard({ contact }: { contact: ContactDetail }) {
   const router = useRouter()
   const [adding, setAdding] = useState(false)
+  const clock = useClock(contact.clock)
 
   const previous = contact.encounters.slice(1)
 
@@ -68,7 +64,7 @@ export default function MeetingHistoryCard({ contact }: { contact: ContactDetail
       ) : previous.length > 0 ? (
         <ul className="mt-4 flex flex-col gap-3">
           {previous.map((encounter) => (
-            <PreviousMeeting key={encounter.id} encounter={encounter} />
+            <PreviousMeeting key={encounter.id} encounter={encounter} clock={clock} />
           ))}
         </ul>
       ) : (
@@ -88,8 +84,8 @@ export default function MeetingHistoryCard({ contact }: { contact: ContactDetail
   )
 }
 
-function PreviousMeeting({ encounter }: { encounter: ContactEncounterView }) {
-  const metAt = formatMetAt(encounter.metAt)
+function PreviousMeeting({ encounter, clock }: { encounter: ContactEncounterView; clock: Clock }) {
+  const metAt = dateOf(encounter.metAt, clock)
 
   return (
     <li className="rounded-inner border border-abc-border bg-abc-raised px-4 py-3.5">
@@ -119,7 +115,7 @@ function PreviousMeeting({ encounter }: { encounter: ContactEncounterView }) {
       {encounter.followUpAt ? (
         <p className="mt-1.5 flex gap-1.5 text-[12.5px] text-abc-muted">
           <IconCalendarEvent size={14} stroke={1.75} className="mt-[3px] shrink-0" aria-hidden="true" />
-          <span>Followed up {formatMetAt(encounter.followUpAt)}</span>
+          <span>Followed up {dateOf(encounter.followUpAt, clock)}</span>
         </p>
       ) : null}
     </li>

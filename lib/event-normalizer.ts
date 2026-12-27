@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { TEXT_MODEL } from './ai/models'
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY!,
@@ -165,7 +166,7 @@ export async function normalizeEventText(raw: string): Promise<string> {
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: TEXT_MODEL,
       // Room for a small JSON envelope around a short name. The old ceiling of
       // 40 was sized for bare text and would truncate the tool call itself.
       max_tokens: 200,

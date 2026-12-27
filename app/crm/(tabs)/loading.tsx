@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/abc/Bits'
 /** The board's shape in the light workspace's own skeleton — never a dark flash. */
 export default function CrmPipelineLoading() {
   return (
-    <div aria-busy="true" aria-label="Loading pipeline">
+    <div data-loading aria-busy="true" aria-label="Loading pipeline">
       <Skeleton className="h-4 w-56" />
 
       <div className="mt-4 flex gap-2 lg:hidden">

@@ -35,6 +35,7 @@ export const NATIVE_DOWNLOAD_PATHS: readonly string[] = [
   '/api/card/wallet/apple',
   '/api/card/qr/',
   '/api/export/csv',
+  '/api/expo/report',
 ]
 
 /** Schemes the operating system owns. The WebView passes them straight through. */

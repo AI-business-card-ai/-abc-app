@@ -1,79 +1,98 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
   IconAddressBook,
-  IconAlertCircle,
   IconBrandApple,
   IconBrandGoogle,
+  IconCards,
   IconCheck,
+  IconChevronRight,
   IconCopy,
   IconDownload,
   IconExternalLink,
+  IconLoader2,
+  IconLock,
   IconPencil,
+  IconPlus,
   IconPresentation,
   IconQrcode,
+  IconSend,
   IconShare,
-  IconWallet,
+  IconWorld,
+  IconX,
 } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
+import { cardQrSrc } from '@/components/card/CardQrImage'
 import CardQrModal from '@/components/card/CardQrModal'
-import CardPresentationMode from '@/components/my-card/CardPresentationMode'
 import CompactCardPreview from '@/components/card/CompactCardPreview'
+import CardPresentationMode from '@/components/my-card/CardPresentationMode'
+import QrPlate from '@/components/my-card/QrPlate'
+import TurnCard from '@/components/my-card/TurnCard'
+import WalletNotice from '@/components/my-card/WalletNotice'
+import { useWalletPass } from '@/components/my-card/useWalletPass'
 import Button from '@/components/ui/abc/Button'
-import { EmptyState, SectionLabel } from '@/components/ui/abc/Bits'
+import Sheet from '@/components/ui/abc/Sheet'
 import type { CardAnalytics } from '@/lib/card/types'
-import type { MyCardData } from '@/lib/my-card-data'
 import type { WalletAvailability } from '@/lib/card/wallet'
+import type { MyCardData } from '@/lib/my-card-data'
 import { CARD_EDITOR_PATH } from '@/lib/settings/sections'
+import { useWakeLock } from '@/lib/ui/useWakeLock'
 
-/** Identity fields a card needs before it is worth handing to someone. */
-function missingEssentials(data: MyCardData): string[] {
-  const { card } = data
-  const missing: string[] = []
-  if (!card.jobTitle) missing.push('role')
-  if (!card.companyName) missing.push('company')
-  if (!card.email) missing.push('email')
-  if (!card.phone) missing.push('phone')
-  return missing
+/** What people look for on a card, and where in the editor it is written. */
+function missingEssentials({ card }: MyCardData): { what: string; section: string }[] {
+  return [
+    { what: 'Your role', has: card.jobTitle, section: 'identity' },
+    { what: 'Your company', has: card.companyName, section: 'identity' },
+    { what: 'An email address', has: card.email, section: 'contact' },
+    { what: 'A phone number', has: card.phone, section: 'contact' },
+  ].filter((line) => !line.has)
 }
 
+/**
+ * The person's own card, ready to be handed over.
+ *
+ * The card is the screen: it keeps the theme its owner chose, and everything
+ * around it is quiet. Its other side is the QR code. Publishing is not here:
+ * the editor checks the address first, and a second way to publish could put a
+ * card online under an address that does not work.
+ */
 export default function MyCardView({
   data,
   wallet = { apple: false, google: false },
 }: {
   data: MyCardData
-  /** Which wallets this deployment can actually issue a pass for. */
+  /** Which wallets this server can really issue a pass for (lib/card/wallet-ready.ts). */
   wallet?: WalletAvailability
 }) {
   const { card, slug, publicUrl, published } = data
 
-  const [qrOpen, setQrOpen] = useState(false)
+  const [turned, setTurned] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [presenting, setPresenting] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [shareNote, setShareNote] = useState<string | null>(null)
-  const [stats, setStats] = useState<CardAnalytics | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const stage = useRef<HTMLDivElement>(null)
 
   const live = Boolean(slug && published && publicUrl)
   const walletReady = wallet.apple || wallet.google
   const missing = missingEssentials(data)
+  useWakeLock(turned)
+  const pass = useWalletPass()
 
+  // Home's Wallet tile leads here (/my-card#wallet): the passes are in the share sheet.
   useEffect(() => {
-    if (!live) return
-    let cancelled = false
+    if (live && walletReady && window.location.hash === '#wallet') setSharing(true)
+  }, [live, walletReady])
 
-    fetch('/api/card/analytics')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (!cancelled && json && typeof json.views === 'number') setStats(json as CardAnalytics)
-      })
-      .catch((err) => console.error('[my-card] analytics load failed:', err))
-
-    return () => {
-      cancelled = true
-    }
-  }, [live])
+  const turn = useCallback((next: boolean) => {
+    setTurned(next)
+    // Held up or put away, the whole card has to be on the screen.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    stage.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+  }, [])
 
   const copyLink = useCallback(async () => {
     if (!publicUrl) return
@@ -83,8 +102,8 @@ export default function MyCardView({
       setTimeout(() => setCopied(false), 2000)
     } catch (err) {
       console.error('[my-card] copy failed:', err)
-      setShareNote('Could not copy the link.')
-      setTimeout(() => setShareNote(null), 2500)
+      setNote('The link could not be copied. Hold your finger on the address to select it.')
+      setTimeout(() => setNote(null), 5000)
     }
   }, [publicUrl])
 
@@ -109,254 +128,214 @@ export default function MyCardView({
     }
   }, [card.fullName, copyLink, publicUrl])
 
-  /*
-    Publishing is not here.
+  const front = <CompactCardPreview card={card} size="large" />
 
-    This screen used to write `card_published: true` straight to the profile,
-    which meant a second, weaker publish path: the card editor refuses to
-    publish without a valid card address, and this one only checked that a slug
-    existed at all. Two ways to publish, one of which could publish a card whose
-    URL would not resolve. The editor keeps the one that validates; this screen
-    links to it.
-  */
+  const back = slug ? (
+    <QrPlate slug={slug}>
+      <p className="mc-qr-name">{card.fullName}</p>
+      {card.companyName ? <p className="mc-qr-company">{card.companyName}</p> : null}
+    </QrPlate>
+  ) : null
+
+  const address = (
+    <>
+      <h2>Your address</h2>
+      <a href={publicUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="mc-address abc-focus-ring">
+        <span>{publicUrl?.replace(/^https?:\/\//, '')}</span>
+        <IconExternalLink size={18} stroke={1.9} aria-label="opens your public card" />
+      </a>
+      <p>It stays the same. Safe to print on a badge, a roll-up or an NFC tag.</p>
+    </>
+  )
+
+  const passes = (
+    <>
+      {wallet.apple ? (
+        <WalletAction label="Add to Apple Wallet" href="/api/card/wallet/apple" Icon={IconBrandApple} available={wallet.apple && live} />
+      ) : null}
+      {wallet.google ? (
+        <WalletAction label="Add to Google Wallet" href="/api/card/wallet/google" Icon={IconBrandGoogle} available={wallet.google && live} onPress={pass.pressGoogle} busy={pass.opening ? 'Opening Google Wallet…' : undefined} />
+      ) : null}
+    </>
+  )
+  const passTrouble = pass.trouble ? <WalletNotice {...pass.trouble} onAgain={() => void pass.askGoogle()} /> : null
 
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 sm:px-6">
-      {/*
-        The card is the hero. The page used to open with the owner's name at
-        30px directly above a card that renders the same name at similar size —
-        the tallest element on the screen was a duplicate, and on an iPhone it
-        pushed the card itself below the fold.
-      */}
-      <h1 className="text-[15px] font-semibold leading-tight text-abc-text">My card</h1>
-      <p className="mt-1 text-[13px] leading-[1.5] text-abc-secondary">
-        This is what someone receives when they scan you.
-      </p>
+    <div className="mc mx-auto w-full abc-page-top px-4 pb-10 sm:px-6 lg:px-8">
+      <header className="mc-head">
+        <h1>My card</h1>
+        <p className="mc-state" data-live={live || undefined}>
+          {live ? <IconWorld size={15} stroke={2} aria-hidden="true" /> : <IconLock size={15} stroke={2} aria-hidden="true" />}
+          {live ? 'Live' : 'Only you see it'}
+        </p>
+      </header>
 
-      {/* Same renderer the editor previews with, so the two cannot drift. */}
-      <div className="mt-4">
-        {live ? (
-          <button
-            type="button"
-            onClick={() => setPresenting(true)}
-            aria-label="Show your card full screen"
-            className="block w-full rounded-card text-left abc-focus-ring"
-          >
-            <CompactCardPreview card={card} size="large" />
-          </button>
+      {/* Sent back from a wallet that is not offered here any more: then there is no sheet to say it in. */}
+      {passTrouble && !(live && walletReady) ? passTrouble : null}
+
+      <div ref={stage} className="mc-stage">
+        {live && slug ? (
+          <TurnCard turned={turned} onTurn={turn} front={front} back={back} />
         ) : (
-          <CompactCardPreview card={card} size="large" />
+          front
         )}
       </div>
 
-      {/* ── No slug: the card has never been set up ── */}
-      {!slug ? (
-        <div className="mt-6 abc-surface">
-          <EmptyState
-            icon={IconAddressBook}
-            title="Your card has no public link yet"
-            description="Pick a card address and publish it, and your QR becomes scannable anywhere."
-            action={
-              <Button href={CARD_EDITOR_PATH} size="lg">
-                <IconPencil size={18} stroke={1.8} />
-                Set up my card
-              </Button>
-            }
-          />
-        </div>
-      ) : null}
-
-      {/* ── Slug but unpublished: no QR, because the URL would 404 ── */}
-      {slug && !published ? (
-        <div className="mt-6 rounded-card border border-abc-border bg-abc-card p-5">
-          <div className="flex gap-3">
-            <IconAlertCircle
-              size={20}
-              stroke={1.8}
-              className="mt-0.5 shrink-0"
-              style={{ color: 'var(--abc-upcoming)' }}
-            />
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-abc-text">Not published yet</p>
-              <p className="mt-1.5 text-[13.5px] leading-[1.55] text-abc-secondary">
-                Only you can see this card. Publish it to make{' '}
-                <span className="break-all text-abc-text">
-                  {publicUrl?.replace(/^https?:\/\//, '')}
-                </span>{' '}
-                live and get a scannable QR.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <Button href={CARD_EDITOR_PATH} size="lg" fullWidth>
-              <IconPencil size={18} stroke={1.8} />
-              Publish in card settings
-            </Button>
-          </div>
-        </div>
-      ) : null}
-
-      {/* ── Live: the card leads, the QR is one tap away ── */}
       {live && slug ? (
         <>
-          <section className="mt-4">
-            {/* Showing the card and showing its QR are the two things this
-                screen exists for, so they share the top row. Only one of them
-                is gold: two gold buttons side by side is not a hierarchy. */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button onClick={() => setPresenting(true)} size="lg" fullWidth>
-                <IconPresentation size={19} stroke={1.8} />
-                Present card
-              </Button>
-              <Button onClick={() => setQrOpen(true)} variant="surface" size="lg" fullWidth>
-                <IconQrcode size={19} stroke={1.8} />
-                Show QR
-              </Button>
-            </div>
+          {/* Beside the card there is room for the code itself, so nothing has to be turned. */}
+          <div className="mc-beside">
+            <QrPlate slug={slug}>{address}</QrPlate>
+          </div>
 
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              <Button onClick={() => void share()} variant="surface" size="md" fullWidth>
-                <IconShare size={17} stroke={1.8} />
+          <div className="mc-actions">
+            <Button onClick={() => turn(!turned)} size="lg" fullWidth className="mc-main">
+              {turned ? <IconCards size={21} stroke={1.9} aria-hidden="true" /> : <IconQrcode size={21} stroke={1.9} aria-hidden="true" />}
+              {turned ? 'Show my card' : 'Show QR'}
+            </Button>
+            <div className="mc-row">
+              <Tile Icon={IconShare} onClick={() => setSharing(true)}>
                 Share
-              </Button>
-              <Button onClick={() => void copyLink()} variant="surface" size="md" fullWidth>
-                {copied ? <IconCheck size={17} stroke={1.9} /> : <IconCopy size={17} stroke={1.8} />}
+              </Tile>
+              <Tile Icon={copied ? IconCheck : IconCopy} onClick={() => void copyLink()} pop={copied}>
                 {copied ? 'Copied' : 'Copy link'}
-              </Button>
+              </Tile>
+              <Tile Icon={IconPencil} href={CARD_EDITOR_PATH}>
+                Edit
+              </Tile>
+              <Tile Icon={IconPresentation} onClick={() => setPresenting(true)} className="mc-present">
+                Present
+              </Tile>
             </div>
-
-            {shareNote ? (
-              <p className="mt-3 text-center text-[12.5px] text-abc-muted" role="status">
-                {shareNote}
-              </p>
-            ) : null}
-          </section>
-
-          <section className="mt-4 rounded-card border border-abc-border bg-abc-card p-5">
-            <SectionLabel>Public link</SectionLabel>
-            <a
-              href={publicUrl!}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2.5 flex items-center gap-2.5 break-all text-[14px] font-medium text-abc-text transition-colors hover:text-abc-gold-accent abc-focus-ring"
-            >
-              {publicUrl!.replace(/^https?:\/\//, '')}
-              <IconExternalLink size={16} stroke={1.8} className="shrink-0 text-abc-muted" />
-            </a>
-            <p className="mt-2 text-[12.5px] leading-[1.5] text-abc-muted">
-              This address stays the same — safe to print on a badge, a roll-up or an NFC tag.
+            <p className="mc-note" role="status">
+              {note ?? (turned ? 'Hold it up. Any phone camera can read it.' : '')}
             </p>
-
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <Button href={CARD_EDITOR_PATH} variant="surface" size="md" fullWidth>
-                <IconPencil size={17} stroke={1.8} />
-                Edit card settings
-              </Button>
-              <a
-                href={`/api/card/vcard/${encodeURIComponent(slug)}`}
-                className="inline-flex h-11 min-h-[44px] w-full items-center justify-center gap-2 rounded-btn border border-abc-border bg-abc-raised px-4 text-[14px] font-medium text-abc-text transition-colors duration-200 ease-abc hover:border-abc-border-strong abc-focus-ring"
-              >
-                <IconDownload size={17} stroke={1.8} />
-                My vCard
-              </a>
-            </div>
-          </section>
-
-          {stats ? (
-            <section className="mt-4 rounded-card border border-abc-border bg-abc-card p-5">
-              <SectionLabel>Last 30 days</SectionLabel>
-              <dl className="mt-3 grid grid-cols-3 gap-3">
-                {[
-                  { label: 'Views', value: stats.views },
-                  { label: 'Contact saves', value: stats.vcardSaves },
-                  { label: 'Link taps', value: stats.linkClicks },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-inner border border-abc-border bg-abc-raised px-3 py-3">
-                    <dt className="text-[11.5px] leading-tight text-abc-muted">{stat.label}</dt>
-                    <dd className="mt-1.5 text-[20px] font-bold leading-none text-abc-text">
-                      {stat.value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
+          </div>
         </>
       ) : null}
 
-      {/* ── Incomplete identity: guide to the editor, never invent values ── */}
-      {slug && missing.length > 0 ? (
-        <div className="mt-4 rounded-card border border-abc-border bg-abc-card p-5">
-          <p className="text-[14.5px] font-semibold text-abc-text">Your card is missing details</p>
-          <p className="mt-1.5 text-[13.5px] leading-[1.55] text-abc-secondary">
-            No {missing.join(', ')} saved yet — those rows stay hidden on your public card.
-          </p>
-          <div className="mt-4">
-            <Button href={CARD_EDITOR_PATH} variant="surface" size="md">
-              <IconPencil size={17} stroke={1.8} />
-              Edit card settings
+      <div className="mc-rest">
+        {live ? (
+          <>
+            <section className="mc-panel mc-panel--address">{address}</section>
+            <Numbers />
+          </>
+        ) : null}
+
+        {!slug ? (
+          <section className="mc-panel">
+            <h2>Give your card an address</h2>
+            <p>Choose it once and publish. From then on your QR code can be scanned anywhere.</p>
+            <Button href={CARD_EDITOR_PATH} size="lg" fullWidth>
+              <IconAddressBook size={20} stroke={1.9} aria-hidden="true" />
+              Set up my card
             </Button>
-          </div>
-        </div>
+          </section>
+        ) : null}
+
+        {slug && !published ? (
+          <section className="mc-panel">
+            <h2>Not published yet</h2>
+            <p>
+              Publish the card and <strong>{publicUrl?.replace(/^https?:\/\//, '')}</strong> goes live, with a QR code people can scan.
+            </p>
+            <Button href={`${CARD_EDITOR_PATH}#publish`} size="lg" fullWidth>
+              <IconWorld size={20} stroke={1.9} aria-hidden="true" />
+              Publish in the editor
+            </Button>
+            <Button href={CARD_EDITOR_PATH} variant="surface" size="lg" fullWidth>
+              <IconPencil size={19} stroke={1.9} aria-hidden="true" />
+              Edit card
+            </Button>
+            {walletReady ? <div className="mc-passes">{passes}</div> : null}
+          </section>
+        ) : null}
+
+        {/* What is missing leads to the place where it is written. Nothing is made up for the owner. */}
+        {slug && missing.length > 0 ? (
+          <section className="mc-panel">
+            <h2>Not on your card yet</h2>
+            <ul className="mc-list">
+              {missing.map(({ what, section }) => (
+                <li key={what}>
+                  <Link href={`${CARD_EDITOR_PATH}#${section}`} className="abc-focus-ring">
+                    <IconPlus size={18} stroke={2} aria-hidden="true" />
+                    <span>{what}</span>
+                    <IconChevronRight size={17} stroke={1.9} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <p className="mc-scan">
+          Meeting someone with a paper card?{' '}
+          <Link href="/scan" className="abc-focus-ring">
+            Scan it
+          </Link>
+        </p>
+      </div>
+
+      {live && slug && sharing ? (
+        <Sheet
+          label="Share my card"
+          onClose={() => setSharing(false)}
+          head={(close) => (
+            <>
+              <div className="mc-sheet-head">
+                <h2>Share my card</h2>
+                <p>{publicUrl!.replace(/^https?:\/\//, '')}</p>
+              </div>
+              <button type="button" onClick={close} aria-label="Close" className="mc-close abc-focus-ring">
+                <IconX size={20} stroke={1.9} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        >
+          {typeof navigator.share === 'function' ? (
+            <Button onClick={() => void share()} size="lg" fullWidth className="mc-send">
+              <IconSend size={20} stroke={1.9} aria-hidden="true" />
+              Send my card
+            </Button>
+          ) : null}
+          <ul className="mc-list mc-list--sheet">
+            <li>
+              <button type="button" onClick={() => void copyLink()} className="abc-focus-ring">
+                {copied ? <IconCheck size={20} stroke={2} className="m-pop" aria-hidden="true" /> : <IconCopy size={20} stroke={1.8} aria-hidden="true" />}
+                <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
+              </button>
+            </li>
+            <li>
+              <a href={`/api/card/vcard/${encodeURIComponent(slug)}`} className="abc-focus-ring">
+                <IconDownload size={20} stroke={1.8} aria-hidden="true" />
+                <span>
+                  Contact file <small>vCard, opens in any address book</small>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href={cardQrSrc(slug, 2048)} download={`${slug}-qr.png`} className="abc-focus-ring">
+                <IconQrcode size={20} stroke={1.8} aria-hidden="true" />
+                <span>
+                  QR code for print <small>PNG, 2048 px</small>
+                </span>
+              </a>
+            </li>
+          </ul>
+          {note ? <p className="mc-note" role="status">{note}</p> : null}
+          {walletReady ? (
+            <section id="wallet" className="mc-wallet">
+              <h3>Keep it in your wallet</h3>
+              <p>The code on the pass opens your live card, so it keeps working after you edit anything.</p>
+              <div className="mc-passes">{passes}</div>
+              {passTrouble}
+            </section>
+          ) : null}
+        </Sheet>
       ) : null}
 
-      <section
-        id="wallet"
-        className="mt-4 scroll-mt-24 rounded-card border border-abc-border bg-abc-card p-5"
-      >
-        <div className="flex gap-3">
-          <IconWallet size={19} stroke={1.7} className="mt-0.5 shrink-0 text-abc-muted" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-abc-text">Wallet passes</p>
-            <p className="mt-1.5 text-[13px] leading-[1.55] text-abc-secondary">
-              {walletReady
-                ? 'Keep your card in the phone you already hold at the door. The QR on the pass opens your live card, so it keeps working after you edit anything.'
-                : 'Apple Wallet and Google Wallet are not connected yet, so there is nothing to add.'}{' '}
-              {live ? (
-                <>
-                  <span className="text-abc-text">Show QR</span> works either way.
-                </>
-              ) : null}
-            </p>
-
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <WalletAction
-                label="Add to Apple Wallet"
-                href="/api/card/wallet/apple"
-                Icon={IconBrandApple}
-                available={wallet.apple && live}
-              />
-              <WalletAction
-                label="Add to Google Wallet"
-                href="/api/card/wallet/google"
-                Icon={IconBrandGoogle}
-                available={wallet.google && live}
-              />
-            </div>
-
-            {!live ? (
-              <p className="mt-2 text-[12px] leading-[1.5] text-abc-muted">
-                Publish your card first — a pass points at your public card address.
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <p className="mt-6 text-center text-[12.5px] text-abc-muted">
-        Scanning someone else?{' '}
-        <Link href="/scan" className="text-abc-gold-accent abc-focus-ring">
-          Open the scanner
-        </Link>
-      </p>
-
-      {/*
-        Presentation sits under the QR in the stack, so tapping "Show QR code"
-        from inside it puts the QR on top rather than replacing it — closing the
-        QR returns to the presented card, which is what somebody holding the
-        phone out expects.
-      */}
+      {/* The QR opens over the presentation: closing it returns to the card that is being shown. */}
       {live ? (
         <CardPresentationMode
           card={card}
@@ -366,64 +345,142 @@ export default function MyCardView({
           onShowQr={() => setQrOpen(true)}
         />
       ) : null}
-
       {slug ? (
-        <CardQrModal
-          slug={slug}
-          open={qrOpen}
-          onClose={() => setQrOpen(false)}
-          name={card.fullName}
-          company={card.companyName}
-        />
+        <CardQrModal slug={slug} open={qrOpen} onClose={() => setQrOpen(false)} name={card.fullName} company={card.companyName} />
       ) : null}
     </div>
   )
 }
 
+/** One of the four things next to the main button. */
+function Tile({
+  Icon,
+  children,
+  href,
+  onClick,
+  pop = false,
+  className = '',
+}: {
+  Icon: TablerIcon
+  children: ReactNode
+  href?: string
+  onClick?: () => void
+  /** The icon has just changed: something worked. */
+  pop?: boolean
+  className?: string
+}) {
+  const inside = (
+    <>
+      <Icon size={22} stroke={1.8} className={pop ? 'm-pop' : ''} aria-hidden="true" />
+      <span aria-live="polite">{children}</span>
+    </>
+  )
+  const cls = `mc-tile m-press abc-focus-ring ${className}`
+  return href ? (
+    <Link href={href} className={cls}>
+      {inside}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} className={cls}>
+      {inside}
+    </button>
+  )
+}
+
 /**
- * One wallet action, rendered only as honestly as it can behave.
- *
- * When the deployment has no credentials — or the card is not published — the
- * control is a non-interactive element with `aria-disabled`, not a link that
- * leads to an error. It never says "Added" or "Saved": the pass is handed to
- * the operating system, and whether the owner then confirms the save happens
- * somewhere this app cannot see. Claiming otherwise would be a guess presented
- * as a fact.
+ * Whether the card is working for its owner. Views and saves are of the last 30
+ * days; taps on links are counted without a date, so they say "all time". They
+ * do not count up: a number that runs cannot be read.
+ */
+function Numbers() {
+  const [stats, setStats] = useState<CardAnalytics | 'failed' | null>(null)
+
+  useEffect(() => {
+    let over = false
+    fetch('/api/card/analytics')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!over) setStats(json && typeof json.views === 'number' ? (json as CardAnalytics) : 'failed')
+      })
+      .catch((err) => {
+        console.error('[my-card] analytics load failed:', err)
+        if (!over) setStats('failed')
+      })
+    return () => {
+      over = true
+    }
+  }, [])
+
+  const known = stats && stats !== 'failed' ? stats : null
+  const quiet = known && known.views + known.vcardSaves + known.linkClicks === 0
+  const lines = [
+    { label: 'Views', when: '30 days', value: known?.views },
+    { label: 'Saves', when: '30 days', value: known?.vcardSaves },
+    { label: 'Link taps', when: 'all time', value: known?.linkClicks },
+  ]
+  return (
+    <section className="mc-panel mc-numbers" aria-busy={!stats}>
+      <h2>Opened by others</h2>
+      {quiet || stats === 'failed' ? (
+        <p>
+          {quiet
+            ? 'Nobody has opened your card in the last 30 days. Show the QR code at the next handshake.'
+            : 'The numbers did not load. Your card works as usual.'}
+        </p>
+      ) : (
+        <dl>
+          {lines.map(({ label, when, value }) => (
+            <div key={label}>
+              <dd>{value ?? '–'}</dd>
+              <dt>
+                {label} <small>{when}</small>
+              </dt>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  )
+}
+
+/**
+ * One wallet pass. It is drawn only for a wallet that works; before the card is
+ * published there is no address for the pass to point at, so then it is text
+ * and says so. It never claims the pass was saved: the phone takes the file,
+ * and what the owner does with it this app cannot see.
  */
 function WalletAction({
   label,
   href,
   Icon,
   available,
+  onPress,
+  busy,
 }: {
   label: string
   href: string
   Icon: TablerIcon
   available: boolean
+  onPress?: (event: MouseEvent) => void
+  /** What is happening, while it is. */
+  busy?: string
 }) {
-  const shared =
-    'flex flex-1 items-center justify-center gap-2 rounded-btn border px-4 py-3 text-[13.5px] font-semibold transition-colors duration-200 ease-abc'
-
+  const inside = (
+    <>
+      {busy ? <IconLoader2 size={20} stroke={2} className="mc-spin" aria-hidden="true" /> : <Icon size={20} stroke={1.8} aria-hidden="true" />}
+      <span aria-live="polite">{busy ?? label}</span>
+    </>
+  )
   if (!available) {
     return (
-      <span
-        aria-disabled="true"
-        title={`${label} is not available yet`}
-        className={`${shared} cursor-not-allowed border-abc-border text-abc-muted opacity-65`}
-      >
-        <Icon size={17} stroke={1.8} />
-        {label}
+      <span aria-disabled="true" className="mc-pass" title="After you publish the card">
+        {inside}
       </span>
     )
   }
-
   return (
-    <a
-      href={href}
-      className={`${shared} border-abc-border bg-abc-raised text-abc-text hover:border-abc-border-strong abc-focus-ring`}
-    >
-      <Icon size={17} stroke={1.8} />
-      {label}
+    <a href={href} className="mc-pass m-press abc-focus-ring" onClick={onPress} aria-busy={busy ? true : undefined}>
+      {inside}
     </a>
   )
 }

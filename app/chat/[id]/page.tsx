@@ -143,7 +143,7 @@ export default function ChatDetailPage() {
         type="button"
         className="interactive"
         onClick={() => router.back()}
-        style={{ display: 'inline-block', marginBottom: '20px', color: 'var(--abc-gold-accent)', fontSize: '14px', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+        style={{ display: 'inline-block', minHeight: 44, marginBottom: '20px', color: 'var(--abc-gold-accent)', fontSize: '14px', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
       >
         ← Back
       </button>

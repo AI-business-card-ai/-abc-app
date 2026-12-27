@@ -1,0 +1,43 @@
+/* SETTINGS. The hub is one list in three groups; beside a page on a computer the same list stays in view. */
+
+.st-who { display: flex; align-items: center; gap: 14px; }
+.st-who > div { flex: 1; min-width: 0; }
+.st-frame { max-width: 640px; }
+.st-rail { display: none; }
+.st-panel + .st-panel { margin-top: 14px; }
+
+/* How much of the plan is used, drawn and written. */
+.st-meter { height: 10px; margin-top: 12px; overflow: hidden; border-radius: 99px; background: var(--brand-well); }
+.st-meter > i { display: block; height: 100%; min-width: 10px; border-radius: 99px; background: var(--brand-ink); }
+.st-meter > i[data-full] { background: var(--abc-overdue); }
+
+.st-service { padding: 14px 16px; }
+.st-service + .st-service { border-top: 1px solid var(--brand-line); }
+.st-service-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 28px; }
+.st-ask { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--brand-ground); font-size: 14.5px; line-height: 1.45; animation: m-fade var(--m-fast) linear; }
+
+.st-list { margin-top: 8px; padding-left: 20px; list-style: disc; font-size: 14.5px; line-height: 1.5; color: var(--brand-ink-2); }
+.st-list li + li { margin-top: 5px; }
+
+/* How ABC looks in this browser. */
+.st-look-row { grid-template-columns: 24px minmax(0, 1fr); }
+.st-look { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 12px 12px; padding: 4px; border-radius: 16px; background: var(--brand-well); }
+.st-look > label { position: relative; display: grid; place-items: center; min-height: 46px; padding: 4px; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--brand-ink-2); transition: background-color var(--m-fast) linear; }
+.st-look > label:has(:checked) { background: var(--brand-paper); color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-line); }
+.st-look > label:has(:focus-visible) { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+.st-look input { position: absolute; inset: 0; opacity: 0; }
+
+@media (min-width: 760px) {
+  .st-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  .st-groups > :last-child { grid-area: 1 / 2 / span 2; }
+}
+@media (min-width: 1024px) {
+  .st-with-rail { display: grid; grid-template-columns: 232px minmax(0, 640px); gap: 40px; align-items: start; }
+  .st-rail { position: sticky; top: 24px; display: block; }
+  .st-rail > a { display: flex; align-items: center; gap: 11px; min-height: 46px; padding: 0 12px; border-radius: 13px; font-size: 15px; font-weight: 500; color: var(--brand-ink-2); }
+  .st-rail > a:hover { background: var(--brand-well); color: var(--brand-ink); }
+  .st-rail > a[aria-current] { background: var(--brand-well); font-weight: 700; color: var(--brand-ink); }
+  .st-rail > a:first-child { margin-bottom: 8px; }
+  /* The list beside it already leads everywhere. */
+  .st-with-rail .st-up { display: none; }
+}

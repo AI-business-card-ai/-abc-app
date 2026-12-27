@@ -1,118 +1,81 @@
 'use client'
 
-import { Field, Toggle } from '@/components/card/editor/EditorPrimitives'
-import { isValidIntlPhone } from '@/lib/card/social'
+import Field from '@/components/ui/abc/Field'
+import { Chip, Toggle } from '@/components/card/editor/EditorPrimitives'
+import { PHONE_HELP, type Patch } from '@/lib/card/editor-draft'
 import type { EditorForm } from '@/lib/card/editor-form'
+import { isValidIntlPhone } from '@/lib/card/social'
+import { LANGUAGE_OPTIONS } from '@/lib/card/types'
 
 type Row = {
-  key: string
+  id: string
   label: string
-  valueKey: keyof EditorForm
-  toggleKey: keyof EditorForm
+  valueKey: 'phone' | 'whatsapp' | 'public_email' | 'website' | 'calendar_url' | 'location'
+  toggleKey: 'show_phone' | 'show_whatsapp' | 'show_email' | 'show_website' | 'show_calendar' | 'show_location'
   placeholder: string
   type?: string
   inputMode?: 'text' | 'tel' | 'email' | 'url'
+  autoComplete?: string
   hint?: string
-  validate?: (value: string) => string | null
+  shows?: string
 }
 
-const PHONE_HINT = 'Use the international format, e.g. +420 601 123 456.'
-
 const ROWS: Row[] = [
-  {
-    key: 'phone',
-    label: 'Phone',
-    valueKey: 'phone',
-    toggleKey: 'show_phone',
-    placeholder: '+420 601 123 456',
-    type: 'tel',
-    inputMode: 'tel',
-    validate: (v) => (v && !isValidIntlPhone(v) ? PHONE_HINT : null),
-  },
-  {
-    key: 'whatsapp',
-    label: 'WhatsApp',
-    valueKey: 'whatsapp',
-    toggleKey: 'show_whatsapp',
-    placeholder: '+420 601 123 456',
-    type: 'tel',
-    inputMode: 'tel',
-    validate: (v) => (v && !isValidIntlPhone(v) ? PHONE_HINT : null),
-  },
-  {
-    key: 'email',
-    label: 'Email',
-    valueKey: 'public_email',
-    toggleKey: 'show_email',
-    placeholder: 'you@company.com',
-    type: 'email',
-    inputMode: 'email',
-  },
-  {
-    key: 'website',
-    label: 'Website',
-    valueKey: 'website',
-    toggleKey: 'show_website',
-    placeholder: 'company.com',
-    inputMode: 'url',
-  },
-  {
-    key: 'calendar',
-    label: 'Calendar',
-    valueKey: 'calendar_url',
-    toggleKey: 'show_calendar',
-    placeholder: 'cal.com/you',
-    inputMode: 'url',
-    hint: 'A booking link, so people can grab a slot straight from your card.',
-  },
-  {
-    key: 'location',
-    label: 'Location',
-    valueKey: 'location',
-    toggleKey: 'show_location',
-    placeholder: 'Prague, Czechia',
-  },
+  { id: 'phone', label: 'Phone', valueKey: 'phone', toggleKey: 'show_phone', placeholder: '+420 601 123 456', type: 'tel', inputMode: 'tel', autoComplete: 'tel' },
+  { id: 'whatsapp', label: 'WhatsApp', valueKey: 'whatsapp', toggleKey: 'show_whatsapp', placeholder: '+420 601 123 456', type: 'tel', inputMode: 'tel' },
+  { id: 'email', label: 'Email', valueKey: 'public_email', toggleKey: 'show_email', placeholder: 'you@company.com', type: 'email', inputMode: 'email', autoComplete: 'email' },
+  { id: 'website', label: 'Website', valueKey: 'website', toggleKey: 'show_website', placeholder: 'company.com', inputMode: 'url', autoComplete: 'url' },
+  { id: 'calendar', label: 'Calendar', valueKey: 'calendar_url', toggleKey: 'show_calendar', placeholder: 'cal.com/you', inputMode: 'url', hint: 'A booking page, so people can choose a time straight from your card.' },
+  { id: 'location', label: 'Location', valueKey: 'location', toggleKey: 'show_location', placeholder: 'Prague, Czechia', shows: 'location' },
 ]
 
-export default function ContactSection({
-  form,
-  patch,
-}: {
-  form: EditorForm
-  patch: (patch: Partial<EditorForm>) => void
-}) {
+export default function ContactSection({ form, patch }: { form: EditorForm; patch: (patch: Patch) => void }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="ed-fields">
       {ROWS.map((row) => {
-        const value = String(form[row.valueKey] ?? '')
-        const shown = Boolean(form[row.toggleKey])
-        const error = row.validate ? row.validate(value) : null
-
+        const value = form[row.valueKey]
+        const phone = row.type === 'tel' && value !== '' && !isValidIntlPhone(value)
+        // An empty address falls back to the sign-in one, on the public card as here.
+        const fallback = row.id === 'email' && !value.trim() && form.email ? `Empty, so your card shows ${form.email}.` : undefined
         return (
-          <div key={row.key}>
+          <div key={row.id} className="ed-shown" data-shows={row.shows}>
             <Field
+              id={`card-${row.id}`}
               label={row.label}
               value={value}
-              onChange={(next) => patch({ [row.valueKey]: next } as Partial<EditorForm>)}
+              onChange={(next) => patch({ [row.valueKey]: next })}
               placeholder={row.placeholder}
               type={row.type}
               inputMode={row.inputMode}
-              hint={row.hint}
-              error={error}
+              autoComplete={row.autoComplete}
+              autoCapitalize={row.inputMode === 'url' || row.inputMode === 'email' ? 'none' : undefined}
+              hint={fallback ?? row.hint}
+              error={phone ? PHONE_HELP : null}
             />
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <span className="text-[12px] text-abc-muted">
-                {value ? 'On your public card' : 'Add a value to show this'}
-              </span>
-              <Toggle
-                label={row.label}
-                checked={shown}
-                onChange={(next) => patch({ [row.toggleKey]: next } as Partial<EditorForm>)}
-              />
-            </div>
+            {value.trim() || fallback ? (
+              <Toggle label={`${row.label} on your card`} checked={form[row.toggleKey]} onChange={(next) => patch({ [row.toggleKey]: next })} />
+            ) : null}
           </div>
         )
       })}
+
+      <fieldset data-shows="languages">
+        <legend className="wk-label">Languages you speak</legend>
+        <div className="wk-chips">
+          {LANGUAGE_OPTIONS.map((code) => {
+            const on = form.languages.includes(code)
+            return (
+              <Chip
+                key={code}
+                active={on}
+                onClick={() => patch((now) => ({ languages: on ? now.languages.filter((l) => l !== code) : [...now.languages, code] }))}
+              >
+                {code}
+              </Chip>
+            )
+          })}
+        </div>
+      </fieldset>
     </div>
   )
 }

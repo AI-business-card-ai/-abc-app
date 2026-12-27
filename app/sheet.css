@@ -1,0 +1,90 @@
+/* ============================================================
+   A SHEET (components/ui/abc/Sheet.tsx)
+   From the bottom on a phone, in the middle of anything wider.
+   Loaded by the routes that open one.
+   ============================================================ */
+
+.abc-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.abc-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 19, 21, 0.56);
+}
+.abc-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 28px - env(safe-area-inset-top));
+  border-radius: 26px 26px 0 0;
+  background: var(--brand-ground);
+  color: var(--brand-ink);
+  outline: none;
+}
+/* The whole head can be pulled, not only the grip. */
+.abc-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 12px 14px 20px;
+  touch-action: pan-x pinch-zoom;
+}
+.abc-sheet-grip {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 99px;
+  background: var(--brand-ink);
+  opacity: 0.28;
+}
+.abc-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 20px 16px;
+}
+.abc-sheet-foot {
+  padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--brand-line);
+  background: var(--brand-paper);
+}
+.abc-sheet-body:last-child { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 640px) {
+  .abc-sheet-layer { align-items: center; padding: 24px; }
+  .abc-sheet { max-height: min(86dvh, 760px); border-radius: 26px; overflow: hidden; animation-name: m-dialog; animation-duration: var(--m-base); }
+  .abc-sheet-grip { display: none; }
+  .abc-sheet-head { padding-top: 18px; }
+}
+/* A phone held sideways: the notch is at one side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .abc-sheet-layer { padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+  .abc-sheet { max-width: 660px; max-height: calc(100dvh - 8px); border-radius: 22px 22px 0 0; }
+  .abc-sheet-head { padding: 14px 10px 8px 20px; }
+  /* Two by two: under each other the buttons would leave no room for what they are about. */
+  .abc-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; padding-top: 10px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .abc-sheet-foot > * { margin-top: 0; }
+  .abc-sheet-foot > :first-child:nth-last-child(-n + 2),
+  .abc-sheet-foot > :last-child { grid-column: 1 / -1; }
+}
+
+/* Fields and second controls are paper with an edge, as on the screens. */
+.abc-sheet.abc-sheet :is(a, button, input, select, textarea).bg-abc-raised.bg-abc-raised {
+  border-color: var(--brand-edge);
+  background-color: var(--brand-paper);
+  color: var(--brand-ink);
+}
+.abc-sheet.abc-sheet :is(a, button).bg-abc-raised.bg-abc-raised:hover { border-color: var(--brand-ink); }

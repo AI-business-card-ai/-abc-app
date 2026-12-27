@@ -1,9 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { IconPlug } from '@tabler/icons-react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { IconAlertTriangle, IconCircleCheck, IconCircleDashed, IconInfoCircle, IconPlugConnectedX } from '@tabler/icons-react'
 import ProRequiredNote from '@/components/billing/ProRequiredNote'
-import SettingsPageHeader from '@/components/settings/SettingsPageHeader'
+import SettingsFrame from '@/components/settings/SettingsFrame'
 import {
   CRM_PROVIDERS,
   crmStatusLabel,
@@ -46,10 +46,57 @@ const STATUS_TEXT: Record<CrmStatusLabel, string> = {
   not_connected: 'Not connected',
 }
 
-const STATUS_COLOR: Record<CrmStatusLabel, string> = {
-  connected: 'var(--abc-green)',
-  needs_reconnect: 'var(--abc-overdue)',
-  not_connected: 'var(--abc-muted)',
+const STATUS_TONE: Record<CrmStatusLabel, 'good' | 'bad' | undefined> = {
+  connected: 'good',
+  needs_reconnect: 'bad',
+  not_connected: undefined,
+}
+
+const STATUS_ICON: Record<CrmStatusLabel, typeof IconCircleCheck> = {
+  connected: IconCircleCheck,
+  needs_reconnect: IconPlugConnectedX,
+  not_connected: IconCircleDashed,
+}
+
+function Status({ label }: { label: CrmStatusLabel }) {
+  const Icon = STATUS_ICON[label]
+  return (
+    <span className="wk-state" data-tone={STATUS_TONE[label]}>
+      <Icon size={17} stroke={2} aria-hidden="true" />
+      {STATUS_TEXT[label]}
+    </span>
+  )
+}
+
+/** One service: its name, its state, what it is for, and what can be done with it. */
+function Service({ name, state, about, children }: { name: string; state: ReactNode; about: string; children?: ReactNode }) {
+  return (
+    <section className="st-service" aria-label={name}>
+      <div className="st-service-top">
+        <h3 className="wk-name">{name}</h3>
+        {state}
+      </div>
+      <p className="wk-value">{about}</p>
+      {children}
+    </section>
+  )
+}
+
+/** Connecting again means signing in there again, so a slip of the thumb is asked about. */
+function Ask({ name, stays, busy, onYes, onNo }: { name: string; stays: string; busy: boolean; onYes: () => void; onNo: () => void }) {
+  return (
+    <div className="st-ask" role="group" aria-label={`Disconnect ${name}?`}>
+      <p><strong className="font-semibold">Disconnect {name}?</strong> {stays}</p>
+      <div className="wk-actions" style={{ marginTop: 10 }}>
+        <button type="button" onClick={onYes} disabled={busy} className="wk-button m-press abc-focus-ring" data-danger="full">
+          {busy ? 'Disconnecting…' : 'Disconnect'}
+        </button>
+        <button type="button" onClick={onNo} disabled={busy} autoFocus className="wk-button m-press abc-focus-ring">
+          Keep it
+        </button>
+      </div>
+    </div>
+  )
 }
 
 type ConnectionMap = Record<string, CrmConnectionView>
@@ -62,21 +109,24 @@ export default function IntegrationsSettingsView({
   pro,
   nativeApp = false,
   nativeConnectRetry = false,
-  gmail = { connected: false, mailbox: null },
+  gmail,
 }: {
   pro: boolean
   /** Inside the store apps. */
   nativeApp?: boolean
   /** The app reached a web connect route directly, which it cannot finish (lib/native/connect-gate.ts). */
   nativeConnectRetry?: boolean
-  /** Whether a Gmail mailbox is connected (`google_connected`), and which. */
-  gmail?: { connected: boolean; mailbox: string | null }
+  /** Whether a Gmail mailbox is connected (`google_connected`), and which. Null when it could not be read. */
+  gmail: { connected: boolean; mailbox: string | null } | null
 }) {
-  const [gmailState, setGmailState] = useState(gmail)
+  const [gmailState, setGmailState] = useState(gmail ?? { connected: false, mailbox: null })
   const [connections, setConnections] = useState<ConnectionMap>({})
   const [loading, setLoading] = useState(true)
+  /** Not read is not "not connected": then nothing is claimed and nothing offered. */
+  const [unread, setUnread] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [asking, setAsking] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -88,10 +138,12 @@ export default function IntegrationsSettingsView({
         next[row.provider] = row as CrmConnectionView
       }
       setConnections(next)
-      setError(null)
+      setUnread(false)
+      return true
     } catch (err) {
-      console.error('[settings/integrations] load failed:', err)
-      setError('Your connections could not be loaded. Reload and try again.')
+      console.error('[settings/integrations] load failed:', err instanceof Error ? err.name : 'unknown')
+      setUnread(true)
+      return false
     } finally {
       setLoading(false)
     }
@@ -108,6 +160,7 @@ export default function IntegrationsSettingsView({
       const res = await fetch(GMAIL_DISCONNECT_PATH, { method: 'DELETE' })
       if (!res.ok) throw new Error('disconnect failed')
       setGmailState({ connected: false, mailbox: null })
+      setAsking(null)
     } catch (err) {
       console.error('[settings/integrations] gmail disconnect failed:', err instanceof Error ? err.name : 'unknown')
       setError('Could not disconnect Gmail. Try again.')
@@ -122,9 +175,12 @@ export default function IntegrationsSettingsView({
     try {
       const res = await fetch(`/api/auth/${providerId}/disconnect`, { method: 'DELETE' })
       if (!res.ok) throw new Error('disconnect failed')
+      // Said by the answer itself; the reading after it only confirms.
+      setConnections(({ [providerId]: _gone, ...rest }) => rest)
+      setAsking(null)
       await load()
     } catch (err) {
-      console.error('[settings/integrations] disconnect failed:', err)
+      console.error('[settings/integrations] disconnect failed:', err instanceof Error ? err.name : 'unknown')
       setError(`Could not disconnect ${providerName}. Try again.`)
     } finally {
       setBusy(null)
@@ -132,14 +188,7 @@ export default function IntegrationsSettingsView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 sm:px-6">
-      <SettingsPageHeader title="Integrations" description="Connect your CRM and services" />
-
-      <p className="mt-5 flex items-start gap-2 text-[13px] leading-[1.5] text-abc-secondary">
-        <IconPlug size={16} stroke={1.7} className="mt-0.5 shrink-0" />
-        <span>Connect a CRM and you can push a contact to it from the contact screen.</span>
-      </p>
-
+    <SettingsFrame section="integrations" title="Integrations" lede="Where your contacts and messages can go from ABC.">
       {pro ? null : (
         <div className="mt-4">
           <ProRequiredNote feature="crm" />
@@ -147,109 +196,143 @@ export default function IntegrationsSettingsView({
       )}
 
       {nativeApp && nativeConnectRetry ? (
-        <p className="mt-4 rounded-card border border-abc-border bg-abc-card p-4 text-[13px] leading-[1.55] text-abc-secondary" role="status">
+        <p className="wk-note mt-4" role="status">
+          <IconInfoCircle size={19} stroke={1.8} aria-hidden="true" />
           That connection didn’t start. Tap Connect again — it opens in your browser and returns here.
         </p>
       ) : null}
 
       {error ? (
-        <p className="mt-4 text-[12.5px]" style={{ color: 'var(--abc-overdue)' }} role="alert">
+        <p className="wk-note mt-4" data-tone="bad" role="alert">
+          <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
           {error}
         </p>
       ) : null}
 
-      <div className="mt-4 flex flex-col gap-3">
-        {CRM_PROVIDERS.map((provider) => {
-          const label = crmStatusLabel(connections[provider.id])
-          const connected = label !== 'not_connected'
-
-          return (
-            <section
-              key={provider.id}
-              className="rounded-card border border-abc-border bg-abc-card p-4"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[15px] font-semibold text-abc-text">{provider.name}</span>
-                <span
-                  className="shrink-0 text-[12.5px] font-medium"
-                  style={{ color: loading ? 'var(--abc-muted)' : STATUS_COLOR[label] }}
-                >
-                  {loading ? 'Checking…' : STATUS_TEXT[label]}
-                </span>
-              </div>
-
-              {loading || (!pro && !connected) ? null : (
-                <div className="mt-3.5 flex flex-wrap gap-2">
-                  {pro ? (
-                    <a
-                      href={provider.connectPath}
-                      className="inline-flex h-[44px] items-center justify-center rounded-btn border border-abc-border bg-abc-raised px-4 text-[14px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
-                    >
-                      {label === 'needs_reconnect' ? 'Reconnect' : label === 'connected' ? 'Reconnect' : 'Connect'}
-                    </a>
-                  ) : null}
-
-                  {connected ? (
-                    <button
-                      type="button"
-                      onClick={() => void disconnect(provider.id, provider.name)}
-                      disabled={busy === provider.id}
-                      className="inline-flex h-[44px] items-center justify-center rounded-btn border border-abc-border bg-transparent px-4 text-[14px] font-medium text-abc-secondary transition-colors hover:text-abc-text disabled:opacity-50 abc-focus-ring"
-                    >
-                      {busy === provider.id ? 'Disconnecting…' : 'Disconnect'}
-                    </button>
-                  ) : null}
-                </div>
-              )}
-            </section>
-          )
-        })}
-
-        {/*
-          Gmail, beside the CRMs because it is the same kind of thing: a
-          connector the owner grants and can take back. Disconnect is offered to
-          everyone who has a mailbox connected, Pro or not; connecting is Pro.
-          Signing in with Google is not a connection and is not shown here.
-        */}
-        <section className="rounded-card border border-abc-border bg-abc-card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[15px] font-semibold text-abc-text">Gmail</span>
-            <span
-              className="shrink-0 text-[12.5px] font-medium"
-              style={{ color: gmailState.connected ? STATUS_COLOR.connected : STATUS_COLOR.not_connected }}
-            >
-              {gmailState.connected ? STATUS_TEXT.connected : STATUS_TEXT.not_connected}
-            </span>
+      <div className="wk-group">
+        <h2 className="wk-h2">Your CRM</h2>
+        {unread ? (
+          <div className="wk-note" data-tone="bad" role="alert" style={{ marginTop: 10 }}>
+            <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
+            <p>
+              We could not check what is connected. Nothing was changed.{' '}
+              <button type="button" onClick={() => { setLoading(true); void load() }} disabled={loading}>
+                {loading ? 'Checking…' : 'Try again'}
+              </button>
+            </p>
           </div>
-          {gmailState.connected && gmailState.mailbox ? (
-            <p className="mt-1 break-all text-[13px] text-abc-secondary">Sending from {gmailState.mailbox}</p>
-          ) : null}
+        ) : null}
+        <div className="wk-panel">
+          {CRM_PROVIDERS.map((provider) => {
+            const label = crmStatusLabel(connections[provider.id])
+            const connected = label !== 'not_connected'
 
-          {!gmailState.connected && !pro ? null : (
-            <div className="mt-3.5 flex flex-wrap gap-2">
-              {!gmailState.connected && pro ? (
-                <a
-                  href={GMAIL_CONNECT_PATH}
-                  className="inline-flex h-[44px] items-center justify-center rounded-btn border border-abc-border bg-abc-raised px-4 text-[14px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
-                >
-                  Connect
-                </a>
-              ) : null}
+            return (
+              <Service
+                key={provider.id}
+                name={provider.name}
+                state={
+                  loading ? <span className="wk-state">Checking…</span> : unread ? <span className="wk-state">Not known</span> : <Status label={label} />
+                }
+                about={
+                  !loading && !unread && label === 'needs_reconnect'
+                    ? `${provider.name} no longer accepts the connection, so contacts cannot be sent there.`
+                    : `Send a contact to ${provider.name} from its screen.`
+                }
+              >
+                {loading && pro ? (
+                  // Connect or Disconnect comes here in a moment. The rows below stay where they are.
+                  <div className="wk-actions" aria-hidden="true">
+                    <span className="wk-button m-skeleton" style={{ width: 104, borderColor: 'transparent' }} />
+                  </div>
+                ) : loading || unread || (!pro && !connected) ? null : asking === provider.id ? (
+                  <Ask
+                    name={provider.name}
+                    stays="What you already sent there stays."
+                    busy={busy === provider.id}
+                    onYes={() => void disconnect(provider.id, provider.name)}
+                    onNo={() => setAsking(null)}
+                  />
+                ) : (
+                  <div className="wk-actions">
+                    {pro ? (
+                      <a
+                        href={provider.connectPath}
+                        className="wk-button m-press abc-focus-ring"
+                        data-ink={label === 'needs_reconnect' ? '' : undefined}
+                      >
+                        {connected ? 'Reconnect' : 'Connect'}
+                      </a>
+                    ) : null}
 
-              {gmailState.connected ? (
-                <button
-                  type="button"
-                  onClick={() => void disconnectGmail()}
-                  disabled={busy === 'gmail'}
-                  className="inline-flex h-[44px] items-center justify-center rounded-btn border border-abc-border bg-transparent px-4 text-[14px] font-medium text-abc-secondary transition-colors hover:text-abc-text disabled:opacity-50 abc-focus-ring"
-                >
-                  {busy === 'gmail' ? 'Disconnecting…' : 'Disconnect'}
-                </button>
-              ) : null}
-            </div>
-          )}
-        </section>
+                    {connected ? (
+                      <button type="button" onClick={() => setAsking(provider.id)} className="wk-button m-press abc-focus-ring">
+                        Disconnect
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+              </Service>
+            )
+          })}
+        </div>
       </div>
-    </div>
+
+      {/*
+        Gmail, beside the CRMs because it is the same kind of thing: a
+        connector the owner grants and can take back. Disconnect is offered to
+        everyone who has a mailbox connected, Pro or not; connecting is Pro.
+        Signing in with Google is not a connection and is not shown here.
+      */}
+      <div className="wk-group">
+        <h2 className="wk-h2">Your mailbox</h2>
+        <div className="wk-panel">
+          <Service
+            name="Gmail"
+            state={
+              gmail === null ? (
+                <span className="wk-state">Not known</span>
+              ) : (
+                <Status label={gmailState.connected ? 'connected' : 'not_connected'} />
+              )
+            }
+            about={
+              gmail === null
+                ? 'We could not check your mailbox. Open this page again to try.'
+                : gmailState.connected && gmailState.mailbox
+                  ? `Sending from ${gmailState.mailbox}`
+                  : 'Send follow-ups from your own address.'
+            }
+          >
+            {gmail === null ? null : asking === 'gmail' ? (
+              <Ask
+                name="Gmail"
+                stays="Emails you already sent stay in your mailbox."
+                busy={busy === 'gmail'}
+                onYes={() => void disconnectGmail()}
+                onNo={() => setAsking(null)}
+              />
+            ) : (
+              <>
+                {!gmailState.connected && !pro ? null : (
+                  <div className="wk-actions">
+                    {!gmailState.connected && pro ? (
+                      <a href={GMAIL_CONNECT_PATH} className="wk-button m-press abc-focus-ring">
+                        Connect
+                      </a>
+                    ) : null}
+                    {gmailState.connected ? (
+                      <button type="button" onClick={() => setAsking('gmail')} className="wk-button m-press abc-focus-ring">
+                        Disconnect
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+              </>
+            )}
+          </Service>
+        </div>
+      </div>
+    </SettingsFrame>
   )
 }

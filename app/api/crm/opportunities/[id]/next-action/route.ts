@@ -12,7 +12,8 @@ import { createRouteHandlerClient } from '@/lib/supabase-route'
  * through /api/follow-ups and are never touched here. Marking a step done does
  * not move the deal; the screen may suggest a stage, the owner decides.
  */
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   try {
     const supabase = createRouteHandlerClient()
     const {

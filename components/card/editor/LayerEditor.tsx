@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { IconArrowBackUp } from '@tabler/icons-react'
+import { Slider } from '@/components/card/editor/EditorPrimitives'
 import { GRAPHIC_BASE_WIDTH, LOGO_BASE_HEIGHT_ANCHOR } from '@/components/card/CardHero'
 import { moveLayer, type HeroLayerId } from '@/lib/card/hero-gestures'
 import {
@@ -42,12 +43,10 @@ export default function LayerEditor({
   scaleLimits,
   scaleValue,
   opacity,
-  visible,
   aspect,
   onChange,
   onScale,
   onOpacity,
-  onToggleVisible,
   onReset,
   children,
 }: {
@@ -60,13 +59,11 @@ export default function LayerEditor({
   scaleValue: number
   /** Omitted for layers that have no opacity of their own. */
   opacity?: number
-  visible?: boolean
   /** How the mini stage is shaped — the hero's own ratio. */
   aspect?: number
   onChange: (next: CardMediaTransforms) => void
   onScale: (scale: number) => void
   onOpacity?: (opacity: number) => void
-  onToggleVisible?: () => void
   onReset: () => void
   children?: React.ReactNode
 }) {
@@ -196,30 +193,36 @@ export default function LayerEditor({
     )
   }
 
+  /** The arrow keys do what a finger does, one hundredth of the card at a time. */
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+    const stage = stageRef.current
+    if (!by || !stage) return
+    e.preventDefault()
+    const far = e.shiftKey ? 5 : 1
+    const fr = stage.getBoundingClientRect()
+    const { rendered, natural } = measure()
+    onChange(
+      moveLayer(
+        stateRef.current,
+        layer,
+        (by[0] * far * fr.width) / 100,
+        (by[1] * far * fr.height) / 100,
+        { width: fr.width, height: fr.height },
+        rendered,
+        natural
+      )
+    )
+  }
+
   return (
-    <div className="rounded-inner border border-abc-border bg-abc-raised p-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13.5px] font-semibold text-abc-text">{label}</p>
-        <div className="flex items-center gap-1.5">
-          {onToggleVisible ? (
-            <button
-              type="button"
-              onClick={onToggleVisible}
-              aria-pressed={visible}
-              className="inline-flex h-[36px] abc-tap items-center rounded-btn border border-abc-border px-2.5 text-[12px] text-abc-secondary abc-focus-ring"
-            >
-              {visible ? 'Shown' : 'Hidden'}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={onReset}
-            className="inline-flex h-[36px] abc-tap items-center gap-1.5 rounded-btn px-2.5 text-[12.5px] font-medium text-abc-secondary transition-colors hover:text-abc-text abc-focus-ring"
-          >
-            <IconArrowBackUp size={15} stroke={1.8} />
-            Reset
-          </button>
-        </div>
+    <div>
+      <div className="ed-frame-head">
+        <p className="wk-label">{label}</p>
+        <button type="button" onClick={onReset} className="ed-reset abc-focus-ring">
+          <IconArrowBackUp size={17} stroke={1.9} aria-hidden="true" />
+          Reset
+        </button>
       </div>
 
       {/*
@@ -230,16 +233,14 @@ export default function LayerEditor({
       <div
         ref={stageRef}
         onPointerDown={handlePointerDown}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
         role="application"
-        aria-label={`${label}: drag to move`}
-        className="relative mt-3 select-none overflow-hidden rounded-[12px] border border-abc-border"
+        aria-label={`${label}. Drag it, or use the arrow keys.`}
+        className="ed-frame"
         style={{
           aspectRatio: String(aspect ?? heroAspectRatio(transforms.portrait)),
-          width: '100%',
-          background:
-            'repeating-conic-gradient(var(--abc-card) 0% 25%, var(--abc-raised) 0% 50%) 50% / 18px 18px',
           cursor: dragging ? 'grabbing' : 'grab',
-          touchAction: 'none',
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -306,19 +307,10 @@ export default function LayerEditor({
         />
       </div>
 
-      <p className="mt-2 text-center text-[11.5px] text-abc-muted">
-        Drag here or on the card above
-      </p>
-
-      {/* Secondary: the placements a finger is clumsy at asking for exactly. */}
-      <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label={`${label} presets`}>
+      {/* The places a finger is clumsy at asking for exactly. */}
+      <div className="ed-places" role="group" aria-label={`${label}: ready-made places`}>
         {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            onClick={() => applyPreset(p.x, p.y)}
-            className="min-h-[36px] abc-tap flex-1 rounded-btn border border-abc-border bg-abc-card px-2 text-[12px] text-abc-secondary transition-colors hover:text-abc-text abc-focus-ring"
-          >
+          <button key={p.label} type="button" onClick={() => applyPreset(p.x, p.y)} className="abc-focus-ring">
             {p.label}
           </button>
         ))}
@@ -348,42 +340,5 @@ export default function LayerEditor({
 
       {children}
     </div>
-  )
-}
-
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  format,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  format: (value: number) => string
-  onChange: (value: number) => void
-}) {
-  return (
-    <label className="mt-3 block">
-      <span className="flex items-baseline justify-between">
-        <span className="text-[12px] text-abc-muted">{label}</span>
-        <span className="text-[11.5px] tabular-nums text-abc-secondary">{format(value)}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1.5 h-[44px] w-full accent-[color:var(--abc-gold-accent)]"
-        aria-label={label}
-      />
-    </label>
   )
 }

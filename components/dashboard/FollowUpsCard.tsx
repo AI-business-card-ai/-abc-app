@@ -33,7 +33,8 @@ const ROWS = [
   },
 ]
 
-export default function FollowUpsCard({ counts }: { counts: FollowUpBuckets }) {
+/** `counts` is null when they could not be read: a zero would say nobody is waiting. */
+export default function FollowUpsCard({ counts }: { counts: FollowUpBuckets | null }) {
   return (
     <section className="abc-dash-card abc-lift flex h-full flex-col" aria-labelledby="home-followups-title">
       <GoldTrace phase={0.84} />
@@ -47,11 +48,11 @@ export default function FollowUpsCard({ counts }: { counts: FollowUpBuckets }) {
         </header>
 
         <h2 id="home-followups-title" className="abc-dash-title mt-3.5">
-          FOLLOW-UPS
+          Follow-ups
         </h2>
         <p className="abc-dash-sub mt-1.5">Stay on top of every meaningful connection.</p>
 
-        <ul className="mt-6 flex flex-1 flex-col gap-3">
+        <ul className="abc-fu-list mt-6 flex flex-1 flex-col gap-3">
           {ROWS.map((row) => (
             <li key={row.key}>
               <Link
@@ -65,15 +66,15 @@ export default function FollowUpsCard({ counts }: { counts: FollowUpBuckets }) {
                     boxShadow: `0 0 0 4px ${row.halo}, inset 0 1px 0 rgba(255, 255, 255, 0.28)`,
                   }}
                 >
-                  {counts[row.key]}
+                  {counts ? counts[row.key] : '–'}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold leading-tight text-[#161412]">{row.label}</span>
-                  <span className="abc-clamp-2 mt-0.5 text-[12px] leading-[1.3] text-[#6a645b] min-[1360px]:text-[11.5px]">
-                    {row.caption}
+                  <span className="block text-[15px] font-semibold leading-tight text-[var(--abc-ink-strong)]">{row.label}</span>
+                  <span className="abc-clamp-2 mt-0.5 text-[12px] leading-[1.3] text-[var(--abc-ink-soft)] min-[1360px]:text-[11.5px]">
+                    {counts ? row.caption : 'The number did not load'}
                   </span>
                 </span>
-                <IconChevronRight size={18} stroke={1.75} className="shrink-0 text-[#4a453e]" aria-hidden="true" />
+                <IconChevronRight size={18} stroke={1.75} className="shrink-0 text-[var(--abc-ink-icon)]" aria-hidden="true" />
               </Link>
             </li>
           ))}

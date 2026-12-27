@@ -21,20 +21,20 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#f7f1e6',
-          color: '#141414',
+          background: '#080a0b',
+          color: '#ffffff',
           fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           textAlign: 'center',
           padding: 'max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))',
         }}
       >
         <main>
-          <p style={{ fontSize: 17, fontWeight: 600, margin: '0 0 8px' }}>ABC could not be opened</p>
-          <p style={{ fontSize: 14, color: '#625e57', margin: '0 0 20px' }}>Something went wrong. Try again.</p>
+          <h1 style={{ fontSize: 30, fontWeight: 800, fontStyle: 'italic', lineHeight: 1.05, letterSpacing: '-0.03em', margin: '0 0 12px' }}>ABC could not be opened</h1>
+          <p style={{ fontSize: 17, lineHeight: 1.45, color: '#bdc1bf', margin: '0 0 24px' }}>Something went wrong. Try again.</p>
           <button
             type="button"
             onClick={reset}
-            style={{ height: 48, padding: '0 20px', borderRadius: 12, border: 0, background: '#141414', color: '#fdf8ee', fontSize: 15, fontWeight: 600 }}
+            style={{ minHeight: 54, padding: '0 32px', borderRadius: 12, border: 0, background: '#dfff54', color: '#131616', fontSize: 17, fontWeight: 700 }}
           >
             Try again
           </button>

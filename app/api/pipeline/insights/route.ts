@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Anthropic from '@anthropic-ai/sdk'
 import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { getAiNextStep } from '@/lib/pipeline-ai'
 import type { ScannedContact } from '@/lib/types'
 import { serverErrorResponse } from '@/lib/api/errors'
 
-const anthropic = process.env.ANTHROPIC_API_KEY
-  ? new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  : null
-
+/** Three lines by rule. No screen shows them today, so nothing here asks a paid model. */
 function buildFallbackInsights(contacts: ScannedContact[]) {
   const insights: string[] = []
   const today = new Date()
@@ -75,55 +71,8 @@ export async function GET(_req: NextRequest) {
       return serverErrorResponse('pipeline/insights', error, 'Could not load insights. Try again.')
     }
 
-    const rows = (contacts || []) as ScannedContact[]
-
-    if (!anthropic) {
-      return NextResponse.json({ insights: buildFallbackInsights(rows), source: 'rules' })
-    }
-
-    const summary = rows.slice(0, 25).map((c) => ({
-      name: c.name,
-      company: c.company,
-      stage: c.pipeline_stage,
-      score: c.ai_lead_score ?? c.match_score,
-      crm_status: c.crm_status,
-      last_activity: c.last_activity_at,
-      next_action: c.next_action,
-      next_action_date: c.next_action_date,
-      deal_value: c.deal_value,
-    }))
-
-    const response = await anthropic.messages.create({
-      model: 'claude-3-5-haiku-20241022',
-      max_tokens: 400,
-      messages: [
-        {
-          role: 'user',
-          content: `Analyze this sales pipeline and provide exactly 3 short actionable insights (one line each, start with emoji).
-Focus on: who to contact today, who is at risk, biggest opportunities.
-Contacts: ${JSON.stringify(summary)}`,
-        },
-      ],
-    })
-
-    const text =
-      response.content[0]?.type === 'text'
-        ? response.content[0].text
-        : ''
-
-    const insights = text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .slice(0, 3)
-
-    return NextResponse.json({
-      insights: insights.length ? insights : buildFallbackInsights(rows),
-      source: 'ai',
-    })
+    return NextResponse.json({ insights: buildFallbackInsights((contacts || []) as ScannedContact[]), source: 'rules' })
   } catch (err) {
     return serverErrorResponse('pipeline/insights', err, 'Could not load insights. Try again.')
   }
 }
-
-export const maxDuration = 30

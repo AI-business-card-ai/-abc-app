@@ -16,7 +16,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
       style={{
         background: 'rgba(239, 68, 68, 0.1)',
         border: '1px solid rgba(239, 68, 68, 0.3)',
-        color: '#fca5a5',
+        color: '#9a1f17',
       }}
       role="alert"
     >

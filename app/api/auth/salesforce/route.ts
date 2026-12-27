@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
   }
 
   const pkce = createPkce()
-  const state = createOAuthState({
+  const state = await createOAuthState({
     ownerId: user.id,
     provider: 'salesforce',
     verifier: pkce.verifier,

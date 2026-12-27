@@ -1,4 +1,5 @@
-import { bucketFor, type FollowUpBucket } from '@/lib/followups'
+import type { Clock } from '@/lib/clock'
+import { requestClock } from '@/lib/clock-server'
 import { capturePhrase } from '@/lib/contacts-view'
 import { createServerComponentClient } from '@/lib/supabase-server'
 import { getCrmConnectionStatus, type CrmProvider } from '@/lib/crm/connections'
@@ -63,7 +64,8 @@ export type ContactDetail = {
   notes: string | null
   nextStep: string | null
   followUpAt: string | null
-  followUp: FollowUpBucket | null
+  /** The day where the person is, for saying whether that is late (useClock). */
+  clock: Clock
 
   /** How this contact arrived, already phrased — see `capturePhrase`. */
   capturePhrase: string | null
@@ -238,7 +240,7 @@ export async function getContactDetail(id: string): Promise<ContactDetailData | 
       notes: clean(row.notes),
       nextStep: firstOf(row.next_action, row.next_step),
       followUpAt: clean(row.next_action_date),
-      followUp: bucketFor(clean(row.next_action_date)),
+      clock: await requestClock(),
 
       capturePhrase: capturePhrase(clean(row.source)),
       scannedAt: clean(row.scanned_at),

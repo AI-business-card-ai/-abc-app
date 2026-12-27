@@ -39,6 +39,9 @@ function loadAttentionCount(epoch: number): Promise<number | null> {
   return request
 }
 
+/** Sent on window after the server has answered a change, so the count is asked for again. */
+export const FOLLOW_UPS_CHANGED = 'abc:follow-ups-changed'
+
 /**
  * Real count of follow-ups that are overdue or due today.
  * Returns 0 (badge hidden) until the query resolves — never a placeholder number.
@@ -50,12 +53,16 @@ export function useFollowUpBadge() {
   useEffect(() => {
     let active = true
     setCount(0)
-    loadAttentionCount(accountEpoch).then((next) => {
-      if (active && next !== null) setCount(next)
-    })
+    const load = () =>
+      loadAttentionCount(accountEpoch).then((next) => {
+        if (active && next !== null) setCount(next)
+      })
+    void load()
+    window.addEventListener(FOLLOW_UPS_CHANGED, load)
 
     return () => {
       active = false
+      window.removeEventListener(FOLLOW_UPS_CHANGED, load)
     }
   }, [accountEpoch])
 
