@@ -161,10 +161,12 @@ async function run() {
   const inserting = naming.filter((file) => /from\('planned_events'\)\s*\.insert\(/.test(read(file)))
   check('B1 exactly one piece of code inserts an event', inserting, ['lib/events/planned.ts'])
   check(
-    'B2 exactly one route calls it',
+    'B2 two places call it: the form, and the plan of a fair when its owner adds or rates the first company in it',
     all.filter((file) => file !== 'lib/events/planned.ts' && read(file).includes('createPlannedEvent')),
-    ['app/api/events/planned/route.ts']
+    ['app/api/events/planned/route.ts', 'lib/expo/finder/store.ts']
   )
+  const planStore = read('lib/expo/finder/store.ts')
+  check('B2b the plan makes one only for these two actions, and only a POST of its owner reaches it', [planStore.indexOf("else if (op.op !== 'add' && op.op !== 'rate') return { ok: false, code: 'not_found' }") > 0 && planStore.indexOf("op.op !== 'add'") < planStore.indexOf('await createPlannedEvent('), all.filter((file) => read(file).includes('savePlan(') && file !== 'lib/expo/finder/store.ts')], [true, ['app/api/expo/plan/route.ts']])
   check('B3 and it is the POST of Plan an event', read('app/api/events/planned/route.ts').indexOf('export async function POST') < read('app/api/events/planned/route.ts').indexOf('await createPlannedEvent('), true)
 
   const mustNotCreate = [
@@ -214,7 +216,9 @@ async function run() {
   check('C10 the choice defaults to None', [select.includes('<option value="">None</option>'), select.includes("value={value ?? ''}")], [true, true])
   check('C11 nothing preselects an event from text, date or place', /whereMet|location|match|eventName|\.find\(/.test(select), false)
   check('C12 with no planned events the field is not shown', select.includes('if (options.length === 0) return null'), true)
-  check('C13 single card starts on None', read('components/scan/ScanClient.tsx').includes('followUpAt: null, plannedEventId: null }'), true)
+  // The one exception is an address that names the event: "Scan" on a stand of the plan, a choice the owner just made. It is shown in review and can be changed there.
+  const scanClient = read('components/scan/ScanClient.tsx')
+  check('C13 single card starts on None', [scanClient.includes('followUpAt: null, plannedEventId: null, stand: null }'), scanClient.includes('const plannedEventId = event && UUID_PATTERN.test(event) ? event : null'), (scanClient.match(/plannedEventId: (?!null|context\.)/g) ?? []).length], [true, true, 0])
   check('C14 Multi-Card starts on None', read('components/scan/MultiCardClient.tsx').includes('useState<string | null>(null)') && read('components/scan/MultiCardClient.tsx').includes('plannedEventId: plannedEventId ?? undefined'), true)
   check('C15 a choice alone is enough to save the link', read('components/scan/ScanClient.tsx').includes('context.followUpAt ||\n          context.plannedEventId'), true)
   check('C16 editing a note cannot change a meeting’s link', read('components/contacts/detail/MeetingContextForm.tsx').includes('...(plannedEventTouched ? { plannedEventId } : {})'), true)

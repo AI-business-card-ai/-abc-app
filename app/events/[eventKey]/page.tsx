@@ -11,11 +11,12 @@ export const dynamic = 'force-dynamic'
  * encounters, so a key belonging to somebody else's fair finds nothing here and
  * is answered exactly like a key that never existed.
  */
-export default async function EventPage({ params }: { params: { eventKey: string } }) {
+export default async function EventPage(props: { params: Promise<{ eventKey: string }> }) {
+  const params = await props.params
   const workspace = await loadEventWorkspace(params.eventKey)
 
   if (workspace === null) redirect('/login')
   if (!workspace) notFound()
 
-  return <EventDetailView workspace={workspace} />
+  return <EventDetailView {...workspace} />
 }

@@ -10,5 +10,13 @@ export default async function EventsPage() {
   // Middleware already gates this route; this is the safety net.
   if (!overview) redirect('/login')
 
-  return <EventsListView available={overview.available} planned={overview.planned} notes={overview.notes} />
+  return (
+    <EventsListView
+      available={overview.available}
+      planned={overview.planned}
+      notes={overview.notes}
+      serverClock={overview.clock}
+      expo={overview.expo}
+    />
+  )
 }

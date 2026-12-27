@@ -1,0 +1,4676 @@
+{
+ "edition": {
+  "id": "ambiente-2027",
+  "name": "Ambiente 2027",
+  "names": [
+   "ambiente"
+  ],
+  "year": 2027,
+  "city": "Frankfurt am Main",
+  "country": "DE",
+  "zone": "Europe/Berlin",
+  "startsOn": "2027-01-29",
+  "endsOn": "2027-02-02",
+  "site": "https://ambiente.messefrankfurt.com/frankfurt/en.html",
+  "plan": "https://ambiente.messefrankfurt.com/frankfurt/en/planning-preparation/exhibition-ground.html",
+  "search": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.html",
+  "total": null,
+  "ev": [
+   {
+    "url": "https://ambiente.messefrankfurt.com/frankfurt/en/planning-preparation/exhibition-ground.html",
+    "on": "2026-12-27",
+    "from": "organiser",
+    "quote": "The organiser gives 29 January to 2 February 2027"
+   }
+  ]
+ },
+ "version": "2026-12-27.1",
+ "checkedOn": "2026-12-27",
+ "companies": [
+  {
+   "id": "bhs-tabletop",
+   "name": "BHS tabletop AG",
+   "brands": [
+    "BAUSCHER",
+    "SCHÖNWALD",
+    "HEART&SOUL",
+    "PLAYGROUND",
+    "BAUSCHER CARE"
+   ],
+   "site": "https://www.bhs-tabletop.com",
+   "seat": {
+    "country": "DE",
+    "city": "Selb",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "C69",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "HEART&SOUL: AMICI, DAISY",
+     "features": [
+      "horeca",
+      "rimless",
+      "decorated",
+      "reactive_glaze"
+     ],
+     "looks": [
+      "colourful",
+      "modern"
+     ],
+     "ev": [
+      7,
+      8
+     ]
+    },
+    {
+     "goods": "cups",
+     "role": "maker",
+     "name": "SCHÖNWALD LIVO",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "textured",
+      "white"
+     ],
+     "ev": [
+      3,
+      9
+     ]
+    },
+    {
+     "goods": "bowls",
+     "role": "maker",
+     "name": "SCHÖNWALD LIVO",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "textured",
+      "white"
+     ],
+     "ev": [
+      3,
+      9
+     ]
+    },
+    {
+     "goods": "plates",
+     "role": "maker",
+     "name": "BAUSCHER PURITY RAYS",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "horeca",
+      "textured",
+      "stackable",
+      "chip_resistant"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      6,
+      11
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "brand",
+     "name": "PLAYGROUND: MELLOW, EMBRACE, AKI, NARA",
+     "features": [
+      "horeca"
+     ],
+     "ev": [
+      10
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "“Made in Germany” is said of its hard porcelain, not of every brand.",
+     "de": "„Made in Germany“ gilt dem Hartporzellan, nicht jeder Marke.",
+     "cs": "„Made in Germany“ se říká o tvrdém porcelánu, ne o každé značce."
+    },
+    {
+     "en": "What became of the brand Tafelstern is unclear.",
+     "de": "Was aus der Marke Tafelstern wird, ist unklar.",
+     "cs": "Co je se značkou Tafelstern, není jasné."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand C69"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Selb, DE"
+    },
+    {
+     "url": "https://www.bhs-tabletop.com/en-en/productservice/quality/",
+     "on": "2026-12-27",
+     "quote": "our BAUSCHER and SCHÖNWALD brands are synonymous with high-quality porcelain",
+     "from": "company",
+     "where": "Quality porcelain from BHS Tabletop"
+    },
+    {
+     "url": "https://www.bhs-tabletop.com/en-en/productservice/quality/",
+     "on": "2026-12-27",
+     "quote": "Our porcelain is produced using only the best materials",
+     "from": "company",
+     "where": "Quality porcelain from BHS Tabletop"
+    },
+    {
+     "url": "https://www.bhs-tabletop.com/en-en/productservice/quality/",
+     "on": "2026-12-27",
+     "quote": "Made in Germany",
+     "from": "company",
+     "where": "Professional quality porcelain, about its hard porcelain"
+    },
+    {
+     "url": "https://www.bhs-tabletop.com/en-en/productservice/quality/",
+     "on": "2026-12-27",
+     "quote": "The stackable design saves space",
+     "from": "company",
+     "where": "Quality porcelain is stackable"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bhs-tabletop-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    }
+   ]
+  },
+  {
+   "id": "bigso",
+   "name": "Bigso AB",
+   "brands": [
+    "Bigso"
+   ],
+   "site": "https://www.bigso.com",
+   "seat": {
+    "country": "SE",
+    "city": "Nybro",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "4.2",
+     "stand": "E02",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "storage",
+     "role": "maker",
+     "materials": [
+      "paper"
+     ],
+     "origin": {
+      "country": "LT",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      5,
+      3
+     ]
+    },
+    {
+     "goods": "desk",
+     "role": "maker",
+     "materials": [
+      "paper"
+     ],
+     "origin": {
+      "country": "LT",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      5,
+      3
+     ]
+    },
+    {
+     "goods": "packaging",
+     "role": "maker",
+     "materials": [
+      "paper"
+     ],
+     "features": [
+      "custom"
+     ],
+     "origin": {
+      "country": "LT",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      4,
+      3
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "raw_materials",
+     "ev": [
+      6
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Swedish company and design, made in Lithuania.",
+     "de": "Schwedisches Unternehmen und Design, Fertigung in Litauen.",
+     "cs": "Švédská firma a design, výroba v Litvě."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bigso-ab.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 4.2, stand E02"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bigso-ab.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/bigso-ab.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Nybro, SE"
+    },
+    {
+     "url": "https://www.bigso.com/production",
+     "on": "2026-12-27",
+     "quote": "our two state-of-the-art production facilities in Lithuania",
+     "from": "company",
+     "where": "Our Production Facilities"
+    },
+    {
+     "url": "https://www.bigso.com/about-us",
+     "on": "2026-12-27",
+     "quote": "from high-end luxury packaging to sustainable storage solutions",
+     "from": "company",
+     "where": "This is BIGSO"
+    },
+    {
+     "url": "https://www.bigso.com/about-us",
+     "on": "2026-12-27",
+     "quote": "transforming paperboard into decorative storage boxes, office boxes",
+     "from": "company",
+     "where": "Our journey"
+    },
+    {
+     "url": "https://www.bigso.com/production",
+     "on": "2026-12-27",
+     "quote": "one of the region’s largest raw material purchasers",
+     "from": "company",
+     "where": "Cost Efficiency"
+    }
+   ]
+  },
+  {
+   "id": "burgvogel-cutlery",
+   "name": "BURGVOGEL Cutlery GmbH",
+   "brands": [
+    "Burgvogel"
+   ],
+   "site": "https://www.burgvogel.de",
+   "seat": {
+    "country": "DE",
+    "city": "Solingen",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "A58",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "OLIVA line",
+     "materials": [
+      "steel",
+      "wood"
+     ],
+     "features": [
+      "forged"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "NATURA line",
+     "materials": [
+      "steel",
+      "wood"
+     ],
+     "features": [
+      "forged"
+     ],
+     "ev": [
+      3,
+      4
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "MASTER line",
+     "materials": [
+      "steel",
+      "plastic"
+     ],
+     "features": [
+      "forged"
+     ],
+     "ev": [
+      3,
+      6
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "“Made in Germany” is only a search word on the fair page; where each line is made is not stated.",
+     "de": "„Made in Germany“ ist nur ein Suchwort der Messeseite; der Fertigungsort je Serie fehlt.",
+     "cs": "„Made in Germany“ je na stránce veletrhu jen hledané slovo; kde se jednotlivé řady vyrábějí, uvedeno není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/burgvogel-cutlery-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand A58"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/burgvogel-cutlery-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/burgvogel-cutlery-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Solingen, DE"
+    },
+    {
+     "url": "https://www.burgvogel.de/",
+     "on": "2026-12-27",
+     "quote": "ehrliches Handwerk aus Solingen",
+     "from": "company",
+     "where": "home page, top"
+    },
+    {
+     "url": "https://www.burgvogel.de/",
+     "on": "2026-12-27",
+     "quote": "Holzgriff aus Satine Rotholz und einer hochwertig geschmiedeten Klinge",
+     "from": "company",
+     "where": "product lines, NATURA line"
+    },
+    {
+     "url": "https://www.burgvogel.de/",
+     "on": "2026-12-27",
+     "quote": "Griff aus hochwertigem Olivenholz",
+     "from": "company",
+     "where": "product lines, OLIVA line"
+    },
+    {
+     "url": "https://www.burgvogel.de/",
+     "on": "2026-12-27",
+     "quote": "POM-Kunststoffgriff mit einer rostfreien Metalleinlage",
+     "from": "company",
+     "where": "product lines, MASTER line"
+    }
+   ]
+  },
+  {
+   "id": "claude-dozorme",
+   "name": "Claude Dozorme Sarl",
+   "brands": [
+    "Claude Dozorme"
+   ],
+   "site": "https://www.dozorme-claude.fr",
+   "seat": {
+    "country": "FR",
+    "city": "Palladuc",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "F91",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "steak_knives",
+     "role": "maker",
+     "name": "Le Thiers",
+     "features": [
+      "custom",
+      "small_series"
+     ],
+     "origin": {
+      "country": "FR",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      6
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "Cuisine au Quotidien",
+     "origin": {
+      "country": "FR",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      5
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/claude-dozorme-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand F91"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/claude-dozorme-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/claude-dozorme-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Palladuc, FR"
+    },
+    {
+     "url": "https://www.dozorme-claude.fr/maison-dozorme/manufacture",
+     "on": "2026-12-27",
+     "quote": "intégralement fabriqués dans les ateliers de l’entreprise à proximité de THIERS",
+     "from": "company",
+     "where": "La Manufacture Claude Dozorme"
+    },
+    {
+     "url": "https://www.dozorme-claude.fr/maison-dozorme/manufacture",
+     "on": "2026-12-27",
+     "quote": "fabriquer de très petites séries, sur-mesure",
+     "from": "company",
+     "where": "La Manufacture Claude Dozorme"
+    },
+    {
+     "url": "https://www.dozorme-claude.fr/maison-dozorme/manufacture",
+     "on": "2026-12-27",
+     "quote": "Cuisine au Quotidien VG10",
+     "from": "company",
+     "where": "menu, Cuisine"
+    },
+    {
+     "url": "https://www.dozorme-claude.fr/maison-dozorme/manufacture",
+     "on": "2026-12-27",
+     "quote": "Le Thiers® Classique",
+     "from": "company",
+     "where": "menu, Table"
+    }
+   ]
+  },
+  {
+   "id": "contacto-bander",
+   "name": "Contacto Bander GmbH",
+   "brands": [
+    "Contacto"
+   ],
+   "site": "https://www.contacto.de",
+   "seat": {
+    "country": "DE",
+    "city": "Erkrath",
+    "ev": [
+     3
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "D31",
+     "ev": [
+      0,
+      2
+     ]
+    },
+    {
+     "hall": "12.1",
+     "stand": "E55",
+     "ev": [
+      1,
+      2
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "cookware",
+     "role": "maker",
+     "materials": [
+      "steel"
+     ],
+     "features": [
+      "horeca"
+     ],
+     "ev": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "buffet",
+     "role": "maker",
+     "materials": [
+      "steel"
+     ],
+     "features": [
+      "horeca"
+     ],
+     "ev": [
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "buffet",
+     "role": "distributor",
+     "materials": [
+      "steel"
+     ],
+     "features": [
+      "horeca"
+     ],
+     "ev": [
+      4
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "It is both maker and distributor and does not say what it makes itself, or where.",
+     "de": "Es ist Hersteller und Händler und sagt nicht, was es selbst fertigt und wo.",
+     "cs": "Je výrobce i distributor a neuvádí, co vyrábí sama a kde."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/contacto-bander-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand D31"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/contacto-bander-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/contacto-bander-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/contacto-bander-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Erkrath, DE"
+    },
+    {
+     "url": "https://www.contacto.de/unternehmen/",
+     "on": "2026-12-27",
+     "quote": "Wir sind ein Hersteller und Distributor hochwertiger rostfreier Edelstahlgeschirre",
+     "from": "company",
+     "where": "Edelstahl aus Tradition"
+    },
+    {
+     "url": "https://www.contacto.de/unternehmen/",
+     "on": "2026-12-27",
+     "quote": "Unser Vertriebsprogramm richtet sich an den Gastronomiefachhandel",
+     "from": "company",
+     "where": "Edelstahl aus Tradition"
+    },
+    {
+     "url": "https://www.contacto.de/unternehmen/",
+     "on": "2026-12-27",
+     "quote": "Buffet & Event",
+     "from": "company",
+     "where": "menu, Produkte"
+    }
+   ]
+  },
+  {
+   "id": "continenta",
+   "name": "Continenta GmbH",
+   "brands": [
+    "Continenta"
+   ],
+   "site": "https://www.continenta.de",
+   "seat": {
+    "country": "DE",
+    "city": "Freiburg im Breisgau",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.0",
+     "stand": "D36",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "boards",
+     "role": "brand",
+     "materials": [
+      "wood"
+     ],
+     "features": [
+      "non_slip"
+     ],
+     "ev": [
+      3,
+      4,
+      5,
+      8
+     ]
+    },
+    {
+     "goods": "food_storage",
+     "role": "brand",
+     "materials": [
+      "ceramic"
+     ],
+     "features": [
+      "handmade",
+      "airtight"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      3,
+      6
+     ]
+    },
+    {
+     "goods": "bread_storage",
+     "role": "brand",
+     "materials": [
+      "ceramic"
+     ],
+     "features": [
+      "handmade",
+      "airtight"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      3,
+      6
+     ]
+    },
+    {
+     "goods": "boards",
+     "role": "brand",
+     "name": "Duracore",
+     "materials": [
+      "fibre"
+     ],
+     "features": [
+      "recycled",
+      "dishwasher",
+      "oven"
+     ],
+     "ev": [
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Made to its specification, mainly in South-East Asia and Eastern Europe; no country for each product.",
+     "de": "Nach eigenen Vorgaben gefertigt, vor allem in Südostasien und Osteuropa; kein Land je Produkt.",
+     "cs": "Vyrábí se podle jejího zadání hlavně v jihovýchodní Asii a východní Evropě; země u jednotlivých výrobků chybí."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/continenta-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.0, stand D36"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/continenta-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/continenta-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Freiburg im Breisgau, DE"
+    },
+    {
+     "url": "https://www.continenta.de/ueber-uns.html",
+     "on": "2026-12-27",
+     "quote": "Seit 1977 entwickelt Continenta in Zusammenarbeit mit namhaften Designern",
+     "from": "company",
+     "where": "Continenta GmbH"
+    },
+    {
+     "url": "https://www.continenta.de/ueber-uns.html",
+     "on": "2026-12-27",
+     "quote": "Vorrangig sind das Südostasien und Osteuropa",
+     "from": "company",
+     "where": "Continenta GmbH, production"
+    },
+    {
+     "url": "https://www.continenta.de/ueber-uns.html",
+     "on": "2026-12-27",
+     "quote": "Schneidebretter aus Stirnholz",
+     "from": "company",
+     "where": "Continenta GmbH, cutting boards"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/continenta-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/continenta-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://www.continenta.de/ueber-uns.html",
+     "on": "2026-12-27",
+     "quote": "Harthölzern Akazie, Gummibaum, Kernbuche, Eiche, Walnuss und Olive",
+     "from": "company",
+     "where": "Continenta GmbH"
+    }
+   ]
+  },
+  {
+   "id": "crystal-bohemia",
+   "name": "Crystal BOHEMIA a.s.",
+   "brands": [
+    "BOHEMIA"
+   ],
+   "site": "https://www.crystal-bohemia.com",
+   "seat": {
+    "country": "CZ",
+    "city": "Poděbrady",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "B20",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "glassware",
+     "role": "maker",
+     "materials": [
+      "glass"
+     ],
+     "features": [
+      "lead_free",
+      "cut",
+      "custom"
+     ],
+     "looks": [
+      "modern",
+      "classic"
+     ],
+     "origin": {
+      "country": "CZ",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      4,
+      3,
+      6,
+      5
+     ]
+    },
+    {
+     "goods": "glass_objects",
+     "role": "maker",
+     "materials": [
+      "glass"
+     ],
+     "features": [
+      "lead_free",
+      "cut",
+      "custom"
+     ],
+     "looks": [
+      "modern",
+      "classic"
+     ],
+     "origin": {
+      "country": "CZ",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      4,
+      3,
+      6,
+      5
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/crystal-bohemia-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand B20"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/crystal-bohemia-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/crystal-bohemia-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Poděbrady, CZ"
+    },
+    {
+     "url": "https://www.crystal-bohemia.com/o-nas/",
+     "on": "2026-12-27",
+     "quote": "dva výrobní závody, v Poděbradech a ve Světlé nad Sázavou",
+     "from": "company",
+     "where": "O nás"
+    },
+    {
+     "url": "https://www.crystal-bohemia.com/en/",
+     "on": "2026-12-27",
+     "quote": "ranks among leading world producers of lead crystal",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://www.crystal-bohemia.com/en/",
+     "on": "2026-12-27",
+     "quote": "... unique design according to your wishes and requirements",
+     "from": "company",
+     "where": "home page"
+    },
+    {
+     "url": "https://www.crystal-bohemia.com/o-nas/",
+     "on": "2026-12-27",
+     "quote": "nabídku užitkového, stolního, nápojového i dekorativního skla",
+     "from": "company",
+     "where": "O nás"
+    }
+   ]
+  },
+  {
+   "id": "dethlefsen-and-balk",
+   "name": "Dethlefsen & Balk GmbH",
+   "brands": [
+    "Café Cult",
+    "Cha Cult",
+    "Tea since 1836",
+    "Sweet Cult"
+   ],
+   "site": "https://www.dethlefsen-balk.de",
+   "seat": {
+    "country": "DE",
+    "city": "Hamburg",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.1",
+     "stand": "A30",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "kinds": [
+    "roastery",
+    "tea"
+   ],
+   "offers": [
+    {
+     "goods": "coffee_beans",
+     "role": "maker",
+     "name": "Café Cult",
+     "origin": {
+      "country": "DE",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      8
+     ]
+    },
+    {
+     "goods": "coffee_beans",
+     "role": "maker",
+     "features": [
+      "private_label"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "tea",
+     "role": "brand",
+     "ev": [
+      10
+     ]
+    },
+    {
+     "goods": "packaging",
+     "role": "distributor",
+     "features": [
+      "matt"
+     ],
+     "ev": [
+      9
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "packaging",
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "need": "raw_materials",
+     "ev": [
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "It also sells empty bags and prints labels itself: perhaps a competitor or a wholesale partner, not only a customer.",
+     "de": "Es verkauft auch leere Beutel und druckt Etiketten selbst: vielleicht Wettbewerber oder Großhandelspartner, nicht nur Kunde.",
+     "cs": "Sama prodává prázdné sáčky a tiskne etikety: může být i konkurent nebo velkoobchodní partner, ne jen zákazník."
+    },
+    {
+     "en": "Germany is where it is roasted; the beans come from elsewhere.",
+     "de": "Deutschland ist der Ort der Röstung; die Bohnen kommen von anderswo.",
+     "cs": "V Německu se praží, zrna pocházejí odjinud."
+    },
+    {
+     "en": "The stand is given by the organiser only; the company has not published it yet.",
+     "de": "Den Stand nennt nur der Veranstalter; das Unternehmen hat ihn noch nicht veröffentlicht.",
+     "cs": "Stánek uvádí jen pořadatel, firma ho zatím nezveřejnila."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/dethlefsen--balk-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.1, stand A30"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/dethlefsen--balk-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/dethlefsen--balk-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Hamburg, DE"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/private-label-kaffee-lohnroestung/private-label-kaffee-64979/",
+     "on": "2026-12-27",
+     "quote": "rösten in unserer eigenen Rösterei in Hamburg",
+     "from": "company",
+     "where": "Private Label Kaffee"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/private-label-kaffee-lohnroestung/private-label-kaffee-64979/",
+     "on": "2026-12-27",
+     "quote": "Abpackung durch uns ab 25 kg pro Sorte",
+     "from": "company",
+     "where": "Private Label Kaffee, Start ab 100 Etiketten"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/private-label-kaffee-lohnroestung/private-label-kaffee-64979/",
+     "on": "2026-12-27",
+     "quote": "Rohkaffee, Röstung, Etiketten- und Verpackungsdesign und Abpackung kommen aus einer Hand",
+     "from": "company",
+     "where": "Private Label Kaffee"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/private-label-kaffee-lohnroestung/private-label-kaffee-64979/",
+     "on": "2026-12-27",
+     "quote": "Ihre Etiketten drucken wir schon ab 100 Stück im eigenen Haus",
+     "from": "company",
+     "where": "Private Label Kaffee"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/private-label-kaffee-lohnroestung/private-label-kaffee-64979/",
+     "on": "2026-12-27",
+     "quote": "kaufen wir Kaffee direkt in den Ursprungsländern ein",
+     "from": "company",
+     "where": "Private Label Kaffee"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/kaffee/specialty-coffees/caf-cult-roestkaffee-64736/",
+     "on": "2026-12-27",
+     "quote": "In unserer hauseigenen Rösterei veredeln unsere Röstmeister herausragende Gourmet-Kaffees",
+     "from": "company",
+     "where": "Café Cult – Premium Kaffee"
+    },
+    {
+     "url": "https://www.dethlefsen-balk.de/de/zubehoer/verpackung-tueten-63866/",
+     "on": "2026-12-27",
+     "quote": "Siegelfähige Blockbodenbeutel aus hochwertigem Kaschierverbund",
+     "from": "company",
+     "where": "Verpackung / Tüten, product list"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/dethlefsen--balk-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    }
+   ]
+  },
+  {
+   "id": "distri-brands",
+   "name": "DISTRI-BRANDS SA",
+   "brands": [
+    "Hugo Boss",
+    "Festina",
+    "Cerruti 1881"
+   ],
+   "site": "https://www.distri-brands.com",
+   "seat": {
+    "country": "BE",
+    "city": "Anderlecht",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "4.2",
+     "stand": "F31",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "pens",
+     "role": "distributor",
+     "materials": [
+      "leather"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "leather_goods",
+     "role": "distributor",
+     "materials": [
+      "leather"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "watches",
+     "role": "distributor",
+     "materials": [
+      "leather"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/distri-brands-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 4.2, stand F31"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/distri-brands-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/distri-brands-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Anderlecht, BE"
+    },
+    {
+     "url": "https://www.distri-brands.com/en/about",
+     "on": "2026-12-27",
+     "quote": "supplies fashion accessories from world known brands to luxury retailers",
+     "from": "company",
+     "where": "Luxury Retailers"
+    },
+    {
+     "url": "https://www.distri-brands.com/en/about",
+     "on": "2026-12-27",
+     "quote": "distribution of writing instruments, leather goods and time pieces",
+     "from": "company",
+     "where": "Luxury Retailers"
+    },
+    {
+     "url": "https://www.distri-brands.com/en/about",
+     "on": "2026-12-27",
+     "quote": "CERRUTI 1881",
+     "from": "company",
+     "where": "Our brands"
+    }
+   ]
+  },
+  {
+   "id": "ebnat",
+   "name": "Ebnat AG",
+   "site": "https://www.ebnat.ch",
+   "seat": {
+    "country": "CH",
+    "city": "Ebnat-Kappel",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.2",
+     "stand": "D06",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "brushes",
+     "role": "maker",
+     "features": [
+      "private_label"
+     ],
+     "origin": {
+      "country": "CH",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "toothbrushes",
+     "role": "maker",
+     "origin": {
+      "country": "CH",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "brushes",
+     "role": "maker",
+     "origin": {
+      "country": "CH",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ebnat-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.2, stand D06"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ebnat-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ebnat-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Ebnat-Kappel, CH"
+    },
+    {
+     "url": "https://www.ebnat.ch/unternehmen/unternehmensprofil",
+     "on": "2026-12-27",
+     "quote": "Schweizer Traditionsmanufaktur für Mundhygiene- und Haushaltsbürsten",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://www.ebnat.ch/unternehmen/unternehmensprofil",
+     "on": "2026-12-27",
+     "quote": "Qualität aus Überzeugung – Made in Switzerland",
+     "from": "company",
+     "where": "Qualität aus Überzeugung"
+    },
+    {
+     "url": "https://www.ebnat.ch/unternehmen/unternehmensprofil",
+     "on": "2026-12-27",
+     "quote": "White Label Entwicklungen, massgeschneiderten Lösungen",
+     "from": "company",
+     "where": "Kundennähe als Innovationsmotor"
+    }
+   ]
+  },
+  {
+   "id": "florapharm-pflanzliche-naturprodukte",
+   "name": "FLORAPHARM Pflanzliche Naturprodukte GmbH",
+   "brands": [
+    "Floragold"
+   ],
+   "site": "https://www.florapharm.de",
+   "seat": {
+    "country": "DE",
+    "city": "Schesslitz",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.1",
+     "stand": "C37",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "kinds": [
+    "tea"
+   ],
+   "offers": [
+    {
+     "goods": "tea",
+     "role": "maker",
+     "origin": {
+      "country": "DE",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "tea",
+     "role": "maker",
+     "name": "Floragold",
+     "features": [
+      "sustainable"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      7,
+      5
+     ]
+    },
+    {
+     "goods": "tea",
+     "role": "maker",
+     "features": [
+      "private_label"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      8,
+      9
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "packaging",
+     "ev": [
+      5,
+      9
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "It also produces in the USA. Germany means blending and packing, not where the tea grows.",
+     "de": "Es fertigt auch in den USA. Deutschland heißt mischen und abpacken, nicht Anbau.",
+     "cs": "Vyrábí i v USA. Německo znamená míchání a balení, ne kde čaj roste."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/florapharm-pflanzliche-naturprodukte-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.1, stand C37"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/florapharm-pflanzliche-naturprodukte-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/florapharm-pflanzliche-naturprodukte-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Schesslitz, DE"
+    },
+    {
+     "url": "https://www.florapharm.de/unternehmen/messetermine.html",
+     "on": "2026-12-27",
+     "quote": "Frankfurt - 9.1 - C37",
+     "from": "company",
+     "where": "Messetermine, Ambiente"
+    },
+    {
+     "url": "https://www.florapharm.de/unternehmen/daten-fakten.html",
+     "on": "2026-12-27",
+     "quote": "im Bereich des losen Tees zu den größten Herstellern in Deutschland",
+     "from": "company",
+     "where": "Unsere Daten & Fakten"
+    },
+    {
+     "url": "https://www.florapharm.de/unser-versprechen/produktion.html",
+     "on": "2026-12-27",
+     "quote": "Alle unsere Tees werden in speziellen Abpackanlagen professionell und aromadicht verpackt",
+     "from": "company",
+     "where": "Professionelle Verpackung & Lieferung"
+    },
+    {
+     "url": "https://www.florapharm.de/unser-versprechen/produktion.html",
+     "on": "2026-12-27",
+     "quote": "An unserem Standort in Schesslitz verfügen wir über eine Produktionsfläche",
+     "from": "company",
+     "where": "Grosse Lagerkapazität"
+    },
+    {
+     "url": "https://www.florapharm.de/unternehmen/florapharm-story.html",
+     "on": "2026-12-27",
+     "quote": "die im praktischen Pyramidenbeutel verpackt werden",
+     "from": "company",
+     "where": "Marke FLORAGOLD"
+    },
+    {
+     "url": "https://www.florapharm.de/haendlerbereich/private-label.html",
+     "on": "2026-12-27",
+     "quote": "individuelle Mischungen",
+     "from": "company",
+     "where": "Private Label"
+    },
+    {
+     "url": "https://www.florapharm.de/haendlerbereich/private-label.html",
+     "on": "2026-12-27",
+     "quote": "Einzelverpackungen, Großpackungen, losem Tee und Teepyramidenbeutel",
+     "from": "company",
+     "where": "Individuelle Verpackungsformen"
+    },
+    {
+     "url": "https://www.florapharm.de/unternehmen/daten-fakten.html",
+     "on": "2026-12-27",
+     "quote": "verschiedene Ingredienzien auf der ganzen Welt eingekauft",
+     "from": "company",
+     "where": "Ingredienzien"
+    },
+    {
+     "url": "https://www.florapharm.de/unternehmen/florapharm-story.html",
+     "on": "2026-12-27",
+     "quote": "seit 2012 in Hinesville, Georgia",
+     "from": "company",
+     "where": "history"
+    }
+   ]
+  },
+  {
+   "id": "greenomic-delicatessen",
+   "name": "Greenomic Delicatessen Sarl",
+   "brands": [
+    "Good Hair Day",
+    "Koala Bean",
+    "No Story"
+   ],
+   "site": "https://greenomic-deli.com",
+   "seat": {
+    "country": "LU",
+    "city": "Luxembourg",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.1",
+     "stand": "B49",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "kinds": [
+    "food"
+   ],
+   "offers": [
+    {
+     "goods": "food",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "gifts",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "pasta",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "condiments",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "spices",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "sweets",
+     "role": "brand",
+     "features": [
+      "gift_packed"
+     ],
+     "ev": [
+      3,
+      5
+     ]
+    },
+    {
+     "goods": "coffee_beans",
+     "role": "brand",
+     "name": "Koala Bean Barista Caffè",
+     "ev": [
+      4
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Other family businesses make the goods. Nothing shows that it packs them itself.",
+     "de": "Andere Familienbetriebe stellen die Waren her. Dass es selbst abpackt, ist nicht belegt.",
+     "cs": "Zboží vyrábějí jiné rodinné firmy. Že ho sama balí, doložené není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/greenomic-delicatessen-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.1, stand B49"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/greenomic-delicatessen-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/greenomic-delicatessen-sarl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Luxembourg, LU"
+    },
+    {
+     "url": "https://greenomic-deli.com/",
+     "on": "2026-12-27",
+     "quote": "ausgewählte Familienbetriebe stellen unsere Delikatessen traditionell in Handarbeit",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://greenomic-deli.com/",
+     "on": "2026-12-27",
+     "quote": "Koala Bean Barista Caffè",
+     "from": "company",
+     "where": "menu, Delikatessen"
+    },
+    {
+     "url": "https://greenomic-deli.com/",
+     "on": "2026-12-27",
+     "quote": "Perfekt als Geschenk",
+     "from": "company",
+     "where": "home page"
+    }
+   ]
+  },
+  {
+   "id": "grestel-produtos-ceramicos",
+   "name": "Grestel - Produtos Cerâmicos SA",
+   "site": "https://grestel.pt",
+   "seat": {
+    "country": "PT",
+    "city": "Vagos",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.0",
+     "stand": "C08",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Cobalto",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "horeca",
+      "blue"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      7,
+      8
+     ]
+    },
+    {
+     "goods": "bakeware",
+     "role": "maker",
+     "name": "Copa",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "white",
+      "grey"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      9
+     ]
+    },
+    {
+     "goods": "utensils",
+     "role": "maker",
+     "name": "Copa",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "white",
+      "grey"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      9
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "private_label"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      5
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "raw_materials",
+     "ev": [
+      6
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Nothing was found on matt or rimless lines.",
+     "de": "Zu matten oder randlosen Serien wurde nichts gefunden.",
+     "cs": "O matných řadách ani řadách bez okraje se nic nenašlo."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.0, stand C08"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Vagos, PT"
+    },
+    {
+     "url": "https://grestel.pt/en/about-us/",
+     "on": "2026-12-27",
+     "quote": "manufacturing and designing tableware and accessories made of fine stoneware",
+     "from": "company",
+     "where": "About Us"
+    },
+    {
+     "url": "https://grestel.pt/en/about-us/",
+     "on": "2026-12-27",
+     "quote": "crafting stoneware tableware in Portugal with passion, innovation",
+     "from": "company",
+     "where": "What makes us different"
+    },
+    {
+     "url": "https://grestel.pt/en/about-us/",
+     "on": "2026-12-27",
+     "quote": "Global Private Label Expertise",
+     "from": "company",
+     "where": "Global Private Label Expertise"
+    },
+    {
+     "url": "https://grestel.pt/en/about-us/",
+     "on": "2026-12-27",
+     "quote": "By using natural, locally sourced raw materials",
+     "from": "company",
+     "where": "Our products are your products"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/de/ausstellersuche.detail.html/grestel---produtos-ceramicos-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    }
+   ]
+  },
+  {
+   "id": "hanke-tissue-sp-z-oo",
+   "name": "Hanke Tissue Sp. z o.o.",
+   "site": "https://hanketissue.pl",
+   "seat": {
+    "country": "PL",
+    "city": "Kostrzyn nad Odrą",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.1",
+     "stand": "C75",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "napkins",
+     "role": "maker",
+     "materials": [
+      "paper"
+     ],
+     "features": [
+      "printed",
+      "private_label"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "raw_materials",
+     "ev": [
+      6
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Paper napkins, not woven table linen.",
+     "de": "Papierservietten, keine gewebte Tischwäsche.",
+     "cs": "Papírové ubrousky, ne tkaný stolní textil."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/hanke-tissue-sp-z-oo.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.1, stand C75"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/hanke-tissue-sp-z-oo.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/hanke-tissue-sp-z-oo.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Kostrzyn nad Odrą, PL"
+    },
+    {
+     "url": "https://hanketissue.pl/",
+     "on": "2026-12-27",
+     "quote": "renomowany na polskim rynku producent wysokiej jakości bibuły tissue",
+     "from": "company",
+     "where": "home page"
+    },
+    {
+     "url": "https://hanketissue.pl/",
+     "on": "2026-12-27",
+     "quote": "stylowych serwetek gładkich oraz z zadrukowanych",
+     "from": "company",
+     "where": "home page"
+    },
+    {
+     "url": "https://hanketissue.pl/",
+     "on": "2026-12-27",
+     "quote": "Marka własna",
+     "from": "company",
+     "where": "menu"
+    },
+    {
+     "url": "https://hanketissue.pl/",
+     "on": "2026-12-27",
+     "quote": "wytwarzany jest ze szlachetnej masy celulozowej",
+     "from": "company",
+     "where": "home page"
+    }
+   ]
+  },
+  {
+   "id": "horl-1993",
+   "name": "Horl 1993 GmbH",
+   "brands": [
+    "HORL"
+   ],
+   "site": "https://www.horl.com",
+   "seat": {
+    "country": "DE",
+    "city": "Freiburg",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "E30",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "sharpeners",
+     "role": "maker",
+     "looks": [
+      "minimal"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "brand",
+     "ev": [
+      5
+     ]
+    },
+    {
+     "goods": "scissors",
+     "role": "brand",
+     "ev": [
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Known for sharpeners. Who makes its knives and scissors, and where, was not checked.",
+     "de": "Bekannt für Schärfer. Wer die Messer und Scheren fertigt und wo, wurde nicht geprüft.",
+     "cs": "Známá brousky. Kdo a kde vyrábí její nože a nůžky, se neověřilo."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/horl-1993-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand E30"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/horl-1993-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/horl-1993-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Freiburg, DE"
+    },
+    {
+     "url": "https://www.horl.com/en-US/company",
+     "on": "2026-12-27",
+     "quote": "we developed our first rolling knife sharpener in 2016",
+     "from": "company",
+     "where": "When intuition turns to innovation"
+    },
+    {
+     "url": "https://www.horl.com/en-US/company",
+     "on": "2026-12-27",
+     "quote": "Manufactured in the Black Forest to the highest standards of craftsmanship",
+     "from": "company",
+     "where": "Made for generations"
+    },
+    {
+     "url": "https://www.horl.com/en-US/company",
+     "on": "2026-12-27",
+     "quote": "Knives",
+     "from": "company",
+     "where": "menu"
+    }
+   ]
+  },
+  {
+   "id": "ivo-cutelarias",
+   "name": "Ivo-Cutelarias, S.A.",
+   "brands": [
+    "IVO"
+   ],
+   "site": "https://www.ivocutelarias.com",
+   "seat": {
+    "country": "PT",
+    "city": "Santa Catarina",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "C81",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "VIRTU",
+     "materials": [
+      "steel"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      6
+     ]
+    }
+   ],
+   "seeks": [
+    {
+     "what": "distributors",
+     "ev": [
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "The call for distributors carries no date and names no countries.",
+     "de": "Der Aufruf an Vertriebspartner hat kein Datum und nennt keine Länder.",
+     "cs": "Výzva pro distributory nemá datum a neuvádí země."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ivo-cutelarias-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand C81"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ivo-cutelarias-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ivo-cutelarias-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Santa Catarina, PT"
+    },
+    {
+     "url": "https://www.ivocutelarias.com/",
+     "on": "2026-12-27",
+     "quote": "produz facas de cozinha e facas profissionais em Portugal",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://www.ivocutelarias.com/empresa-ivo-cutelarias",
+     "on": "2026-12-27",
+     "quote": "fabrico de cutelarias para o uso doméstico e profissional",
+     "from": "company",
+     "where": "Quem Somos"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ivo-cutelarias-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/ivo-cutelarias-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://www.ivocutelarias.com/distribuidor",
+     "on": "2026-12-27",
+     "quote": "Se quer ser distribuidor dos nossos produtos preencha o formulário abaixo",
+     "from": "company",
+     "where": "Quero ser Distribuidor"
+    }
+   ]
+  },
+  {
+   "id": "johannes-giesser-messerfabrik",
+   "name": "Johannes Giesser Messerfabrik GmbH",
+   "brands": [
+    "Giesser"
+   ],
+   "site": "https://www.giesser.de",
+   "seat": {
+    "country": "DE",
+    "city": "Winnenden",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "J96",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "butcher_knives",
+     "role": "maker",
+     "features": [
+      "forged"
+     ],
+     "looks": [
+      "colourful"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "features": [
+      "forged"
+     ],
+     "looks": [
+      "colourful"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "PremiumCut",
+     "ev": [
+      4
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/johannes-giesser-messerfabrik-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand J96"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/johannes-giesser-messerfabrik-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/johannes-giesser-messerfabrik-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Winnenden, DE"
+    },
+    {
+     "url": "https://www.giesser.de/deutsch/Messerfabrik/Markengeschichte",
+     "on": "2026-12-27",
+     "quote": "Täglich werden mehr als 8.000 Profimesser am Standort Winnenden produziert",
+     "from": "company",
+     "where": "Markengeschichte"
+    },
+    {
+     "url": "https://www.giesser.de/deutsch/Messerfabrik/Markengeschichte",
+     "on": "2026-12-27",
+     "quote": "mehr als 2.500 geschmiedete oder gestanzte Messer",
+     "from": "company",
+     "where": "Markengeschichte"
+    },
+    {
+     "url": "https://www.giesser.de/deutsch/Messerfabrik/GIESSER-auf-einen-Blick",
+     "on": "2026-12-27",
+     "quote": "Die klassisch geschmiedete Kochmesserserie mit POM Griff",
+     "from": "company",
+     "where": "Koch- und Küchenmesser"
+    }
+   ]
+  },
+  {
+   "id": "kbh-kitchenware",
+   "name": "KBH kitchenware GmbH",
+   "brands": [
+    "Carl Mertens"
+   ],
+   "site": "https://www.carl-mertens.com",
+   "seat": {
+    "country": "DE",
+    "city": "Solingen",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "N80",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "knives",
+     "role": "unclear",
+     "name": "Carl Mertens",
+     "looks": [
+      "minimal"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "cutlery",
+     "role": "unclear",
+     "name": "Carl Mertens",
+     "looks": [
+      "minimal"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "KBH kitchenware shows the brand Carl Mertens; the site describes the ownership in two ways.",
+     "de": "KBH kitchenware zeigt die Marke Carl Mertens; die Website beschreibt die Eigentümer auf zwei Arten.",
+     "cs": "KBH kitchenware vystavuje značku Carl Mertens; web popisuje vlastnictví dvěma způsoby."
+    },
+    {
+     "en": "It does not say which products are made in Solingen today.",
+     "de": "Es wird nicht gesagt, welche Produkte heute in Solingen entstehen.",
+     "cs": "Neuvádí, které výrobky se dnes v Solingenu vyrábějí."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/kbh-kitchenware-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand N80"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/kbh-kitchenware-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/kbh-kitchenware-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Solingen, DE"
+    },
+    {
+     "url": "https://www.carl-mertens.com/",
+     "on": "2026-12-27",
+     "quote": "Eine der Manufakturen",
+     "from": "company",
+     "where": "Das Unternehmen"
+    },
+    {
+     "url": "https://www.carl-mertens.com/",
+     "on": "2026-12-27",
+     "quote": "CARL MERTENS | KBH Kitchenware GmbH",
+     "from": "company",
+     "where": "page title"
+    },
+    {
+     "url": "https://www.carl-mertens.com/",
+     "on": "2026-12-27",
+     "quote": "spielt gute, puristische Gestaltung eine zentrale Rolle",
+     "from": "company",
+     "where": "Design/Designer"
+    }
+   ]
+  },
+  {
+   "id": "keeeper",
+   "name": "keeeper GmbH",
+   "brands": [
+    "keeeper"
+   ],
+   "site": "https://www.keeeper.com",
+   "seat": {
+    "country": "DE",
+    "city": "Hille",
+    "ev": [
+     3
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.2",
+     "stand": "A02",
+     "ev": [
+      0,
+      2
+     ]
+    },
+    {
+     "hall": "9.2",
+     "stand": "A04",
+     "ev": [
+      1,
+      2
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "storage",
+     "role": "maker",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "utensils",
+     "role": "maker",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "baby",
+     "role": "maker",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      4,
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Its history names plants in Germany and Poland; what is made where today is not said.",
+     "de": "Die Firmengeschichte nennt Werke in Deutschland und Polen; was heute wo entsteht, steht nicht da.",
+     "cs": "Historie firmy zmiňuje závody v Německu a Polsku; co se dnes kde vyrábí, uvedeno není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/keeeper-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.2, stand A02"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/keeeper-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/keeeper-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/keeeper-gmbh.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Hille, DE"
+    },
+    {
+     "url": "https://www.keeeper.com/about/",
+     "on": "2026-12-27",
+     "quote": "largest European providers of innovative and high-quality plastic household products",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://www.keeeper.com/about/",
+     "on": "2026-12-27",
+     "quote": "on-site tool design and manufacturing shop is added to the Bydgoszcz site",
+     "from": "company",
+     "where": "history, 2005"
+    },
+    {
+     "url": "https://www.keeeper.com/about/",
+     "on": "2026-12-27",
+     "quote": "Recycled materials",
+     "from": "company",
+     "where": "menu, Quality & Service"
+    }
+   ]
+  },
+  {
+   "id": "mesa-ceramics",
+   "name": "Mesa Ceramics, Lda",
+   "site": "https://www.mesa-ceramics.com",
+   "seat": {
+    "country": "PT",
+    "city": "Estarreja",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.0",
+     "stand": "B76",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "plates",
+     "role": "maker",
+     "name": "Natura Yuki",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "reactive_glaze",
+      "matt",
+      "white",
+      "organic"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      6,
+      7
+     ]
+    },
+    {
+     "goods": "bowls",
+     "role": "maker",
+     "name": "Natura Yuki",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "reactive_glaze",
+      "matt",
+      "white",
+      "organic"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      6,
+      7
+     ]
+    },
+    {
+     "goods": "serving",
+     "role": "maker",
+     "name": "Kaze",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "matt",
+      "printed"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      8
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Kanji",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "horeca",
+      "white"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      9
+     ]
+    },
+    {
+     "goods": "plates",
+     "role": "maker",
+     "name": "MESA UNO",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "semi_matt",
+      "reactive_glaze",
+      "stackable"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "goods": "bowls",
+     "role": "maker",
+     "name": "MESA UNO",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "semi_matt",
+      "reactive_glaze",
+      "stackable"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "goods": "cups",
+     "role": "maker",
+     "name": "MESA UNO",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "semi_matt",
+      "reactive_glaze",
+      "stackable"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "private_label"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "UNO is an older collection (page from 2021) and is not among the products on the 2027 fair page. Natura Yuki, Kaze and Kanji are.",
+     "de": "UNO ist eine ältere Kollektion (Seite von 2021) und fehlt auf der Messeseite 2027. Dort stehen Natura Yuki, Kaze und Kanji.",
+     "cs": "UNO je starší kolekce (stránka z roku 2021) a mezi výrobky na stránce veletrhu 2027 není. Jsou tam Natura Yuki, Kaze a Kanji."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.0, stand B76"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Estarreja, PT"
+    },
+    {
+     "url": "https://www.mesa-ceramics.com/en/uno-award/",
+     "on": "2026-12-27",
+     "quote": "Portuguese factory dedicated to manufacturing high-quality fine stoneware products",
+     "from": "company",
+     "where": "last paragraphs, about the company"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mesa-ceramics-lda.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://www.mesa-ceramics.com/en/uno-award/",
+     "on": "2026-12-27",
+     "quote": "MESA UNO is a modern casual dinnerware range",
+     "from": "company",
+     "where": "MESA UNO the warmth of nature"
+    },
+    {
+     "url": "https://www.mesa-ceramics.com/en/uno-award/",
+     "on": "2026-12-27",
+     "quote": "glazed with beautiful semi matt reactive glazes",
+     "from": "company",
+     "where": "MESA UNO the warmth of nature"
+    },
+    {
+     "url": "https://www.mesa-ceramics.com/en/uno-award/",
+     "on": "2026-12-27",
+     "quote": "nicely rounded bowls for serving and dining are stackable",
+     "from": "company",
+     "where": "MESA UNO the warmth of nature"
+    }
+   ]
+  },
+  {
+   "id": "mix-tee-velkoobchod",
+   "name": "MIX-TEE velkoobchod, s.r.o.",
+   "brands": [
+    "Basilur",
+    "Caffè Corsini"
+   ],
+   "site": "https://www.basilurtea.de",
+   "seat": {
+    "country": "CZ",
+    "city": "Čelákovice",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.1",
+     "stand": "B35",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "tea",
+     "role": "distributor",
+     "name": "Basilur",
+     "features": [
+      "gift_packed"
+     ],
+     "origin": {
+      "country": "LK",
+      "ev": [
+       3,
+       5
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "coffee_beans",
+     "role": "distributor",
+     "name": "Caffè Corsini",
+     "origin": {
+      "country": "IT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      6,
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "It sells coffee and tea packed by others. Nothing shows that it roasts, packs or buys packaging.",
+     "de": "Es verkauft Kaffee und Tee, die andere abpacken. Nichts zeigt, dass es röstet, abpackt oder Verpackungen kauft.",
+     "cs": "Prodává kávu a čaj zabalené jinými. Nic nedokládá, že sama praží, balí nebo kupuje obaly."
+    },
+    {
+     "en": "The site and the fair page give two different company names.",
+     "de": "Website und Messeseite nennen zwei verschiedene Firmennamen.",
+     "cs": "Web a stránka veletrhu uvádějí dva různé názvy firmy."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mix-tee-velkoobchod-sro.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.1, stand B35"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mix-tee-velkoobchod-sro.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/mix-tee-velkoobchod-sro.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Čelákovice, CZ"
+    },
+    {
+     "url": "https://www.basilurtea.de/page/uber-uns",
+     "on": "2026-12-27",
+     "quote": "die wir aus Sri Lanka und anderen ausgewählten Orten importieren",
+     "from": "company",
+     "where": "Über uns"
+    },
+    {
+     "url": "https://www.basilurtea.de/page/uber-uns",
+     "on": "2026-12-27",
+     "quote": "Das Flaggschiff in unserem Angebot ist die Teemarke von Basilur",
+     "from": "company",
+     "where": "Über uns"
+    },
+    {
+     "url": "https://www.basilurtea.de/page/uber-uns",
+     "on": "2026-12-27",
+     "quote": "der Tee in demselben Land bearbeitet und verpackt wird, wo er angebaut wird",
+     "from": "company",
+     "where": "Über uns"
+    },
+    {
+     "url": "https://www.basilurtea.de/kaffee",
+     "on": "2026-12-27",
+     "quote": "Seit 1950 ist Caffè Corsini die Kaffee Spezialitätenrösterei aus Italien",
+     "from": "company",
+     "where": "Kaffee"
+    },
+    {
+     "url": "https://www.basilurtea.de/kaffee",
+     "on": "2026-12-27",
+     "quote": "Corsini Toscana Arabica Gemahlener Kaffee Blechverpackung 250g",
+     "from": "company",
+     "where": "Kaffee, product list"
+    }
+   ]
+  },
+  {
+   "id": "opinel",
+   "name": "OPINEL SAS",
+   "brands": [
+    "Opinel"
+   ],
+   "site": "https://www.opinel.com",
+   "seat": {
+    "country": "FR",
+    "city": "Chambéry",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "H88",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "pocket_knives",
+     "role": "maker",
+     "origin": {
+      "country": "FR",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "garden",
+     "role": "maker",
+     "origin": {
+      "country": "FR",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "brand",
+     "name": "Intempora",
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4,
+       5
+      ]
+     },
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "cutlery",
+     "role": "brand",
+     "name": "Perpétue",
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4,
+       5
+      ]
+     },
+     "ev": [
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "boards",
+     "role": "brand",
+     "materials": [
+      "wood"
+     ],
+     "origin": {
+      "country": "IT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      6
+     ]
+    },
+    {
+     "goods": "knife_blocks",
+     "role": "brand",
+     "materials": [
+      "wood"
+     ],
+     "origin": {
+      "country": "IT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      6
+     ]
+    },
+    {
+     "goods": "textiles",
+     "role": "brand",
+     "origin": {
+      "country": "FR",
+      "ev": [
+       7
+      ]
+     },
+     "ev": [
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Only some Intempora knives are made in Portugal; which ones is not listed.",
+     "de": "Nur einige Intempora-Messer kommen aus Portugal; welche, steht nicht da.",
+     "cs": "V Portugalsku se vyrábějí jen některé nože Intempora; které, uvedeno není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/opinel-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand H88"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/opinel-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/opinel-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Chambéry, FR"
+    },
+    {
+     "url": "https://www.opinel.com/fr-fr/service-client/faq",
+     "on": "2026-12-27",
+     "quote": "Nos couteaux et outils sont fabriqués en France dans notre usine de Chambéry",
+     "from": "company",
+     "where": "FAQ, Où sont fabriqués les produits Opinel ?"
+    },
+    {
+     "url": "https://www.opinel.com/fr-fr/service-client/faq",
+     "on": "2026-12-27",
+     "quote": "Une petite partie de notre gamme est fabriquée au Portugal",
+     "from": "company",
+     "where": "FAQ, Où sont fabriqués les produits Opinel ?"
+    },
+    {
+     "url": "https://www.opinel.com/fr-fr/service-client/faq",
+     "on": "2026-12-27",
+     "quote": "certains couteaux de cuisine Intempora, les couverts Perpétue",
+     "from": "company",
+     "where": "FAQ, Où sont fabriqués les produits Opinel ?"
+    },
+    {
+     "url": "https://www.opinel.com/fr-fr/service-client/faq",
+     "on": "2026-12-27",
+     "quote": "Les planches et les blocs en bois sont fabriqués en Italie",
+     "from": "company",
+     "where": "FAQ, Où sont fabriqués les produits Opinel ?"
+    },
+    {
+     "url": "https://www.opinel.com/fr-fr/service-client/faq",
+     "on": "2026-12-27",
+     "quote": "Le textile de cuisine et de table, les étuis et la natte",
+     "from": "company",
+     "where": "FAQ, Où sont fabriqués les produits Opinel ?"
+    }
+   ]
+  },
+  {
+   "id": "picard-and-wielputz-gmbh-and",
+   "name": "Picard & Wielpütz GmbH & Co KG",
+   "brands": [
+    "Briefanker"
+   ],
+   "site": "https://www.briefanker.de",
+   "seat": {
+    "country": "DE",
+    "city": "Solingen",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "C20",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "cutlery",
+     "role": "maker",
+     "features": [
+      "horeca"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/picard--wielpuetz-gmbh--co-kg.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand C20"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/picard--wielpuetz-gmbh--co-kg.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/picard--wielpuetz-gmbh--co-kg.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Solingen, DE"
+    },
+    {
+     "url": "https://www.briefanker.de/unternehmen",
+     "on": "2026-12-27",
+     "quote": "fertigen nach wie vor Bestecke und vertreiben diese weltweit",
+     "from": "company",
+     "where": "Unternehmen"
+    },
+    {
+     "url": "https://www.briefanker.de/unternehmen",
+     "on": "2026-12-27",
+     "quote": "Sonderartikel werden unter dem Markennamen Briefanker produziert",
+     "from": "company",
+     "where": "page description"
+    },
+    {
+     "url": "https://www.briefanker.de/unternehmen",
+     "on": "2026-12-27",
+     "quote": "Die Produktion im eigenen Haus gibt uns eine hohe Flexibilität",
+     "from": "company",
+     "where": "Unternehmen, Firmensitz in Solingen"
+    }
+   ]
+  },
+  {
+   "id": "plast-1-a-s",
+   "name": "Plast 1 A/S",
+   "site": "https://plast1.eu",
+   "seat": {
+    "country": "DK",
+    "city": "Hørsholm",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.2",
+     "stand": "C29",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "food_storage",
+     "role": "brand",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "storage",
+     "role": "brand",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "utensils",
+     "role": "brand",
+     "materials": [
+      "plastic"
+     ],
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "contract",
+     "ev": [
+      4
+     ]
+    },
+    {
+     "need": "raw_materials",
+     "ev": [
+      6
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Made in Denmark or Poland; which product comes from where is not said.",
+     "de": "Gefertigt in Dänemark oder Polen; welches Produkt woher kommt, steht nicht da.",
+     "cs": "Vyrábí se v Dánsku nebo Polsku; co kde, uvedeno není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/plast-1-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.2, stand C29"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/plast-1-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/plast-1-as.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Hørsholm, DK"
+    },
+    {
+     "url": "https://plast1.eu/about",
+     "on": "2026-12-27",
+     "quote": "leading suppliers of plastic based household products",
+     "from": "company",
+     "where": "Meet Plast1"
+    },
+    {
+     "url": "https://plast1.eu/about",
+     "on": "2026-12-27",
+     "quote": "our production is sub-contracted to specialized factories in Denmark and Poland",
+     "from": "company",
+     "where": "Production"
+    },
+    {
+     "url": "https://plast1.eu/about",
+     "on": "2026-12-27",
+     "quote": "full ownership of all product molds",
+     "from": "company",
+     "where": "Production"
+    },
+    {
+     "url": "https://plast1.eu/about",
+     "on": "2026-12-27",
+     "quote": "articles are manufactured from recycled industrial plastics",
+     "from": "company",
+     "where": "A Danish based company"
+    }
+   ]
+  },
+  {
+   "id": "porcel-industria-portuguesa-de-porcelanas",
+   "name": "Porcel - Indústria Portuguesa De Porcelanas, S.A.",
+   "brands": [
+    "Porcel"
+   ],
+   "site": "https://www.porcel.com",
+   "seat": {
+    "country": "PT",
+    "city": "Oiã",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "C10",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "custom"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "plates",
+     "role": "maker",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "custom"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "cups",
+     "role": "maker",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "custom"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "goods": "pots",
+     "role": "maker",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "custom"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "raw_materials",
+     "ev": [
+      7
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "What is documented is glossy white. Nothing was found on matt or rimless shapes.",
+     "de": "Belegt ist glänzendes Weiß. Zu matten oder randlosen Formen wurde nichts gefunden.",
+     "cs": "Doložená je lesklá bílá. O matných tvarech nebo tvarech bez okraje se nic nenašlo."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcel---indstria-portuguesa-de-porcelanas-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand C10"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcel---indstria-portuguesa-de-porcelanas-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcel---indstria-portuguesa-de-porcelanas-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Oiã, PT"
+    },
+    {
+     "url": "https://www.porcel.com/en/porcel/",
+     "on": "2026-12-27",
+     "quote": "prestigious brand and manufacturer of fine porcelain",
+     "from": "company",
+     "where": "About"
+    },
+    {
+     "url": "https://www.porcel.com/en/porcel/",
+     "on": "2026-12-27",
+     "quote": "Located in the heart of Portugal, Porcel combines handmade tradition and technological innovation",
+     "from": "company",
+     "where": "About"
+    },
+    {
+     "url": "https://www.porcel.com/en/porcel/",
+     "on": "2026-12-27",
+     "quote": "known to be very white, shiny and resistant",
+     "from": "company",
+     "where": "About"
+    },
+    {
+     "url": "https://www.porcel.com/en/porcel/",
+     "on": "2026-12-27",
+     "quote": "new collections and custom made solutions",
+     "from": "company",
+     "where": "About"
+    },
+    {
+     "url": "https://www.porcel.com/en/production-process/",
+     "on": "2026-12-27",
+     "quote": "Porcel receives high quality clay in two different stages",
+     "from": "company",
+     "where": "Clay preparation"
+    }
+   ]
+  },
+  {
+   "id": "porcelanas-da-costa-verde",
+   "name": "Porcelanas da Costa Verde S.A.",
+   "brands": [
+    "Costa Verde"
+   ],
+   "site": "https://costa-verde.com",
+   "seat": {
+    "country": "PT",
+    "city": "Vagos",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.1",
+     "stand": "C29",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "plates",
+     "role": "maker",
+     "name": "RAW",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "rimless"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4,
+       5
+      ]
+     },
+     "ev": [
+      3,
+      6,
+      7
+     ]
+    },
+    {
+     "goods": "serving",
+     "role": "maker",
+     "name": "RAW",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "white",
+      "rimless"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       4,
+       5
+      ]
+     },
+     "ev": [
+      3,
+      6,
+      7
+     ]
+    },
+    {
+     "goods": "plates",
+     "role": "maker",
+     "name": "Seixo",
+     "features": [
+      "horeca",
+      "organic",
+      "black"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      8,
+      9
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Saturno Coupe",
+     "features": [
+      "rimless"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      10
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Terra Black Edition",
+     "features": [
+      "black",
+      "matt",
+      "organic"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      11
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Terrafina",
+     "materials": [
+      "stoneware"
+     ],
+     "features": [
+      "handmade"
+     ],
+     "origin": {
+      "country": "PT",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      12
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "RAW is not among the products on the 2027 fair page. Seixo, Saturno Coupe and Terra are.",
+     "de": "RAW fehlt auf der Messeseite 2027. Dort stehen Seixo, Saturno Coupe und Terra.",
+     "cs": "RAW mezi výrobky na stránce veletrhu 2027 není. Jsou tam Seixo, Saturno Coupe a Terra."
+    },
+    {
+     "en": "Terrafina is made in a factory of the group, perhaps a sister company.",
+     "de": "Terrafina entsteht in einem Werk der Gruppe, vielleicht einer Schwesterfirma.",
+     "cs": "Terrafina se vyrábí v továrně skupiny, možná u sesterské firmy."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.1, stand C29"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Vagos, PT"
+    },
+    {
+     "url": "https://costa-verde.com/en/costa-verde-collections/raw-collection/",
+     "on": "2026-12-27",
+     "quote": "we produce porcelain with a sense of performance",
+     "from": "company",
+     "where": "Costa Verde Porcelain"
+    },
+    {
+     "url": "https://costa-verde.com/en/costa-verde-collections/raw-collection/",
+     "on": "2026-12-27",
+     "quote": "Proudly manufactured in Portugal",
+     "from": "company",
+     "where": "Costa Verde Porcelain"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://costa-verde.com/en/costa-verde-collections/raw-collection/",
+     "on": "2026-12-27",
+     "quote": "pure, translucent white porcelain, in contrast to a rough granite surface",
+     "from": "company",
+     "where": "RAW"
+    },
+    {
+     "url": "https://costa-verde.com/en/costa-verde-collections/raw-collection/",
+     "on": "2026-12-27",
+     "quote": "Coupe Plate 28cm",
+     "from": "company",
+     "where": "Pieces of the RAW Collection"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/porcelanas-da-costa-verde-sa.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    }
+   ]
+  },
+  {
+   "id": "portico-designs",
+   "name": "Portico Designs Limited",
+   "site": "https://porticodesigns.com",
+   "seat": {
+    "country": "GB",
+    "city": "Bath",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "4.2",
+     "stand": "K38",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "gifts",
+     "role": "distributor",
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "stationery",
+     "role": "distributor",
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "calendars",
+     "role": "brand",
+     "features": [
+      "custom"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "goods": "gifts",
+     "role": "brand",
+     "features": [
+      "custom"
+     ],
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/portico-designs-limited.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 4.2, stand K38"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/portico-designs-limited.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/portico-designs-limited.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Bath, GB"
+    },
+    {
+     "url": "https://porticodesigns.com/about/",
+     "on": "2026-12-27",
+     "quote": "independent publishers and wholesalers of design-led gifts",
+     "from": "company",
+     "where": "About us"
+    },
+    {
+     "url": "https://porticodesigns.com/about/",
+     "on": "2026-12-27",
+     "quote": "Creating made to order products is our specialism",
+     "from": "company",
+     "where": "Made to order"
+    },
+    {
+     "url": "https://porticodesigns.com/about/",
+     "on": "2026-12-27",
+     "quote": "Calendars & Diaries",
+     "from": "company",
+     "where": "menu"
+    }
+   ]
+  },
+  {
+   "id": "robert-herder-gmbh-and-co-kg-windmuhlenmesser",
+   "name": "Robert Herder GmbH & Co. KG Windmühlenmesser",
+   "brands": [
+    "Windmühlenmesser"
+   ],
+   "site": "https://www.windmuehlenmesser.de",
+   "seat": {
+    "country": "DE",
+    "city": "Solingen",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "F40",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "K-Series",
+     "looks": [
+      "modern"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      6
+     ]
+    },
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "Heritage",
+     "looks": [
+      "classic"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      3,
+      7
+     ]
+    },
+    {
+     "goods": "knives",
+     "role": "maker",
+     "features": [
+      "custom",
+      "horeca"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      8
+     ]
+    },
+    {
+     "goods": "gifts",
+     "role": "maker",
+     "features": [
+      "custom",
+      "horeca"
+     ],
+     "origin": {
+      "country": "DE",
+      "ev": [
+       5
+      ]
+     },
+     "ev": [
+      8
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand F40"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Solingen, DE"
+    },
+    {
+     "url": "https://www.windmuehlenmesser.de/portrait/was-uns-unterscheidet/",
+     "on": "2026-12-27",
+     "quote": "durch unsere Handarbeit bessere und im Sinne ihrer Bestimmung sorgfältiger gefertigte Messer",
+     "from": "company",
+     "where": "Portrait"
+    },
+    {
+     "url": "https://www.windmuehlenmesser.de/portrait/was-uns-unterscheidet/",
+     "on": "2026-12-27",
+     "quote": "Windmühlenmesser Manufactur Solingen",
+     "from": "company",
+     "where": "Portrait, heading"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/robert-herder-gmbh--co-kg-windmuehlenmesser.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://www.windmuehlenmesser.de/portrait/was-uns-unterscheidet/",
+     "on": "2026-12-27",
+     "quote": "Windmühlenmesser als Firmen- und Mitarbeitergeschenk",
+     "from": "company",
+     "where": "menu, Nur bei uns"
+    }
+   ]
+  },
+  {
+   "id": "saturnia",
+   "name": "Saturnia S.r.l.",
+   "brands": [
+    "Saturnia"
+   ],
+   "site": "https://www.saturnia.net",
+   "seat": {
+    "country": "IT",
+    "city": "Corchiano",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "12.0",
+     "stand": "B71",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "horeca",
+      "microwave",
+      "dishwasher"
+     ],
+     "origin": {
+      "country": "IT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      9
+     ]
+    },
+    {
+     "goods": "tableware",
+     "role": "maker",
+     "name": "Matt finish, white and black",
+     "materials": [
+      "porcelain"
+     ],
+     "features": [
+      "matt",
+      "black",
+      "white"
+     ],
+     "origin": {
+      "country": "IT",
+      "ev": [
+       6
+      ]
+     },
+     "ev": [
+      3,
+      5,
+      7,
+      8
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "The matt collections are new for 2027; their shapes are not described.",
+     "de": "Die matten Kollektionen sind neu für 2027; ihre Formen sind nicht beschrieben.",
+     "cs": "Matné kolekce jsou pro rok 2027 nové, jejich tvary popsané nejsou."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 12.0, stand B71"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Corchiano, IT"
+    },
+    {
+     "url": "https://www.saturnia.net/it/azienda/",
+     "on": "2026-12-27",
+     "quote": "specializzata nella fabbricazione di prodotti per la ristorazione e per uso domestico",
+     "from": "company",
+     "where": "Azienda"
+    },
+    {
+     "url": "https://www.saturnia.net/it/azienda/",
+     "on": "2026-12-27",
+     "quote": "La Saturnia, Industria di Porcellane Italiana",
+     "from": "company",
+     "where": "Azienda"
+    },
+    {
+     "url": "https://www.saturnia.net/it/azienda/",
+     "on": "2026-12-27",
+     "quote": "Matt",
+     "from": "company",
+     "where": "menu"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/saturnia-srl.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://www.saturnia.net/it/azienda/",
+     "on": "2026-12-27",
+     "quote": "sono resistenti ai lavaggi in lavastoviglie",
+     "from": "company",
+     "where": "Azienda"
+    }
+   ]
+  },
+  {
+   "id": "tojiro",
+   "name": "TOJIRO Co., Ltd.",
+   "brands": [
+    "Tojiro"
+   ],
+   "site": "https://tojiro.net",
+   "seat": {
+    "country": "JP",
+    "city": "Tsubame",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "F23",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "origin": {
+      "country": "JP",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3
+     ]
+    },
+    {
+     "goods": "knives",
+     "role": "maker",
+     "name": "Knife Atelier",
+     "features": [
+      "handmade",
+      "forged"
+     ],
+     "origin": {
+      "country": "JP",
+      "ev": [
+       3
+      ]
+     },
+     "ev": [
+      3,
+      4
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/tojiro-co-ltd.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand F23"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/tojiro-co-ltd.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/tojiro-co-ltd.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Tsubame, JP"
+    },
+    {
+     "url": "https://tojiro.net/",
+     "on": "2026-12-27",
+     "quote": "日本を代表する刃物産地、新潟・燕三条で伝統と革新を融合させた刃物を製造し",
+     "from": "company",
+     "where": "home page, From Tsubame-Sanjo to the world"
+    },
+    {
+     "url": "https://tojiro.net/",
+     "on": "2026-12-27",
+     "quote": "職人が一丁一丁を手づくりで鍛え上げる様子",
+     "from": "company",
+     "where": "home page, Knife Atelier"
+    }
+   ]
+  },
+  {
+   "id": "u10",
+   "name": "U10 SAS",
+   "brands": [
+    "Douceur d’Intérieur",
+    "Homea",
+    "Love Story",
+    "Seurat"
+   ],
+   "site": "https://u10.com",
+   "seat": {
+    "country": "FR",
+    "city": "Thizy-les-Bourgs",
+    "ev": [
+     3
+    ]
+   },
+   "stands": [
+    {
+     "hall": "9.3",
+     "stand": "D50",
+     "ev": [
+      0,
+      2
+     ]
+    },
+    {
+     "hall": "9.3",
+     "stand": "E50",
+     "ev": [
+      1,
+      2
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "home_textiles",
+     "role": "distributor",
+     "ev": [
+      4,
+      5,
+      7,
+      6
+     ]
+    },
+    {
+     "goods": "decoration",
+     "role": "distributor",
+     "ev": [
+      4,
+      5,
+      7,
+      6
+     ]
+    }
+   ],
+   "uses": [
+    {
+     "need": "contract",
+     "ev": [
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "It designs as well as distributes, so it may also be the owner of the brand.",
+     "de": "Es entwirft und vertreibt, könnte also auch Markeninhaber sein.",
+     "cs": "Navrhuje i distribuuje, může tedy být i majitelem značky."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/u10-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 9.3, stand D50"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/u10-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/u10-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/u10-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Thizy-les-Bourgs, FR"
+    },
+    {
+     "url": "https://u10.com/notre-savoir-faire/",
+     "on": "2026-12-27",
+     "quote": "notre métier est de concevoir, créer et distribuer des lignes de produits coordonnés",
+     "from": "company",
+     "where": "Notre savoir-faire"
+    },
+    {
+     "url": "https://u10.com/notre-savoir-faire/",
+     "on": "2026-12-27",
+     "quote": "Trouver les usines et produits aux meilleurs prix",
+     "from": "company",
+     "where": "1. Sourcing"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/u10-sas.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Named on the exhibitor page"
+    },
+    {
+     "url": "https://u10.com/notre-savoir-faire/",
+     "on": "2026-12-27",
+     "quote": "Douceur d’Intérieur",
+     "from": "company",
+     "where": "menu, Nos marques"
+    }
+   ]
+  },
+  {
+   "id": "victorinox",
+   "name": "VICTORINOX AG",
+   "brands": [
+    "Victorinox"
+   ],
+   "site": "https://www.victorinox.com",
+   "seat": {
+    "country": "CH",
+    "city": "Ibach-Schwyz",
+    "ev": [
+     2
+    ]
+   },
+   "stands": [
+    {
+     "hall": "8.0",
+     "stand": "J70",
+     "ev": [
+      0,
+      1
+     ]
+    }
+   ],
+   "offers": [
+    {
+     "goods": "kitchen_knives",
+     "role": "maker",
+     "name": "Swiss Modern",
+     "materials": [
+      "steel",
+      "wood"
+     ],
+     "lacks": [
+      "dishwasher"
+     ],
+     "origin": {
+      "country": "CH",
+      "ev": [
+       3,
+       4
+      ]
+     },
+     "ev": [
+      3,
+      4,
+      5
+     ]
+    }
+   ],
+   "doubts": [
+    {
+     "en": "Knives of these lines without “Swiss” in the name do not meet the Swiss criteria. Check the origin for each knife.",
+     "de": "Messer dieser Serien ohne „Swiss“ im Namen erfüllen die Schweizer Kriterien nicht. Herkunft je Messer prüfen.",
+     "cs": "Nože těchto řad bez „Swiss“ v názvu švýcarská kritéria nesplňují. Původ ověř u každého nože."
+    },
+    {
+     "en": "The fair page names butcher and trade knives. Whether Swiss Modern will be at the stand is not confirmed.",
+     "de": "Die Messeseite nennt Metzger- und Berufsmesser. Ob Swiss Modern am Stand ist, ist nicht bestätigt.",
+     "cs": "Stránka veletrhu uvádí řeznické a profesní nože. Zda bude na stánku řada Swiss Modern, potvrzené není."
+    }
+   ],
+   "evidence": [
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/victorinox-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page names hall 8.0, stand J70"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/victorinox-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page is for Ambiente 2027"
+    },
+    {
+     "url": "https://ambiente.messefrankfurt.com/frankfurt/en/exhibitor-search.detail.html/victorinox-ag.html",
+     "on": "2026-12-27",
+     "from": "organiser",
+     "quote": "Exhibitor page gives the address: Ibach-Schwyz, CH"
+    },
+    {
+     "url": "https://www.victorinox.com/en/Products/Cutlery/Chef's-Knives/Swiss-Modern-Chef%E2%80%99s-Knife/p/6.9010.20G",
+     "on": "2026-12-27",
+     "quote": "Swiss made chef's knife with straight edge",
+     "from": "company",
+     "where": "product 6.9010.20G, Swiss Modern Chef’s Knife 20 cm"
+    },
+    {
+     "url": "https://www.victorinox.com/en/Products/Cutlery/Chef's-Knives/Swiss-Modern-Chef%E2%80%99s-Knife/p/6.9010.20G",
+     "on": "2026-12-27",
+     "quote": "Country of origin: Switzerland",
+     "from": "company",
+     "where": "product 6.9010.20G, specifications"
+    },
+    {
+     "url": "https://www.victorinox.com/en/Products/Cutlery/Chef's-Knives/Swiss-Modern-Chef%E2%80%99s-Knife/p/6.9010.20G",
+     "on": "2026-12-27",
+     "quote": "With stainless, wear-resistant steel blade and walnut wood handle",
+     "from": "company",
+     "where": "product 6.9010.20G"
+    },
+    {
+     "url": "https://www.victorinox.com/en-CH/Transparency-Swiss-Classic-and-Swiss-Modern/cms/transparency-swiss-classic-and-swiss-modern/",
+     "on": "2026-12-27",
+     "quote": "Products from these collections that do not meet these criteria are now labeled simply",
+     "from": "company",
+     "where": "transparency page"
+    },
+    {
+     "url": "https://www.victorinox.com/en-CH/Transparency-Swiss-Classic-and-Swiss-Modern/cms/transparency-swiss-classic-and-swiss-modern/",
+     "on": "2026-12-27",
+     "quote": "at least 60% of manufacturing costs are incurred in Switzerland",
+     "from": "company",
+     "where": "transparency page"
+    }
+   ]
+  }
+ ]
+}

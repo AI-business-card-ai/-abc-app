@@ -1,3 +1,7 @@
+import type { Clock } from '@/lib/clock'
+import { requestClock } from '@/lib/clock-server'
+import { crmByEncounter } from '@/lib/crm/mappings'
+import { expoAccess } from '@/lib/expo/finder/access'
 import { createServerComponentClient } from '@/lib/supabase-server'
 import {
   buildEventWorkspace,
@@ -9,7 +13,7 @@ import {
   type WorkspaceEncounter,
   type WorkspacePerson,
 } from '@/lib/events/workspace'
-import { getPlannedEvent, listPlannedEvents, type PlannedEvent, type PlannedEventRow } from '@/lib/events/planned'
+import { getPlannedEvent, listPlannedEvents, UUID_PATTERN, type PlannedEvent, type PlannedEventRow } from '@/lib/events/planned'
 
 /**
  * Reading the owner's planned events, and the meetings around them.
@@ -22,6 +26,9 @@ import { getPlannedEvent, listPlannedEvents, type PlannedEvent, type PlannedEven
  * Every query filters on `user_id` as well as relying on row-level security.
  * The belt is RLS; this is the braces, and it is what makes the guarantee
  * readable in the file rather than only in the database.
+ *
+ * A read that failed is an error, never an empty list: "no meetings" on the way
+ * back from a fair would mean they are lost.
  */
 
 /** PostgREST caps a response at 1000 rows, so ask in pages rather than hope. */
@@ -36,25 +43,27 @@ const str = (value: unknown): string | null => {
 
 async function fetchAllEncounters(
   supabase: ReturnType<typeof createServerComponentClient>,
-  ownerId: string
+  ownerId: string,
+  /** Only the meetings linked to this event, for its own page. */
+  plannedEventId?: string
 ): Promise<WorkspaceEncounter[]> {
   const rows: WorkspaceEncounter[] = []
 
   for (let page = 0; page < MAX_PAGES; page++) {
     const from = page * PAGE
-    const { data, error } = await supabase
+    const all = supabase
       .from('contact_encounters')
       // Every column: `planned_event_id` arrives with its migration, and naming it
       // here would fail this whole screen on a database that has not had it yet.
       .select('*')
       .eq('user_id', ownerId)
+    const { data, error } = await (plannedEventId ? all.eq('planned_event_id', plannedEventId) : all)
       .order('met_at', { ascending: false })
       .order('id', { ascending: true })
       .range(from, from + PAGE - 1)
 
     if (error) {
-      console.error('[events] encounter query failed:', error.code ?? 'unknown')
-      break
+      throw new Error(`meetings not read: ${error.code ?? 'unknown'}`)
     }
 
     const batch = (data ?? []) as Row[]
@@ -110,8 +119,7 @@ async function fetchPeople(
 
   for (const { data, error } of results) {
     if (error) {
-      console.error('[events] contact query failed:', error.code ?? 'unknown')
-      continue
+      throw new Error(`people not read: ${error.code ?? 'unknown'}`)
     }
 
     for (const row of (data ?? []) as Row[]) {
@@ -127,76 +135,33 @@ async function fetchPeople(
   return people
 }
 
-/**
- * Which meetings reached a CRM, and through which providers.
- *
- * `local_object_type = 'encounter'` is the meeting itself — every provider
- * writes it when the push succeeds. A contact mapping is deliberately not read
- * here: it says the person exists in the CRM, not that this meeting was sent.
- */
-async function fetchCrmByEncounter(
-  supabase: ReturnType<typeof createServerComponentClient>,
-  ownerId: string,
-  encounterIds: string[]
-): Promise<Map<string, string[]>> {
-  const byEncounter = new Map<string, string[]>()
+type Session = { supabase: ReturnType<typeof createServerComponentClient>; ownerId: string; expo: boolean }
+type LoadedInput = GroupingInput & { clock: Clock; crmRead: boolean }
 
-  const results = await Promise.all(
-    chunk(encounterIds, 200).map((ids) =>
-      supabase
-        .from('crm_object_mappings')
-        .select('local_object_id, provider')
-        .eq('user_id', ownerId)
-        .eq('local_object_type', 'encounter')
-        .in('local_object_id', ids)
-    )
-  )
-
-  for (const { data, error } of results) {
-    if (error) {
-      console.error('[events] crm mapping query failed:', error.code ?? 'unknown')
-      continue
-    }
-
-    for (const row of (data ?? []) as Row[]) {
-      const id = String(row.local_object_id)
-      const provider = String(row.provider)
-      const providers = byEncounter.get(id) ?? []
-      if (!providers.includes(provider)) providers.push(provider)
-      byEncounter.set(id, providers)
-    }
-  }
-
-  return byEncounter
-}
-
-type LoadedInput = GroupingInput & {
-  supabase: ReturnType<typeof createServerComponentClient>
-  ownerId: string
-}
-
-async function loadGroupingInput(): Promise<LoadedInput | null> {
+async function session(): Promise<Session | null> {
   const supabase = createServerComponentClient()
-
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return null
+  return user ? { supabase, ownerId: user.id, expo: expoAccess(user) } : null
+}
 
-  const encounters = await fetchAllEncounters(supabase, user.id)
+async function loadGroupingInput({ supabase, ownerId }: Session, plannedEventId?: string): Promise<LoadedInput> {
+  const clock = await requestClock()
+  const encounters = await fetchAllEncounters(supabase, ownerId, plannedEventId)
   if (encounters.length === 0) {
-    return { supabase, ownerId: user.id, encounters, people: new Map(), crmByEncounter: new Map() }
+    return { encounters, people: new Map(), crmByEncounter: new Map(), clock, crmRead: true }
   }
 
   const contactIds = Array.from(new Set(encounters.map((row) => row.contactId)))
   const encounterIds = encounters.map((row) => row.id)
 
-  const [people, crmByEncounter] = await Promise.all([
-    fetchPeople(supabase, user.id, contactIds),
-    fetchCrmByEncounter(supabase, user.id, encounterIds),
+  const [people, crm] = await Promise.all([
+    fetchPeople(supabase, ownerId, contactIds),
+    crmByEncounter(ownerId, encounterIds),
   ])
 
-  return { supabase, ownerId: user.id, encounters, people, crmByEncounter }
+  return { encounters, people, crmByEncounter: crm ?? new Map(), clock, crmRead: crm !== null }
 }
 
 /**
@@ -208,17 +173,24 @@ export async function loadEventsOverview(): Promise<{
   available: boolean
   planned: PlannedEventRow[]
   notes: EventSummary[]
+  clock: Clock
+  crmRead: boolean
+  /** Whether this account may use Expo while it is tested. */
+  expo: boolean
 } | null> {
-  const input = await loadGroupingInput()
-  if (!input) return null
+  const who = await session()
+  if (!who) return null
 
-  const { available, events } = await listPlannedEvents(input.supabase, input.ownerId)
+  const [input, { available, events }] = await Promise.all([
+    loadGroupingInput(who),
+    listPlannedEvents(who.supabase, who.ownerId),
+  ])
   const planned = events.map((event) => {
     const rows = input.encounters.filter((row) => row.plannedEventId === event.id)
     return { ...event, people: new Set(rows.map((row) => row.contactId)).size, meetings: rows.length }
   })
 
-  return { available, planned, notes: groupEncountersIntoEvents(input) }
+  return { available, planned, notes: groupEncountersIntoEvents(input), clock: input.clock, crmRead: input.crmRead, expo: who.expo }
 }
 
 /**
@@ -227,20 +199,32 @@ export async function loadEventsOverview(): Promise<{
  */
 export async function loadPlannedEventDetail(
   id: string
-): Promise<{ event: PlannedEvent; workspace: EventWorkspace } | null | undefined> {
-  const input = await loadGroupingInput()
-  if (!input) return null
+): Promise<{ event: PlannedEvent; workspace: EventWorkspace; clock: Clock; crmRead: boolean; expo: boolean } | null | undefined> {
+  const who = await session()
+  if (!who) return null
+  if (!UUID_PATTERN.test(id)) return undefined
 
-  const event = await getPlannedEvent(input.supabase, input.ownerId, id)
+  // Together, for a phone in a hall with a slow signal. Without the event the meetings say nothing.
+  const [event, input] = await Promise.all([
+    getPlannedEvent(who.supabase, who.ownerId, id),
+    loadGroupingInput(who, id).catch((error: unknown) => error as Error),
+  ])
   if (!event) return undefined
-  return { event, workspace: buildPlannedEventWorkspace(input, event) }
+  if (input instanceof Error) throw input
+  return { event, workspace: buildPlannedEventWorkspace(input, event), clock: input.clock, crmRead: input.crmRead, expo: who.expo }
+}
+
+/** One planned event alone, for editing it. The same two answers for "not signed in" and "not yours". */
+export async function loadPlannedEvent(id: string): Promise<PlannedEvent | null | undefined> {
+  const who = await session()
+  if (!who) return null
+  return (await getPlannedEvent(who.supabase, who.ownerId, id)) ?? undefined
 }
 
 /** Every place this owner wrote on a meeting. `null` means no session. */
 export async function loadEventWorkspaces(): Promise<EventSummary[] | null> {
-  const input = await loadGroupingInput()
-  if (!input) return null
-  return groupEncountersIntoEvents(input)
+  const who = await session()
+  return who && groupEncountersIntoEvents(await loadGroupingInput(who))
 }
 
 /**
@@ -250,8 +234,10 @@ export async function loadEventWorkspaces(): Promise<EventSummary[] | null> {
  */
 export async function loadEventWorkspace(
   eventKey: string
-): Promise<EventWorkspace | null | undefined> {
-  const input = await loadGroupingInput()
-  if (!input) return null
-  return buildEventWorkspace(input, eventKey) ?? undefined
+): Promise<{ workspace: EventWorkspace; serverClock: Clock; crmRead: boolean } | null | undefined> {
+  const who = await session()
+  if (!who) return null
+  const input = await loadGroupingInput(who)
+  const workspace = buildEventWorkspace(input, eventKey)
+  return workspace ? { workspace, serverClock: input.clock, crmRead: input.crmRead } : undefined
 }

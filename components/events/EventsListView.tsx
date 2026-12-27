@@ -1,64 +1,94 @@
+'use client'
+
+import { useState } from 'react'
 import Link from 'next/link'
-import { IconCalendarEvent, IconChevronDown, IconChevronRight, IconPlus } from '@tabler/icons-react'
-import Button from '@/components/ui/abc/Button'
-import { EmptyState, SectionLabel } from '@/components/ui/abc/Bits'
-import { eventDateLabel, eventPhase, type PlannedEventRow } from '@/lib/events/planned'
+import { IconCalendarPlus, IconChevronDown, IconChevronRight, IconPlus, IconScan } from '@tabler/icons-react'
+import DayMarks from '@/components/events/DayMarks'
+import ExpoLink from '@/components/expo/ExpoLink'
+import { dateOf, shortDate, type Clock } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
+import { eventDateLabel, eventPhase, eventWhen, sortForPlanning, type PlannedEventRow } from '@/lib/events/planned'
 import type { EventSummary } from '@/lib/events/workspace'
 
 /**
  * The events this owner is planning, and has planned.
  *
- * What is happening or next comes first, because this is where preparation
- * happens. Every event here came from the owner's own "Plan an event": a scan
- * never adds one.
+ * What is happening or next stands first and largest, because that is the one
+ * somebody opens this screen for. Every event here came from the owner's own
+ * "Plan an event": a scan never adds one.
  *
  * Place names written on meetings are kept below, labelled as what they are.
  * Those notes are real history and stay reachable, but they are not events, and
  * nothing is created from them.
- *
- * No interactivity, so no client bundle: it is a server component that renders
- * links.
  */
 
-function metRange(summary: EventSummary): string | null {
-  const format = (value: string) => {
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) return null
-    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-  }
+/** Past events shown before "Show all": the last season, not the whole archive. */
+const PAST_SHOWN = 4
 
-  const last = summary.lastMetAt ? format(summary.lastMetAt) : null
-  const first = summary.firstMetAt ? format(summary.firstMetAt) : null
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+function metRange(summary: EventSummary, clock: Clock): string | null {
+  const last = dateOf(summary.lastMetAt, clock)
+  const first = dateOf(summary.firstMetAt, clock)
   if (!last && !first) return null
   if (!first || first === last) return last
   return `${first} – ${last}`
 }
 
-function PlannedRow({ event }: { event: PlannedEventRow }) {
-  const details = [eventDateLabel(event), event.location].filter(Boolean).join(' · ')
+function PlannedRow({ event, clock }: { event: PlannedEventRow; clock: Clock }) {
+  const starts = event.startsOn ?? event.endsOn
+  const [day, month] = starts ? shortDate(starts).split(' ') : []
+  const where = [eventDateLabel(event), event.location].filter(Boolean).join(' · ')
   return (
     <li>
-      <Link
-        href={`/events/planned/${event.id}`}
-        className="abc-surface abc-lift flex items-center gap-3 p-4 hover:border-abc-border-strong abc-focus-ring sm:p-5"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[16px] font-semibold text-abc-text">{event.name}</span>
-          <span className="mt-0.5 block truncate text-[12.5px] text-abc-muted">{details || 'No date yet'}</span>
-          {event.meetings > 0 ? (
-            <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-abc-secondary">
-              <span>
-                {event.people} {event.people === 1 ? 'person' : 'people'}
-              </span>
-              <span>
-                {event.meetings} {event.meetings === 1 ? 'meeting' : 'meetings'}
-              </span>
-            </span>
-          ) : null}
+      <Link href={`/events/planned/${event.id}`} className="wk-row ev-row">
+        <span className="ev-stub" aria-hidden="true">
+          {day ? (
+            <>
+              <b>{day}</b>
+              <small>{month}</small>
+            </>
+          ) : (
+            <IconCalendarPlus size={22} stroke={1.7} />
+          )}
         </span>
-        <IconChevronRight size={18} stroke={1.8} aria-hidden="true" className="shrink-0 text-abc-muted" />
+        <span className="min-w-0">
+          <b>{event.name}</b>
+          {where ? <small>{where}</small> : null}
+          <small>
+            {[
+              starts ? eventWhen(event, clock) : null,
+              event.meetings > 0 ? count(event.people, 'person met', 'people met') : null,
+              event.meetings > event.people ? count(event.meetings, 'meeting', 'meetings') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
+        </span>
+        <IconChevronRight size={19} stroke={1.8} aria-hidden="true" />
       </Link>
     </li>
+  )
+}
+
+function Group({ title, events, clock, shown }: { title: string; events: PlannedEventRow[]; clock: Clock; shown?: number }) {
+  const [all, setAll] = useState(false)
+  if (events.length === 0) return null
+  const visible = shown && !all ? events.slice(0, shown) : events
+  return (
+    <section className="wk-group">
+      <h2 className="wk-h2">{title}</h2>
+      <ul className="wk-panel">
+        {visible.map((event) => (
+          <PlannedRow key={event.id} event={event} clock={clock} />
+        ))}
+      </ul>
+      {visible.length < events.length ? (
+        <button type="button" onClick={() => setAll(true)} className="wk-button m-press mt-2 w-full abc-focus-ring">
+          Show all {events.length}
+        </button>
+      ) : null}
+    </section>
   )
 }
 
@@ -66,118 +96,125 @@ export default function EventsListView({
   available,
   planned,
   notes,
+  serverClock,
+  expo = false,
 }: {
   /** False until the planned events migration has been applied. */
   available: boolean
   planned: PlannedEventRow[]
   /** Place names written on meetings. Not events. */
   notes: EventSummary[]
+  serverClock: Clock
+  /** Whether this account may use Expo while it is tested. Decided on the server. */
+  expo?: boolean
 }) {
-  const ahead = planned.filter((event) => eventPhase(event) !== 'past')
-  const past = planned.filter((event) => eventPhase(event) === 'past')
+  const clock = useClock(serverClock)
+  const sorted = sortForPlanning(planned, clock.day)
+  const [on, ahead, undated, past] = (['during', 'upcoming', 'undated', 'past'] as const).map((phase) =>
+    sorted.filter((event) => eventPhase(event, clock.day) === phase)
+  )
+  const lead = on[0] ?? ahead[0] ?? null
+  const next = [...on, ...ahead].filter((event) => event !== lead)
 
   return (
-    <div className="mx-auto w-full max-w-[900px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          {/* The family this page belongs to — the sidebar item that opens it carries the same name. */}
-          <SectionLabel>Event &amp; Expo Intelligence</SectionLabel>
-          <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight text-abc-text lg:text-[36px]">
-            Events
-          </h1>
-          <p className="mt-1.5 text-[14px] text-abc-secondary lg:text-[16px]">
-            Plan the events you are going to, and arrive prepared.
-          </p>
+    <div className="wk">
+      <header className="wk-band ev-band">
+        <div className="ev-top">
+          <h1>Events</h1>
+          {available && planned.length > 0 ? (
+            <Link href="/events/new" className="wk-button m-press abc-focus-ring">
+              <IconPlus size={18} stroke={2.1} aria-hidden="true" />
+              Plan an event
+            </Link>
+          ) : null}
         </div>
-        {available ? (
-          <Button href="/events/new" className="w-full sm:w-auto">
-            <IconPlus size={17} stroke={2} />
-            Plan an event
-          </Button>
-        ) : null}
+        {lead ? (
+          <>
+            <Link href={`/events/planned/${lead.id}`} className="ev-lead abc-focus-ring">
+              <span className="ev-when">{eventWhen(lead, clock)}</span>
+              <span className="ev-name">{lead.name}</span>
+              <span className="ev-where">{[eventDateLabel(lead), lead.location].filter(Boolean).join(' · ')}</span>
+              <DayMarks event={lead} clock={clock} />
+            </Link>
+            {on[0] === lead ? (
+              <div className="wk-actions">
+                <Link href="/scan" className="wk-button m-press abc-focus-ring" data-ink="">
+                  <IconScan size={19} stroke={1.9} aria-hidden="true" />
+                  Scan a card
+                </Link>
+                <Link href={`/events/planned/${lead.id}`} className="wk-button m-press abc-focus-ring">
+                  Open the plan
+                </Link>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <p className="wk-lede">Plan the events you are going to, and arrive prepared.</p>
+        )}
       </header>
 
+      {expo ? <ExpoLink /> : null}
+
       {!available ? (
-        <div className="abc-surface mt-6">
-          <EmptyState
-            icon={IconCalendarEvent}
-            title="Event planning is not available yet."
-            description="Your contacts and meetings are not affected."
-          />
+        <div className="wk-panel wk-pad ev-none">
+          <h2 className="wk-h2">Event planning is not available yet.</h2>
+          <p>Your contacts and meetings are not affected.</p>
         </div>
-      ) : ahead.length === 0 && past.length === 0 ? (
-        <div className="abc-surface mt-6">
-          <EmptyState
-            icon={IconCalendarEvent}
-            title="No planned events yet."
-            description="Plan your next fair: when and where it is, what you want from it, and who to see. Scanning a card never creates an event."
-            action={<Button href="/events/new">Plan an event</Button>}
-          />
+      ) : planned.length === 0 ? (
+        <div className="wk-panel wk-pad ev-none">
+          <h2 className="wk-h2">No planned events yet.</h2>
+          <p>
+            Write down when and where your next fair is, what you want from it, and who to see. Scanning a card never
+            creates an event.
+          </p>
+          <Link href="/events/new" className="wk-button m-press abc-focus-ring" data-ink="">
+            <IconPlus size={18} stroke={2.1} aria-hidden="true" />
+            Plan an event
+          </Link>
         </div>
       ) : (
-        <>
-          {ahead.length > 0 ? (
-            <section className="mt-6" aria-label="Upcoming events">
-              <SectionLabel>Upcoming</SectionLabel>
-              <ul className="mt-2 flex flex-col gap-3">
-                {ahead.map((event) => (
-                  <PlannedRow key={event.id} event={event} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {past.length > 0 ? (
-            <section className="mt-6" aria-label="Past events">
-              <SectionLabel>Past</SectionLabel>
-              <ul className="mt-2 flex flex-col gap-3">
-                {past.map((event) => (
-                  <PlannedRow key={event.id} event={event} />
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
+        <div className="ev-groups">
+          <Group title={on.length > 1 ? 'Also on' : 'Coming up'} events={next} clock={clock} />
+          <Group title="No date yet" events={undated} clock={clock} />
+          <Group title="Past" events={past} clock={clock} shown={PAST_SHOWN} />
+        </div>
       )}
 
       {notes.length > 0 ? (
-        <details className="group mt-8">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-inner text-[13px] font-medium text-abc-secondary hover:text-abc-text abc-focus-ring [&::-webkit-details-marker]:hidden">
-            From your meeting notes · {notes.length}
-            <IconChevronDown size={15} stroke={2} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+        <details className="group wk-group">
+          <summary className="ev-notes abc-focus-ring">
+            <span>
+              From your meeting notes <i>{notes.length}</i>
+            </span>
+            <IconChevronDown size={19} stroke={1.9} aria-hidden="true" className="transition-transform group-open:rotate-180" />
           </summary>
-          <p className="mb-3 mt-1 text-[12.5px] leading-[1.55] text-abc-muted">
-            Places you wrote on your meetings. These are notes, not planned events, and ABC has not created anything from them.
+          <p className="wk-hint" style={{ margin: '0 0 10px' }}>
+            Places you wrote on your meetings. These are notes, not planned events, and ABC has not created anything from
+            them.
           </p>
-          <ul className="flex flex-col gap-3">
+          <ul className="wk-panel" style={{ margin: 0 }}>
             {notes.map((event) => (
               <li key={event.key}>
-                <Link
-                  href={`/events/${event.key}`}
-                  className="abc-surface abc-lift flex items-center gap-3 p-4 hover:border-abc-border-strong abc-focus-ring sm:p-5"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-abc-text">{event.name}</span>
-
-                    {metRange(event) ? (
-                      <span className="mt-0.5 block truncate text-[12.5px] text-abc-muted">Met {metRange(event)}</span>
+                <Link href={`/events/${event.key}`} className="wk-row ev-note">
+                  <span className="min-w-0">
+                    <b>{event.name}</b>
+                    <small>
+                      {[
+                        metRange(event, clock) ? `Met ${metRange(event, clock)}` : null,
+                        count(event.people, 'person', 'people'),
+                        count(event.encounters, 'meeting', 'meetings'),
+                        event.crmSynced > 0 ? `${event.crmSynced} in CRM` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </small>
+                    {event.followUpsDue > 0 ? (
+                      <span className="wk-state" data-tone="bad">
+                        {event.followUpsDue} to follow up
+                      </span>
                     ) : null}
-
-                    <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
-                      <span className="text-abc-secondary">
-                        {event.people} {event.people === 1 ? 'person' : 'people'}
-                      </span>
-                      <span className="text-abc-secondary">
-                        {event.encounters} {event.encounters === 1 ? 'meeting' : 'meetings'}
-                      </span>
-                      {event.followUpsDue > 0 ? (
-                        <span style={{ color: 'var(--abc-overdue)' }}>{event.followUpsDue} to follow up</span>
-                      ) : null}
-                      {event.crmSynced > 0 ? <span className="text-abc-muted">{event.crmSynced} in CRM</span> : null}
-                    </span>
                   </span>
-
-                  <IconChevronRight size={18} stroke={1.8} aria-hidden="true" className="shrink-0 text-abc-muted" />
+                  <IconChevronRight size={19} stroke={1.8} aria-hidden="true" />
                 </Link>
               </li>
             ))}
