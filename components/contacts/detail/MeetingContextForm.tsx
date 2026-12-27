@@ -162,7 +162,7 @@ export default function MeetingContextForm({
                   setFollowUpAt(followUpAt === value ? null : value)
                 }}
                 aria-pressed={active}
-                className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
+                className={`min-h-[44px] rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
                   active
                     ? 'border-transparent text-[#1a1205]'
                     : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
@@ -177,7 +177,7 @@ export default function MeetingContextForm({
             type="button"
             onClick={() => setCustomDate((v) => !v)}
             aria-pressed={customDate}
-            className={`rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
+            className={`min-h-[44px] rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
               customDate
                 ? 'border-transparent text-[#1a1205]'
                 : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'

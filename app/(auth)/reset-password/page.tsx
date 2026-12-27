@@ -3,7 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
+import { GateTitle, useGate } from '@/components/gate/Gate'
+import GateCard from '@/components/gate/GateCard'
+import { Field, GateStage, Go, Notice } from '@/components/gate/parts'
+import T from '@/components/landing/T'
+import { say } from '@/lib/gate/say'
 import { createClientComponent } from '@/lib/supabase'
 
 /**
@@ -24,6 +28,7 @@ const MIN_PASSWORD_LENGTH = 6
 type SessionState = 'checking' | 'valid' | 'invalid'
 
 export default function ResetPasswordPage() {
+  const { lang } = useGate()
   const router = useRouter()
   const supabase = createClientComponent()
 
@@ -32,6 +37,8 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Saved; the way back to the login screen is on its way. */
+  const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -60,10 +67,12 @@ export default function ResetPasswordPage() {
 
     if (password.length < MIN_PASSWORD_LENGTH) {
       setError(`Use at least ${MIN_PASSWORD_LENGTH} characters.`)
+      document.getElementById('password')?.focus()
       return
     }
     if (password !== confirm) {
       setError('Those passwords do not match.')
+      document.getElementById('confirm')?.focus()
       return
     }
 
@@ -85,6 +94,7 @@ export default function ResetPasswordPage() {
         account — which is what somebody resetting a password expects.
       */
       await supabase.auth.signOut()
+      setLeaving(true)
       router.push('/login?reset=1')
       router.refresh()
     } catch {
@@ -94,104 +104,76 @@ export default function ResetPasswordPage() {
     }
   }
 
-  return (
-    <div className="auth-bg min-h-screen flex flex-col justify-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative flex flex-col gap-8"
+  if (sessionState === 'invalid') {
+    return (
+      <GateStage
+        title={{ en: <>This link no <br /><em>longer works.</em></>, de: <>Dieser Link <br /><em>gilt nicht mehr.</em></> }}
+        scene={<GateCard plain />}
       >
-        <div className="text-center">
-          <h1
-            className="gradient-text text-6xl font-black tracking-tight"
-            style={{ filter: 'drop-shadow(0 0 24px rgba(233, 166, 47, 0.28))' }}
-          >
-            ABC
-          </h1>
-          <p className="mt-3 text-sm text-text-secondary">Choose a new password</p>
-        </div>
-
-        <div
-          className="rounded-xl p-4 flex flex-col gap-3"
-          style={{
-            background: 'var(--abc-raised)',
-            border: '1px solid var(--abc-border)',
-          }}
-        >
-          {sessionState === 'checking' ? (
-            <p className="px-1 py-2 text-xs text-text-secondary" role="status">
-              Checking your reset link…
-            </p>
-          ) : sessionState === 'invalid' ? (
-            <>
-              <p
-                className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-3 text-xs leading-relaxed text-red-300"
-                role="alert"
-              >
-                This reset link is invalid or has expired.
-              </p>
-              <Link
-                href="/forgot-password"
-                className="interactive w-full rounded-lg text-center text-xs font-medium py-2.5 opacity-80 hover:opacity-100"
-                style={{ background: 'transparent', border: '1px solid var(--abc-border-strong)', color: 'var(--abc-text-secondary)' }}
-              >
-                Request a new reset link
-              </Link>
-            </>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <input
-                type="password"
-                required
-                minLength={MIN_PASSWORD_LENGTH}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={`New password (min. ${MIN_PASSWORD_LENGTH} characters)`}
-                autoComplete="new-password"
-                className="abc-input interactive-input px-3 py-2.5 text-xs opacity-90"
-              />
-              <input
-                type="password"
-                required
-                minLength={MIN_PASSWORD_LENGTH}
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Confirm new password"
-                autoComplete="new-password"
-                className="abc-input interactive-input px-3 py-2.5 text-xs opacity-90"
-              />
-
-              {error && (
-                <p
-                  className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300"
-                  role="alert"
-                >
-                  {error}
-                </p>
-              )}
-
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={saving}
-                className={`interactive w-full rounded-lg text-xs font-medium py-2.5 transition-opacity ${
-                  saving ? 'opacity-40' : 'opacity-80 hover:opacity-100'
-                }`}
-                style={{ background: 'transparent', border: '1px solid var(--abc-border-strong)', color: 'var(--abc-text-secondary)' }}
-              >
-                {saving ? 'Updating…' : 'Update password'}
-              </motion.button>
-            </form>
-          )}
-        </div>
-
-        <p className="text-center text-sm text-text-secondary relative">
-          <Link href="/login" className="gradient-text font-semibold interactive transition-opacity">
-            Back to sign in
-          </Link>
+        <GateTitle en="Reset your password — ABC Card" de="Passwort zurücksetzen — ABC Card" />
+        <Notice tone="error">
+          <T en="This reset link is invalid or has expired." de="Dieser Link ist ungültig oder abgelaufen." />
+        </Notice>
+        <p className="plain">
+          <T
+            en="Each link works once, for a short time, and in the browser you asked for it in."
+            de="Jeder Link gilt einmal, kurze Zeit und nur in dem Browser, in dem du ihn angefordert hast."
+          />
         </p>
-      </motion.div>
-    </div>
+        <Link href="/forgot-password" className="go"><span><T en="Send a new link" de="Neuen Link senden" /></span></Link>
+        <p className="other"><Link href="/login"><T en="Back to log in" de="Zurück zur Anmeldung" /></Link></p>
+      </GateStage>
+    )
+  }
+
+  const checking = sessionState === 'checking'
+  return (
+    <GateStage
+      title={{ en: <>Choose a new <br /><em>password.</em></>, de: <>Wähle ein neues <br /><em>Passwort.</em></> }}
+      text={{
+        en: 'You will log in with it right after. Your card and contacts stay as they are.',
+        de: 'Danach meldest du dich gleich damit an. Deine Karte und deine Kontakte bleiben, wie sie sind.',
+      }}
+      scene={<GateCard plain />}
+    >
+      <GateTitle en="Choose a new password — ABC Card" de="Neues Passwort — ABC Card" />
+      {checking ? <p className="plain" role="status"><T en="Checking your reset link…" de="Dein Link wird geprüft …" /></p> : null}
+      <form onSubmit={handleSubmit} method="post" noValidate aria-busy={checking} data-waiting={checking ? '' : undefined}>
+        <Field
+          id="password"
+          type="password"
+          label={{ en: 'New password', de: 'Neues Passwort' }}
+          autoComplete="new-password"
+          required
+          disabled={checking}
+          minLength={MIN_PASSWORD_LENGTH}
+          hint={{ en: 'At least 6 characters', de: 'Mindestens 6 Zeichen' }}
+          met={password.length >= MIN_PASSWORD_LENGTH}
+          value={password}
+          onValue={setPassword}
+        />
+        <Field
+          id="confirm"
+          type="password"
+          label={{ en: 'Repeat it', de: 'Noch einmal' }}
+          autoComplete="new-password"
+          required
+          disabled={checking}
+          minLength={MIN_PASSWORD_LENGTH}
+          hint={{ en: 'Both are the same', de: 'Beide sind gleich' }}
+          met={confirm.length > 0 && confirm === password}
+          value={confirm}
+          onValue={setConfirm}
+        />
+
+        {error ? <Notice tone="error">{say(error, lang)}</Notice> : null}
+
+        <Go busy={saving || leaving} disabled={checking} working={<T en="Saving…" de="Wird gespeichert …" />}>
+          <T en="Save new password" de="Neues Passwort speichern" />
+        </Go>
+      </form>
+
+      <p className="other"><Link href="/login"><T en="Back to log in" de="Zurück zur Anmeldung" /></Link></p>
+    </GateStage>
   )
 }

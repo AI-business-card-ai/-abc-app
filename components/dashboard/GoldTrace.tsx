@@ -112,10 +112,10 @@ export default function GoldTrace({
         <>
           <defs>
             <linearGradient id={`t${gid}`} x1="0" y1="0" x2={geometry.w} y2={geometry.h} gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#e9c46a" />
-              <stop offset="0.45" stopColor="#c99628" />
-              <stop offset="0.7" stopColor="#f0d388" />
-              <stop offset="1" stopColor="#c99628" />
+              <stop offset="0" stopColor="var(--abc-trace, #e9c46a)" />
+              <stop offset="0.45" stopColor="var(--abc-trace, #c99628)" />
+              <stop offset="0.7" stopColor="var(--abc-trace, #f0d388)" />
+              <stop offset="1" stopColor="var(--abc-trace, #c99628)" />
             </linearGradient>
             <filter id={`g${gid}`} x="-10%" y="-10%" width="120%" height="120%">
               <feGaussianBlur stdDeviation="3.2" />
@@ -131,7 +131,7 @@ export default function GoldTrace({
               height={geometry.h}
               rx={geometry.r}
               ry={geometry.r}
-              stroke={seg.glow ? '#e2b64e' : `url(#t${gid})`}
+              stroke={seg.glow ? 'var(--abc-trace, #e2b64e)' : `url(#t${gid})`}
               strokeWidth={seg.width}
               strokeOpacity={seg.opacity}
               strokeDasharray={`${seg.len.toFixed(1)} ${(perimeter - seg.len).toFixed(1)}`}

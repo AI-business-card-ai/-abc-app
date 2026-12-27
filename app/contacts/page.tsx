@@ -1,16 +1,16 @@
 import { redirect } from 'next/navigation'
 import ContactsView from '@/components/contacts/ContactsView'
+import { requestClock } from '@/lib/clock-server'
 import { CONTACT_LIST_COLUMNS, type ContactListRow } from '@/lib/contacts-view'
 import { createServerComponentClient } from '@/lib/supabase-server'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ContactsPage({
-  searchParams,
-}: {
+export default async function ContactsPage(props: {
   /** `?q=` — the search Home's search fields hand over. */
-  searchParams?: { q?: string | string[] }
+  searchParams?: Promise<{ q?: string | string[] }>
 }) {
+  const searchParams = await props.searchParams
   const q = searchParams?.q
   const initialQuery = (Array.isArray(q) ? q[0] : q)?.slice(0, 200) ?? ''
 
@@ -38,6 +38,7 @@ export default async function ContactsPage({
       initialContacts={(data as unknown as ContactListRow[]) ?? []}
       initialError={Boolean(error)}
       initialQuery={initialQuery}
+      clock={await requestClock()}
     />
   )
 }

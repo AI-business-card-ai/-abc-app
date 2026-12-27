@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { IconArrowBackUp } from '@tabler/icons-react'
+import { Slider } from '@/components/card/editor/EditorPrimitives'
 import { getCardThemeTokens, heroScrimGradient } from '@/lib/card/theme'
 import {
   HERO_ASPECT_RATIO,
@@ -131,18 +132,25 @@ export default function HeroFramingEditor<T extends MediaTransform>({
     target.addEventListener('pointercancel', up)
   }
 
+  /** The arrow keys do what a finger does, one hundredth of the frame at a time. */
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+    const frame = frameRef.current
+    if (!by || !frame) return
+    e.preventDefault()
+    const rect = frame.getBoundingClientRect()
+    const far = e.shiftKey ? 5 : 1
+    applyDrag((by[0] * far * rect.width) / 100, (by[1] * far * rect.height) / 100, rect)
+  }
+
   const overlay = 'overlay' in transform ? (transform as unknown as BackgroundTransform).overlay : null
 
   return (
-    <div className="rounded-inner border border-abc-border bg-abc-raised p-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13.5px] font-semibold text-abc-text">{label}</p>
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex h-[44px] items-center gap-1.5 rounded-btn px-3 text-[12.5px] font-medium text-abc-secondary transition-colors hover:text-abc-text abc-focus-ring"
-        >
-          <IconArrowBackUp size={15} stroke={1.8} />
+    <div>
+      <div className="ed-frame-head">
+        <p className="wk-label">{label}</p>
+        <button type="button" onClick={onReset} className="ed-reset abc-focus-ring">
+          <IconArrowBackUp size={17} stroke={1.9} aria-hidden="true" />
           Reset
         </button>
       </div>
@@ -151,23 +159,23 @@ export default function HeroFramingEditor<T extends MediaTransform>({
       <div
         ref={frameRef}
         onPointerDown={handlePointerDown}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
         role="application"
-        aria-label={`${label}: drag to reposition`}
-        className="relative mt-3 select-none overflow-hidden border border-abc-border bg-abc-card"
+        aria-label={`${label}. Drag the picture, or use the arrow keys.`}
+        className="ed-frame"
         style={{
           // The preview carries the real frame's ratio rather than a
           // convenient box height, so what is cropped away here is what is
           // cropped away on the card.
-          height: shape === 'circle' ? 168 : undefined,
+          height: shape === 'circle' ? 190 : undefined,
           aspectRatio:
             shape === 'circle'
               ? undefined
               : String(shape === 'hero' ? HERO_ASPECT_RATIO_PERSON : HERO_ASPECT_RATIO),
-          width: shape === 'circle' ? 168 : '100%',
-          borderRadius: shape === 'circle' ? '50%' : 14,
-          margin: shape === 'circle' ? '12px auto 0' : undefined,
+          width: shape === 'circle' ? 190 : undefined,
+          borderRadius: shape === 'circle' ? '50%' : undefined,
           cursor: dragging ? 'grabbing' : 'grab',
-          touchAction: 'none',
         }}
       >
         {/*
@@ -212,8 +220,6 @@ export default function HeroFramingEditor<T extends MediaTransform>({
         ) : null}
       </div>
 
-      <p className="mt-2 text-center text-[11.5px] text-abc-muted">Drag the image to reposition</p>
-
       <Slider
         label="Zoom"
         value={transform.scale}
@@ -240,41 +246,5 @@ export default function HeroFramingEditor<T extends MediaTransform>({
 
       {children}
     </div>
-  )
-}
-
-function Slider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  format,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  format: (value: number) => string
-  onChange: (value: number) => void
-}) {
-  return (
-    <label className="mt-3 block">
-      <span className="flex items-baseline justify-between">
-        <span className="text-[12px] text-abc-muted">{label}</span>
-        <span className="text-[11.5px] tabular-nums text-abc-secondary">{format(value)}</span>
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1.5 h-[36px] w-full accent-[color:var(--abc-gold-accent)]"
-      />
-    </label>
   )
 }

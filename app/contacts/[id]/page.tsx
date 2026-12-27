@@ -9,7 +9,8 @@ import { createServerComponentClient } from '@/lib/supabase-server'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ContactDetailPage({ params }: { params: { id: string } }) {
+export default async function ContactDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const supabase = createServerComponentClient()
   const {
     data: { user },

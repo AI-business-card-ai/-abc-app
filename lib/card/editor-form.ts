@@ -12,6 +12,7 @@ import {
   type CardMediaTransforms,
   type CardCoverFit,
   type CardTheme,
+  normalizeCardTheme,
   type SocialEnabledMap,
   type SocialNetwork,
 } from '@/lib/card/types'
@@ -187,7 +188,7 @@ export function profileToForm(profile: Record<string, unknown>): EditorForm {
     threads_url: str(profile.threads_url),
     social_enabled: socialEnabled(profile.social_enabled),
     card_accent: str(profile.card_accent) || CARD_ACCENT_DEFAULT,
-    card_theme: str(profile.card_theme) === 'light' ? 'light' : 'graphite',
+    card_theme: normalizeCardTheme(profile.card_theme),
     card_slug: existingSlug || (fullName ? slugifyName(fullName) : ''),
     card_published: bool(profile.card_published, false),
     card_branding_removed: bool(profile.card_branding_removed, false),

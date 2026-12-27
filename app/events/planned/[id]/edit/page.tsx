@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import PlannedEventForm from '@/components/events/PlannedEventForm'
-import { loadPlannedEventDetail } from '@/lib/events/data'
+import { loadPlannedEvent } from '@/lib/events/data'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,11 +8,12 @@ export const metadata = {
   title: 'Edit event — ABC',
 }
 
-export default async function EditPlannedEventPage({ params }: { params: { id: string } }) {
-  const detail = await loadPlannedEventDetail(params.id)
+export default async function EditPlannedEventPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
+  const event = await loadPlannedEvent(params.id)
 
-  if (detail === null) redirect('/login')
-  if (!detail) notFound()
+  if (event === null) redirect('/login')
+  if (!event) notFound()
 
-  return <PlannedEventForm event={detail.event} />
+  return <PlannedEventForm event={event} />
 }

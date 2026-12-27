@@ -44,7 +44,7 @@ export default function ShowcaseGallery({
   const rest = featureFirst ? shown.slice(1) : shown
 
   return (
-    <section style={{ marginTop: 26 }}>
+    <section data-part="showcase" style={{ marginTop: 26 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
         <h2
           style={{

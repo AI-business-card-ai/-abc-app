@@ -1,4 +1,5 @@
-import { bucketFor, type FollowUpBucket } from '@/lib/followups'
+import { agoOf, bucketOn, dueLabel, type Clock } from '@/lib/clock'
+import type { FollowUpBucket } from '@/lib/followups'
 
 /**
  * The columns the Contacts list actually reads. Kept narrow on purpose:
@@ -67,6 +68,9 @@ export type ContactCardData = {
   followUp: FollowUpBucket | null
   sourceLabel: string | null
   scannedAt: string | null
+  /** Both in the person's own day (see lib/clock.ts), so the server's picture and the browser's agree. */
+  dueOn: string
+  added: string
 }
 
 /**
@@ -116,6 +120,8 @@ export function capturePhrase(value: string | null | undefined): string | null {
   const label = sourceLabel(value)
   if (!label || !value) return null
 
+  // Typed in by the owner: there was no card to read.
+  if (value === 'manual') return 'Entered by hand'
   return SHARED_SOURCES.has(value) ? `Shared via ${label}` : `Scanned from ${label.toLowerCase()}`
 }
 
@@ -127,7 +133,7 @@ function firstNonEmpty(...values: (string | null | undefined)[]): string | null 
   return null
 }
 
-export function toContactCard(row: ContactListRow, now: Date = new Date()): ContactCardData {
+export function toContactCard(row: ContactListRow, clock: Clock): ContactCardData {
   const name =
     firstNonEmpty(row.name, [row.first_name, row.last_name].filter(Boolean).join(' ')) ??
     'Unnamed contact'
@@ -148,9 +154,11 @@ export function toContactCard(row: ContactListRow, now: Date = new Date()): Cont
     discussed: firstNonEmpty(row.meeting_topic, row.notes),
     nextStep: firstNonEmpty(row.next_action, row.next_step),
     followUpAt: row.next_action_date,
-    followUp: bucketFor(row.next_action_date, now),
+    followUp: bucketOn(row.next_action_date, clock),
     sourceLabel: sourceLabel(row.source),
     scannedAt: row.scanned_at,
+    dueOn: dueLabel(row.next_action_date, clock),
+    added: agoOf(row.scanned_at, clock),
   }
 }
 

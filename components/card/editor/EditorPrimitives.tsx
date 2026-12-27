@@ -1,200 +1,60 @@
 'use client'
 
-import { useId, type ReactNode } from 'react'
-import { IconChevronDown } from '@tabler/icons-react'
+import { useRef, useState, type ReactNode } from 'react'
+import { IconArrowBackUp, IconCheck, IconChevronDown } from '@tabler/icons-react'
 import type { TablerIcon } from '@tabler/icons-react'
 
-/**
- * Editor building blocks in the ABC system: near-black surfaces, gold for the
- * one active thing, gray for everything else. Inputs are 16px so iOS does not
- * zoom the page when they take focus.
- */
+/** What only the card editor uses. Fields, choices and the save bar are shared (components/ui/abc). */
 
+/**
+ * One part of the card. Closed, it says what the part is set to now, so most
+ * of them never have to be opened.
+ */
 export function Section({
   id,
   title,
-  description,
+  value,
   icon: SectionIcon,
   open,
+  changed,
   onToggle,
-  badge,
   children,
 }: {
   id: string
   title: string
-  description?: string
-  icon?: TablerIcon
+  /** The present value, in a few words. */
+  value: string
+  icon: TablerIcon
   open: boolean
+  /** Differs from what is saved. */
+  changed: boolean
   onToggle: () => void
-  badge?: ReactNode
   children: ReactNode
 }) {
-  const panelId = `${id}-panel`
-
   return (
-    <section className="overflow-hidden rounded-card border border-abc-border bg-abc-card">
-      <h2>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors duration-200 ease-abc hover:bg-abc-raised abc-focus-ring sm:px-5"
-        >
-          {SectionIcon ? (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-abc-border bg-abc-raised">
-              <SectionIcon size={18} stroke={1.7} style={{ color: 'var(--abc-gold-accent)' }} />
-            </span>
-          ) : null}
-
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2">
-              <span className="text-[15px] font-semibold text-abc-text">{title}</span>
-              {badge}
-            </span>
-            {description ? (
-              <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-abc-muted">
-                {description}
-              </span>
-            ) : null}
+    <section className="ed-part" data-open={open || undefined} data-section={id} data-shows={id}>
+      <h3>
+        <button type="button" className="wk-row ed-row" onClick={onToggle} aria-expanded={open} aria-controls={`${id}-panel`}>
+          <SectionIcon size={22} stroke={1.75} aria-hidden="true" />
+          <span>
+            <b>
+              {title}
+              {changed ? <i className="ed-new m-pop">Not saved</i> : null}
+            </b>
+            {open ? null : <small>{value}</small>}
           </span>
-
-          <IconChevronDown
-            size={19}
-            stroke={1.8}
-            className="shrink-0 text-abc-muted transition-transform duration-200 ease-abc"
-            style={{ transform: open ? 'rotate(180deg)' : 'none' }}
-          />
+          <IconChevronDown size={20} stroke={1.9} aria-hidden="true" className="ed-turn" />
         </button>
-      </h2>
-
-      {open ? (
-        <div id={panelId} className="border-t border-abc-border px-4 py-5 sm:px-5">
-          {children}
-        </div>
-      ) : null}
+      </h3>
+      {/* The panel is always there to be pointed at; what is in it is made when it is opened. */}
+      <div id={`${id}-panel`} hidden={!open} className="ed-body">
+        {open ? children : null}
+      </div>
     </section>
   )
 }
 
-export function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = 'text',
-  hint,
-  error,
-  prefix,
-  maxLength,
-  inputMode,
-  autoComplete,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  type?: string
-  hint?: string
-  error?: string | null
-  prefix?: string
-  maxLength?: number
-  inputMode?: 'text' | 'tel' | 'email' | 'url'
-  autoComplete?: string
-}) {
-  const id = useId()
-
-  return (
-    <div>
-      <label htmlFor={id} className="block text-[12.5px] font-medium text-abc-secondary">
-        {label}
-      </label>
-
-      <div
-        className={`mt-1.5 flex items-center rounded-inner border bg-abc-raised transition-colors duration-200 ease-abc focus-within:border-abc-gold-border ${
-          error ? 'border-[color:var(--abc-overdue)]' : 'border-abc-border'
-        }`}
-      >
-        {prefix ? (
-          <span className="shrink-0 pl-3 text-[15px] text-abc-muted" aria-hidden="true">
-            {prefix}
-          </span>
-        ) : null}
-        <input
-          id={id}
-          type={type}
-          value={value}
-          inputMode={inputMode}
-          autoComplete={autoComplete}
-          maxLength={maxLength}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
-          /* 16px keeps iOS Safari from zooming the viewport on focus. */
-          className="h-[48px] w-full min-w-0 rounded-inner bg-transparent px-3 text-[16px] text-abc-text outline-none placeholder:text-abc-muted"
-        />
-      </div>
-
-      {error ? (
-        <p className="mt-1.5 text-[12px]" style={{ color: 'var(--abc-overdue)' }} role="alert">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="mt-1.5 text-[12px] leading-[1.45] text-abc-muted">{hint}</p>
-      ) : null}
-    </div>
-  )
-}
-
-export function TextArea({
-  label,
-  value,
-  onChange,
-  placeholder,
-  maxLength,
-  rows = 3,
-  hint,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  placeholder?: string
-  maxLength?: number
-  rows?: number
-  hint?: string
-}) {
-  const id = useId()
-
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-[12.5px] font-medium text-abc-secondary">
-          {label}
-        </label>
-        {maxLength ? (
-          <span className="text-[11.5px] tabular-nums text-abc-muted">
-            {value.length}/{maxLength}
-          </span>
-        ) : null}
-      </div>
-      <textarea
-        id={id}
-        value={value}
-        rows={rows}
-        maxLength={maxLength}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="mt-1.5 w-full resize-y rounded-inner border border-abc-border bg-abc-raised px-3 py-2.5 text-[16px] leading-[1.5] text-abc-text outline-none transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-border"
-      />
-      {hint ? <p className="mt-1.5 text-[12px] leading-[1.45] text-abc-muted">{hint}</p> : null}
-    </div>
-  )
-}
-
-/**
- * Visibility switch. Gold means shown on the public card, gray means hidden —
- * and the state is also written out, so it never depends on colour alone.
- */
+/** On the card or not. The word says it as well as the switch. */
 export function Toggle({
   checked,
   onChange,
@@ -209,68 +69,118 @@ export function Toggle({
   offLabel?: string
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={`${label}: ${checked ? onLabel : offLabel}`}
-      onClick={() => onChange(!checked)}
-      className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full py-1 abc-focus-ring"
-    >
-      <span
-        className="relative flex h-[26px] w-[46px] shrink-0 items-center rounded-full border transition-colors duration-200 ease-abc"
-        style={{
-          background: checked ? 'var(--abc-gold-soft)' : 'var(--abc-raised)',
-          borderColor: checked ? 'var(--abc-gold-border)' : 'var(--abc-border)',
-        }}
-      >
-        <span
-          className="absolute h-[18px] w-[18px] rounded-full transition-[left] duration-200 ease-abc"
-          style={{
-            left: checked ? 24 : 4,
-            background: checked ? 'var(--abc-gold-accent)' : 'var(--abc-text-muted)',
-          }}
-        />
-      </span>
-      <span
-        className="w-[46px] text-left text-[12px] font-medium"
-        style={{ color: checked ? 'var(--abc-gold-accent)' : 'var(--abc-text-muted)' }}
-      >
-        {checked ? onLabel : offLabel}
-      </span>
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className="wk-switch abc-focus-ring">
+      <span aria-hidden="true">{checked ? onLabel : offLabel}</span>
+      <i aria-hidden="true" />
     </button>
   )
 }
 
 export function Chip({
   children,
-  active = false,
+  active,
   onClick,
   ariaLabel,
 }: {
   children: ReactNode
+  /** Left out for a chip that adds something instead of being on or off. */
   active?: boolean
   onClick: () => void
   ariaLabel?: string
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      aria-label={ariaLabel}
-      className="min-h-[40px] rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors duration-200 ease-abc abc-focus-ring"
-      style={{
-        background: active ? 'var(--abc-gold-soft)' : 'var(--abc-raised)',
-        borderColor: active ? 'var(--abc-gold-border)' : 'var(--abc-border)',
-        color: active ? 'var(--abc-gold-accent)' : 'var(--abc-text-secondary)',
-      }}
-    >
+    <button type="button" onClick={onClick} aria-pressed={active} aria-label={ariaLabel} className="wk-chip abc-focus-ring">
+      {active ? <IconCheck size={16} stroke={2.6} aria-hidden="true" className="m-pop" /> : null}
       {children}
     </button>
   )
 }
 
-export function FieldRow({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-4">{children}</div>
+/** One number: its name, its value in words, and the whole width to drag. */
+export function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  format,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  format: (value: number) => string
+  onChange: (value: number) => void
+}) {
+  return (
+    <label className="ed-slide">
+      <span>
+        {label} <output>{format(value)}</output>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-valuetext={format(value)}
+        style={{ '--at': `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  )
+}
+
+/**
+ * Taking something away needs no question when it can be put back. Returns the
+ * line that offers it; the next removal takes its place.
+ */
+export function useUndo() {
+  const [last, setLast] = useState<{ what: string; put: () => void } | null>(null)
+  const offered = useRef(0)
+  const offer = (what: string, put: () => void) => {
+    offered.current += 1
+    setLast({ what, put })
+  }
+  const line = (
+    <div aria-live="polite">
+      {last ? (
+        <p key={offered.current} className="wk-note ed-undo m-fade">
+          <IconArrowBackUp size={18} stroke={1.9} aria-hidden="true" />
+          <span>
+            {last.what} removed.{' '}
+            <button
+              type="button"
+              className="abc-focus-ring"
+              onClick={() => {
+                last.put()
+                setLast(null)
+              }}
+            >
+              Put it back
+            </button>
+          </span>
+        </p>
+      ) : null}
+    </div>
+  )
+  return { offer, line }
+}
+
+/** Puts one item back where it was. */
+export function insertAt<T>(list: T[], index: number, item: T): T[] {
+  const next = list.slice()
+  next.splice(Math.min(index, next.length), 0, item)
+  return next
+}
+/** The list with one item a place earlier or later. */
+export function moveItem<T>(list: T[], index: number, by: -1 | 1): T[] {
+  const target = index + by
+  if (target < 0 || target >= list.length) return list
+  const next = list.slice()
+  const [item] = next.splice(index, 1)
+  next.splice(target, 0, item)
+  return next
 }

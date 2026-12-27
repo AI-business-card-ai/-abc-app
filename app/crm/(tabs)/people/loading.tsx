@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/abc/Bits'
 
 export default function CrmPeopleLoading() {
   return (
-    <div aria-busy="true" aria-label="Loading people">
+    <div data-loading aria-busy="true" aria-label="Loading people">
       <Skeleton className="h-12 w-full" radius={15} />
       <div className="mt-3 flex gap-2">
         <Skeleton className="h-11 w-16" radius={999} />

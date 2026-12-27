@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/abc/Bits'
 
 export default function CrmNextLoading() {
   return (
-    <div aria-busy="true" aria-label="Loading next actions" className="flex flex-col gap-6">
+    <div data-loading aria-busy="true" aria-label="Loading next actions" className="flex flex-col gap-6">
       {[3, 2].map((rows, i) => (
         <div key={i}>
           <Skeleton className="mb-2.5 h-3 w-24" />

@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { TEXT_MODEL } from './ai/models'
 import type { ABCProfile, ScannedContact } from './types'
 import type { EnrichedLinkedInProfile } from './linkedin-identity'
 import { hasDisplayValue } from './research'
@@ -194,7 +195,7 @@ export async function generatePersonalizedMessages(
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: TEXT_MODEL,
       max_tokens: 1200,
       system: buildLanguagePromptPrefix(userProfile),
       messages: [

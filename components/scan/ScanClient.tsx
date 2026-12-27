@@ -2,15 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconCheck, IconScan } from '@tabler/icons-react'
+import { IconCheck, IconKeyboard, IconScan } from '@tabler/icons-react'
 import CameraStage from '@/components/scan/CameraStage'
 import DuplicateResolution from '@/components/scan/DuplicateResolution'
 import QrSheet from '@/components/scan/QrSheet'
+import type { Stand } from '@/components/expo/StandPicker'
 import ScanReview, {
   type MeetingContextValue,
   type ReviewFields,
 } from '@/components/scan/ScanReview'
 import Button from '@/components/ui/abc/Button'
+import { clockAt } from '@/lib/clock'
+import { UUID_PATTERN } from '@/lib/events/planned'
+import { isStopId } from '@/lib/expo/finder/plan'
 import { createClientComponent } from '@/lib/supabase'
 import { compressImageForScan } from '@/lib/image-compress'
 import { hapticMedium, hapticSuccess } from '@/lib/hooks/useHaptic'
@@ -30,7 +34,27 @@ type Stage = 'capture' | 'processing' | 'review' | 'duplicate' | 'saved'
 const PROCESSING_STEPS = ['Reading contact…', 'Extracting details…', 'Preparing connection…']
 
 function emptyContext(): MeetingContextValue {
-  return { whereMet: '', discussed: '', nextAction: '', followUpAt: null, plannedEventId: null }
+  return { whereMet: '', discussed: '', nextAction: '', followUpAt: null, plannedEventId: null, stand: null }
+}
+
+/** "Scan" on a stand of the plan names the event and the stand; both stay visible and changeable in review. */
+function startingContext(): MeetingContextValue {
+  const asked = new URLSearchParams(window.location.search)
+  const event = asked.get('event')
+  const stop = asked.get('stop')
+  const plannedEventId = event && UUID_PATTERN.test(event) ? event : null
+  return { ...emptyContext(), plannedEventId, stand: plannedEventId && isStopId(stop) ? { id: stop, name: null, sure: false } : null }
+}
+
+/** The stand is marked as visited, with the person met there. False when that did not reach the server. */
+async function markVisited(owner: string, eventId: string, stand: Stand, contact: string): Promise<boolean> {
+  const day = clockAt(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone).day
+  const res = await fetch('/api/expo/plan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ owner, event: eventId, change: { op: 'met', id: stand.id, day, contact } }),
+  }).catch(() => null)
+  return Boolean(res?.ok)
 }
 
 /**
@@ -49,6 +73,10 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [fields, setFields] = useState<ReviewFields>(emptyCandidate)
   const [context, setContext] = useState<MeetingContextValue>(emptyContext)
+  /** False until the address has been read, so that somebody who came to write is not asked for the camera. */
+  const [ready, setReady] = useState(false)
+  /** Whether the stand was marked in the plan; null when there is none. */
+  const [visited, setVisited] = useState<boolean | null>(null)
   /** How the candidate on screen was captured — recorded on the saved contact. */
   const [captureSource, setCaptureSource] = useState<string>('auto')
   /** Where it came from and what it was, kept beside the candidate rather than in it. */
@@ -65,7 +93,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
   const busy = stage === 'processing'
 
   // Camera runs only while capturing — released during review and on unmount.
-  const cameraActive = stage === 'capture'
+  const cameraActive = ready && stage === 'capture'
   const { videoRef, status, captureFrame } = useCamera(cameraActive)
 
   useEffect(() => {
@@ -73,6 +101,39 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
       if (previewRef.current) URL.revokeObjectURL(previewRef.current)
     }
   }, [])
+
+  // Read after mount: the address is not known while the page is built.
+  useEffect(() => {
+    setContext(startingContext())
+    if (new URLSearchParams(window.location.search).get('type') === '1') {
+      setCaptureSource('manual')
+      setStage('review')
+    }
+    setReady(true)
+  }, [])
+
+  /** Without a camera, without a card, without a signal strong enough for a picture. */
+  const writeByHand = useCallback(() => {
+    setFields(emptyCandidate())
+    setCaptureSource('manual')
+    setProvenance(null)
+    setError(null)
+    setStage('review')
+  }, [])
+  const byHand = captureSource === 'manual'
+
+  /** The stand fills in what is still empty, and never replaces what was read or typed. */
+  const fromStand = useCallback((name: string, place: string) => {
+    setFields((f) => (f.company.trim() ? f : { ...f, company: name }))
+    setContext((c) => (c.whereMet.trim() ? c : { ...c, whereMet: place }))
+  }, [])
+
+  const visit = useCallback(async (contactId: string) => {
+    const { plannedEventId, stand } = context
+    if (!plannedEventId || !stand?.name || !stand.sure) return setVisited(null)
+    const { data: { user } } = await supabase.auth.getUser()
+    setVisited(user ? await markVisited(user.id, plannedEventId, stand, contactId) : false)
+  }, [context, supabase])
 
   const setPreview = useCallback((file: File | null) => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current)
@@ -94,6 +155,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
     setProvenance(null)
     setDuplicate(null)
     setSavedContact(null)
+    setVisited(null)
     setError(null)
     setQrResult(null)
     setStage('capture')
@@ -281,6 +343,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
           throw new Error(data.error || 'Could not add this meeting.')
         }
 
+        await visit(contactId)
         hapticSuccess()
         router.push(`/contacts/${contactId}`)
       } catch (err) {
@@ -289,7 +352,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
         setSaving(false)
       }
     },
-    [context, provenance, router]
+    [context, provenance, router, visit]
   )
 
   const save = useCallback(
@@ -367,6 +430,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
           }
         }
 
+        await visit(saved.id)
         setSavedContact(saved)
         hapticSuccess()
         setStage('saved')
@@ -377,7 +441,7 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
         setSaving(false)
       }
     },
-    [captureSource, context, fields, provenance]
+    [captureSource, context, fields, provenance, visit]
   )
 
   const statusText =
@@ -444,6 +508,12 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
               />
             )}
           </div>
+          {stage === 'capture' ? (
+            <button type="button" onClick={writeByHand} className="sc-type m-press abc-focus-ring">
+              <IconKeyboard size={19} stroke={1.8} aria-hidden="true" />
+              Enter by hand
+            </button>
+          ) : null}
         </>
       ) : null}
 
@@ -454,10 +524,12 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
           context={context}
           onContextChange={setContext}
           previewUrl={previewUrl}
+          byHand={byHand}
           saving={saving}
           error={error}
           onSave={() => void save()}
           onDiscard={resetToCapture}
+          onStand={fromStand}
         />
       ) : null}
 
@@ -479,6 +551,9 @@ export default function ScanClient({ topPadding = true }: { topPadding?: boolean
       {stage === 'saved' && savedContact ? (
         <Saved
           name={savedContact.name || 'Connection'}
+          onPlan={context.stand?.name && context.plannedEventId ? () => router.push(`/expo?event=${context.plannedEventId}&view=plan`) : null}
+          visited={visited}
+          onVisit={() => void visit(savedContact.id)}
           onScanAnother={resetToCapture}
           onView={() => router.push(`/contacts/${savedContact.id}`)}
         />
@@ -517,10 +592,17 @@ function Processing({ step, previewUrl }: { step: number; previewUrl: string | n
 
 function Saved({
   name,
+  onPlan,
+  visited,
+  onVisit,
   onScanAnother,
   onView,
 }: {
   name: string
+  /** Back to the plan of the fair, when this was one of its stands. */
+  onPlan: (() => void) | null
+  visited: boolean | null
+  onVisit: () => void
   onScanAnother: () => void
   onView: () => void
 }) {
@@ -533,12 +615,25 @@ function Saved({
         <IconCheck size={26} stroke={2} style={{ color: 'var(--abc-gold-accent)' }} />
       </span>
       <h1 className="mt-4 text-[22px] font-bold tracking-tight text-abc-text">Connection saved.</h1>
-      <p className="mt-1.5 text-[14px] text-abc-secondary">{name} is in your contacts.</p>
+      <p className="mt-1.5 text-[14px] text-abc-secondary">
+        {name} is in your contacts{visited ? ', and the stand is marked as visited' : ''}.
+      </p>
+      {visited === false ? (
+        <p className="mt-3 text-[14px] text-abc-text" role="alert">
+          The stand is not marked as visited yet.{' '}
+          <button type="button" onClick={onVisit} className="min-h-[44px] font-semibold underline underline-offset-4 abc-focus-ring">Try again</button>
+        </p>
+      ) : null}
 
       <div className="mt-6 flex w-full max-w-[340px] flex-col gap-2">
         <Button onClick={onView} size="lg" fullWidth>
           View contact
         </Button>
+        {onPlan ? (
+          <Button onClick={onPlan} variant="surface" size="lg" fullWidth>
+            Back to the plan
+          </Button>
+        ) : null}
         <Button onClick={onScanAnother} variant="surface" size="lg" fullWidth>
           Scan another
         </Button>

@@ -35,7 +35,16 @@ import type { MyCardData } from '@/lib/my-card-data'
  * unpublished one, and a broken image where the QR should be is worse than an
  * honest line saying what to do.
  */
-export default function MyCardCard({ card, myCard }: { card: DashboardCard; myCard: MyCardData | null }) {
+export default function MyCardCard({
+  card,
+  myCard,
+  wallet = false,
+}: {
+  card: DashboardCard
+  myCard: MyCardData | null
+  /** A pass can really be issued. Without that the tile would lead to nothing. */
+  wallet?: boolean
+}) {
   const [qrOpen, setQrOpen] = useState(false)
   const [shareNote, setShareNote] = useState<string | null>(null)
 
@@ -73,7 +82,7 @@ export default function MyCardCard({ card, myCard }: { card: DashboardCard; myCa
         <header className="flex items-center justify-between px-1">
           <h2 id="home-myabc-title" className="flex items-center gap-2.5">
             <IconId size={28} stroke={1.5} style={{ color: 'var(--abc-gold)' }} aria-hidden="true" />
-            <span className="text-[17px] font-semibold uppercase tracking-[0.04em] text-[#3a352d] min-[1360px]:text-[18px]">
+            <span className="abc-dash-title">
               My ABC
             </span>
           </h2>
@@ -135,32 +144,29 @@ export default function MyCardCard({ card, myCard }: { card: DashboardCard; myCa
               <IconQrcode size={21} stroke={1.7} aria-hidden="true" />
               QR Code
             </button>
-            {/*
-              A link, not a second copy of the wallet logic. Whether a pass can
-              actually be issued is a server question with two providers behind
-              it, and answering it twice is how the dashboard ends up disagreeing
-              with My Card. This tile knows where the answer lives.
-            */}
-            <Link
-              href="/my-card#wallet"
-              className="abc-myabc-action abc-dash-well abc-lift abc-focus-ring"
-              title="Add your card to Apple Wallet or Google Wallet"
-              aria-label="Wallet"
-            >
-              <IconWallet size={21} stroke={1.7} aria-hidden="true" />
-              Wallet
-            </Link>
+            {/* A link, not a second copy of the wallet logic: which passes there are is My Card's to show. */}
+            {wallet && live ? (
+              <Link
+                href="/my-card#wallet"
+                className="abc-myabc-action abc-dash-well abc-lift abc-focus-ring"
+                title="Add your card to your phone's wallet"
+                aria-label="Wallet"
+              >
+                <IconWallet size={21} stroke={1.7} aria-hidden="true" />
+                Wallet
+              </Link>
+            ) : null}
           </div>
         ) : null}
 
         {shareNote ? (
-          <p className="mt-2 text-center text-[12px] font-medium text-[#8f6812]" role="status">
+          <p className="mt-2 text-center text-[12px] font-medium text-[var(--abc-gold-ink)]" role="status">
             {shareNote}
           </p>
         ) : null}
 
         {card.slug && !card.published ? (
-          <p className="mt-2 text-center text-[12px] text-[#756d63]">
+          <p className="mt-2 text-center text-[12px] text-[var(--abc-ink-muted)]">
             Not published yet — only you can see it.
           </p>
         ) : null}

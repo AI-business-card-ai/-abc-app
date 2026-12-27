@@ -29,6 +29,20 @@ export function normalizeWebsiteUrl(raw: string | null | undefined): string | nu
   return `https://${value}`
 }
 
+/**
+ * The address of an owner's own link on the public card, or null for one that
+ * must not be there. "example.com" gets its https://, because without it the
+ * browser looks for that page on ABC. Web, mail and phone addresses pass; any
+ * other scheme, `javascript:` first of all, does not.
+ */
+export function normalizeCardLink(raw: string | null | undefined): string | null {
+  const value = (raw ?? '').trim()
+  if (/^(?:https?:\/\/|mailto:|tel:)./i.test(value)) return value
+  // A colon before a digit is a port, not a scheme.
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(value)) return null
+  return normalizeWebsiteUrl(value)
+}
+
 /** Accept full URL or bare username; return canonical URL or null. */
 export function normalizeSocialUrl(
   network: SocialNetwork,

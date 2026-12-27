@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { IconAlertTriangle, IconTrash } from '@tabler/icons-react'
-import SettingsPageHeader from '@/components/settings/SettingsPageHeader'
+import SettingsFrame from '@/components/settings/SettingsFrame'
 import {
   ACCOUNT_DELETION_PHRASE,
   accountDeletionMessage,
@@ -77,109 +77,95 @@ export default function DeleteAccountView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 sm:px-6">
-      <SettingsPageHeader title="Delete account" description="Permanently delete your ABC account" />
+    <SettingsFrame
+      section="profile"
+      title="Delete account"
+      lede={
+        email ? (
+          <>
+            The account signed in as <strong className="font-semibold">{email}</strong> will be deleted, and you
+            will be signed out. This cannot be undone.
+          </>
+        ) : (
+          'The account you are signed in to will be deleted, and you will be signed out. This cannot be undone.'
+        )
+      }
+    >
+      <div className="wk-panel" style={{ marginTop: 20 }}>
+        <section className="st-service">
+          <h2 className="wk-name">What is deleted</h2>
+          <ul className="st-list">
+            <li>Your profile and public card, including its links, events, showcase and uploaded images</li>
+            <li>Your contacts, meeting history, notes and follow-ups</li>
+            <li>Scan sessions, activities, opportunities and CRM sync records</li>
+            <li>Gmail, HubSpot, Salesforce and Pipedrive connections stored by ABC</li>
+            <li>Your sign-in</li>
+          </ul>
+        </section>
 
-      <section className="mt-6 rounded-card border border-abc-border bg-abc-card p-4">
-        <div className="flex items-center gap-2.5">
-          <IconAlertTriangle size={18} stroke={1.7} style={{ color: 'var(--abc-overdue)' }} />
-          <span className="text-[15px] font-semibold text-abc-text">This cannot be undone</span>
-        </div>
-        <p className="mt-2 text-[13px] leading-[1.55] text-abc-secondary">
-          {email ? (
-            <>
-              The account signed in as <span className="break-all text-abc-text">{email}</span> will be
-              deleted, and you will be signed out.
-            </>
-          ) : (
-            'The account you are signed in to will be deleted, and you will be signed out.'
-          )}
-        </p>
-      </section>
+        <section className="st-service">
+          <h2 className="wk-name">What may be kept</h2>
+          <p className="wk-value">
+            A record that the account was deleted, with a summary of its purchases, Smart Scan credits and ABC
+            Pro billing — without your name, email, card or contacts — so payments can still be accounted for.
+            Stripe keeps its own payment records.
+          </p>
+          <p className="wk-value mt-2">
+            Unused Smart Scan credits and any remaining ABC Pro time end with the account and are not refunded
+            automatically.
+          </p>
+        </section>
 
-      <section className="mt-3 rounded-card border border-abc-border bg-abc-card p-4">
-        <h2 className="text-[15px] font-semibold text-abc-text">What is deleted</h2>
-        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[13px] leading-[1.5] text-abc-secondary">
-          <li>Your profile and public card, including its links, events, showcase and uploaded images</li>
-          <li>Your contacts, meeting history, notes and follow-ups</li>
-          <li>Scan sessions, activities, opportunities and CRM sync records</li>
-          <li>Gmail, HubSpot, Salesforce and Pipedrive connections stored by ABC</li>
-          <li>Your sign-in</li>
-        </ul>
-      </section>
-
-      <section className="mt-3 rounded-card border border-abc-border bg-abc-card p-4">
-        <h2 className="text-[15px] font-semibold text-abc-text">What may be kept</h2>
-        <p className="mt-2 text-[13px] leading-[1.55] text-abc-secondary">
-          A record that the account was deleted, with a summary of its purchases, Smart Scan credits and ABC
-          Pro billing — without your name, email, card or contacts — so payments can still be accounted for.
-          Stripe keeps its own payment records.
-        </p>
-        <p className="mt-2 text-[13px] leading-[1.55] text-abc-secondary">
-          Unused Smart Scan credits and any remaining ABC Pro time end with the account and are not refunded
-          automatically.
-        </p>
-      </section>
-
-      <section className="mt-3 rounded-card border border-abc-border bg-abc-card p-4">
-        <h2 className="text-[15px] font-semibold text-abc-text">Not affected</h2>
-        <p className="mt-2 text-[13px] leading-[1.55] text-abc-secondary">
-          Emails you sent through Gmail, records you pushed to a CRM, files you exported and passes saved to
-          Apple or Google Wallet are outside ABC and stay where they are. People who saved your card keep
-          their own copy.
-        </p>
-      </section>
+        <section className="st-service">
+          <h2 className="wk-name">Not affected</h2>
+          <p className="wk-value">
+            Emails you sent through Gmail, records you pushed to a CRM, files you exported and passes saved to
+            Apple or Google Wallet are outside ABC and stay where they are. People who saved your card keep
+            their own copy.
+          </p>
+        </section>
+      </div>
 
       {blocked ? (
-        <section
-          className="mt-3 rounded-card border p-4"
-          style={{ borderColor: 'var(--abc-overdue)' }}
-          role="alert"
-        >
-          <p className="text-[14px] font-semibold text-abc-text">Cancel your subscription first</p>
-          <p className="mt-1.5 text-[13px] leading-[1.55] text-abc-secondary">
-            {manageBillingOnWeb
-              ? 'You have an ABC Pro subscription that will still renew. Open Plan & Billing in ABC in a web browser, choose Manage subscription and cancel it, then delete your account.'
-              : accountDeletionMessage('active_subscription')}
-          </p>
-          <div className="mt-3">
-            <Link
-              href="/settings/billing"
-              className="inline-flex h-[44px] items-center justify-center rounded-btn border border-abc-border bg-abc-raised px-4 text-[14px] font-medium text-abc-text transition-colors hover:border-abc-border-strong abc-focus-ring"
-            >
+        <section className="wk-note mt-4" data-tone="bad" role="alert">
+          <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
+          <div>
+            <p className="font-semibold">Cancel your subscription first</p>
+            <p className="mt-1">
+              {manageBillingOnWeb
+                ? 'You have an ABC Pro subscription that will still renew. Open Plan & Billing in ABC in a web browser, choose Manage subscription and cancel it, then delete your account.'
+                : accountDeletionMessage('active_subscription')}
+            </p>
+            <Link href="/settings/billing" className="wk-link abc-focus-ring">
               Plan &amp; Billing
             </Link>
           </div>
         </section>
       ) : null}
 
-      <section className="mt-3 rounded-card border border-abc-border bg-abc-card p-4">
-        <label htmlFor="delete-account-confirm" className="block text-[14px] font-semibold text-abc-text">
+      <section className="wk-group">
+        <label htmlFor="delete-account-confirm" className="wk-label">
           Type {ACCOUNT_DELETION_PHRASE} to confirm
         </label>
-        <input
-          id="delete-account-confirm"
-          type="text"
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          disabled={deleting}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          inputMode="text"
-          aria-describedby={errorCode ? 'delete-account-error' : undefined}
-          className="mt-2.5 h-[48px] w-full rounded-btn border border-abc-border bg-abc-raised px-3.5 text-[15px] text-abc-text placeholder:text-abc-muted disabled:opacity-50 abc-focus-ring"
-          placeholder={ACCOUNT_DELETION_PHRASE}
-        />
+        <div className="wk-box">
+          <input
+            id="delete-account-confirm"
+            type="text"
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            disabled={deleting}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            inputMode="text"
+            aria-describedby={errorCode ? 'delete-account-error' : undefined}
+          />
+        </div>
 
         {errorCode && errorCode !== 'active_subscription' ? (
-          <p
-            id="delete-account-error"
-            className="mt-3 text-[12.5px] leading-[1.5]"
-            style={{ color: 'var(--abc-overdue)' }}
-            role="alert"
-          >
+          <p id="delete-account-error" className="wk-note mt-3" data-tone="bad" role="alert">
+            <IconAlertTriangle size={19} stroke={1.8} aria-hidden="true" />
             {accountDeletionMessage(errorCode)}
           </p>
         ) : null}
@@ -188,19 +174,19 @@ export default function DeleteAccountView({
           type="button"
           onClick={() => void handleDelete()}
           disabled={!confirmed || deleting}
-          className="mt-4 inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-btn text-[14px] font-semibold text-white transition-[filter] hover:brightness-[1.06] disabled:cursor-not-allowed disabled:opacity-40 abc-focus-ring"
-          style={{ background: 'var(--abc-overdue)' }}
+          className="wk-button m-press mt-4 w-full abc-focus-ring"
+          data-danger="full"
+          style={{ minHeight: 52 }}
         >
-          <IconTrash size={17} stroke={1.8} />
+          <IconTrash size={18} stroke={1.8} aria-hidden="true" />
           {deleting ? 'Deleting your account…' : 'Delete my account permanently'}
         </button>
+        <p className="mt-3 text-center">
+          <Link href="/account-deletion" className="wk-link text-[14px] abc-focus-ring">
+            How account deletion works
+          </Link>
+        </p>
       </section>
-
-      <p className="mt-4 text-center text-[12.5px] text-abc-muted">
-        <Link href="/account-deletion" className="underline-offset-2 hover:underline">
-          How account deletion works
-        </Link>
-      </p>
-    </div>
+    </SettingsFrame>
   )
 }

@@ -31,7 +31,7 @@ import { serverErrorResponse } from '@/lib/api/errors'
  * consume no scan credit — no vision call was made.
  */
 
-const ALLOWED_SOURCES = ['business_card', 'badge', 'qr', 'document', 'upload', 'auto']
+const ALLOWED_SOURCES = ['business_card', 'badge', 'qr', 'document', 'upload', 'auto', 'manual']
 
 type Body = {
   contactId?: string

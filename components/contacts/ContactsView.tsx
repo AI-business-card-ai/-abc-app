@@ -1,11 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { IconCamera, IconSearch, IconUsers, IconX } from '@tabler/icons-react'
+import { IconCamera, IconCheck, IconSearch, IconUsers, IconX } from '@tabler/icons-react'
 import ContactRow from '@/components/contacts/ContactRow'
+import type { Clock } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
 import DownloadCsvButton from '@/components/contacts/DownloadCsvButton'
 import Button from '@/components/ui/abc/Button'
-import { EmptyState, SectionLabel } from '@/components/ui/abc/Bits'
+import { EmptyState } from '@/components/ui/abc/Bits'
 import { createClientComponent } from '@/lib/supabase'
 import {
   CONTACT_FILTERS,
@@ -26,12 +28,15 @@ export default function ContactsView({
   initialContacts,
   initialError,
   initialQuery = '',
+  clock: serverClock,
 }: {
   userId: string
   initialContacts: ContactListRow[]
   initialError: boolean
   /** A search to start with — Home's search fields arrive here as `?q=`. */
   initialQuery?: string
+  /** The person's day, as the server knows it (lib/clock-server.ts). */
+  clock: Clock
 }) {
   const supabase = useMemo(() => createClientComponent(), [])
 
@@ -109,7 +114,8 @@ export default function ContactsView({
     }
   }, [supabase, userId])
 
-  const contacts = useMemo(() => rows.map((row) => toContactCard(row)), [rows])
+  const clock = useClock(serverClock)
+  const contacts = useMemo(() => rows.map((row) => toContactCard(row, clock)), [rows, clock])
   const events = useMemo(() => eventOptions(contacts), [contacts])
 
   const visible = useMemo(
@@ -156,8 +162,7 @@ export default function ContactsView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <header className="min-w-0">
-          <SectionLabel>Contacts</SectionLabel>
-          <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight text-abc-text lg:text-[36px]">
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-abc-text lg:text-[36px]">
             Your connections
           </h1>
           <p className="mt-1.5 text-[14px] text-abc-secondary lg:text-[16px]">
@@ -225,14 +230,14 @@ export default function ContactsView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search contacts..."
                 aria-label="Search contacts"
-                className="h-12 min-h-[44px] w-full rounded-inner border border-abc-border bg-abc-card pl-11 pr-10 text-[16px] text-abc-text outline-none transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent sm:text-[15px]"
+                className="h-12 min-h-[44px] w-full rounded-inner border border-abc-border bg-abc-card pl-11 pr-12 text-[16px] text-abc-text outline-none transition-colors duration-200 ease-abc placeholder:text-abc-muted focus:border-abc-gold-accent sm:text-[15px]"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
+                  className="absolute right-0.5 top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-abc-muted transition-colors hover:text-abc-text abc-focus-ring"
                 >
                   <IconX size={16} stroke={1.9} />
                 </button>
@@ -256,13 +261,14 @@ export default function ContactsView({
                         type="button"
                         onClick={() => setFilter(item.id)}
                         aria-pressed={active}
-                        className={`min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[12.5px] font-medium m-press abc-focus-ring ${
                           active
                             ? 'border-transparent text-[#1a1205]'
                             : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
                         }`}
                         style={active ? { background: 'var(--abc-gold)' } : undefined}
                       >
+                        {active ? <IconCheck size={15} stroke={2.4} aria-hidden="true" /> : null}
                         {item.label}
                       </button>
                     )
@@ -323,7 +329,7 @@ export default function ContactsView({
               />
             </div>
           ) : (
-            <ul className="abc-surface mt-3 divide-y divide-abc-border overflow-hidden">
+            <ul className="abc-surface m-list mt-3 divide-y divide-abc-border overflow-hidden">
               {visible.map((contact) => (
                 <ContactRow
                   key={contact.id}
@@ -339,7 +345,7 @@ export default function ContactsView({
 
       {notice ? (
         <p
-          className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-[120] -translate-x-1/2 rounded-full border border-abc-border bg-abc-card px-4 py-2.5 text-[13px] text-abc-text shadow-abc-raised lg:bottom-8"
+          className="m-fade fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-[120] -translate-x-1/2 rounded-full border border-abc-border bg-abc-card px-4 py-2.5 text-[13px] text-abc-text shadow-abc-raised lg:bottom-8"
           role="status"
         >
           {notice}

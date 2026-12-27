@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { daysBetween, shortDate, type Clock } from '@/lib/clock'
 import { isMissingSchema } from '@/lib/opportunities/store'
 
 /**
@@ -125,11 +126,17 @@ function localDay(now: Date): string {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
-export function eventPhase(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>, now: Date = new Date()): EventPhase {
+/**
+ * The day to compare with: the owner's own (Clock.day), because a fair opens in
+ * their morning. A Date is read in the zone this code runs in.
+ */
+const dayFrom = (now: Date | string) => (typeof now === 'string' ? now : localDay(now))
+
+export function eventPhase(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>, now: Date | string = new Date()): EventPhase {
   const first = event.startsOn ?? event.endsOn
   const last = event.endsOn ?? event.startsOn
   if (!first || !last) return 'undated'
-  const today = localDay(now)
+  const today = dayFrom(now)
   if (today < first) return 'upcoming'
   if (today > last) return 'past'
   return 'during'
@@ -138,7 +145,7 @@ export function eventPhase(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>, now
 /** What is happening or next first, then what has no date yet, then the past, newest first. */
 export function sortForPlanning<T extends Pick<PlannedEvent, 'startsOn' | 'endsOn' | 'name'>>(
   events: T[],
-  now: Date = new Date()
+  now: Date | string = new Date()
 ): T[] {
   const rank: Record<EventPhase, number> = { during: 0, upcoming: 1, undated: 2, past: 3 }
   return [...events].sort((a, b) => {
@@ -152,17 +159,41 @@ export function sortForPlanning<T extends Pick<PlannedEvent, 'startsOn' | 'endsO
   })
 }
 
-/** "2 – 5 Jun 2026", or "2 Jun 2026" for one day, or null with no dates. */
-export function eventDateLabel(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>): string | null {
-  const format = (day: string, options: Intl.DateTimeFormatOptions) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: 'UTC', ...options })
-  const full: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
-
+/** How many days it lasts, and which one of them today is (1 for the first). */
+export function eventDays(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>, today: string): { of: number; on: number } | null {
   const first = event.startsOn ?? event.endsOn
   const last = event.endsOn ?? event.startsOn
   if (!first || !last) return null
-  if (first === last) return format(first, full)
-  return `${format(first, { day: 'numeric', month: 'short' })} – ${format(last, full)}`
+  return { of: daysBetween(first, last) + 1, on: daysBetween(first, today) + 1 }
+}
+
+/** Where the event stands today, as a person says it. */
+export function eventWhen(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>, clock: Clock): string {
+  const days = eventDays(event, clock.day)
+  if (!days) return 'No date yet'
+  const { of, on } = days
+  if (on === 0) return of === 1 ? 'Tomorrow' : 'Starts tomorrow'
+  if (on < 0) return `In ${1 - on} days`
+  if (on > of) return on - of === 1 ? 'Ended yesterday' : `Ended ${on - of} days ago`
+  if (of === 1) return 'Today'
+  return on === of ? 'On now, last day' : `On now, day ${on} of ${of}`
+}
+
+/**
+ * "2–5 Jun 2026", "30 Jun – 2 Jul 2026", "2 Jun 2026" for one day, or null with
+ * no dates. The words are the app's own, so the server and every browser write
+ * the same ones.
+ */
+export function eventDateLabel(event: Pick<PlannedEvent, 'startsOn' | 'endsOn'>): string | null {
+  const first = event.startsOn ?? event.endsOn
+  const last = event.endsOn ?? event.startsOn
+  if (!first || !last) return null
+  const whole = `${shortDate(last)} ${last.slice(0, 4)}`
+  if (first === last) return whole
+  if (first.slice(0, 7) === last.slice(0, 7)) return `${Number(first.slice(8))}–${whole}`
+  return first.slice(0, 4) === last.slice(0, 4)
+    ? `${shortDate(first)} – ${whole}`
+    : `${shortDate(first)} ${first.slice(0, 4)} – ${whole}`
 }
 
 // ─────────────────────────── READS AND WRITES ───────────────────────────
@@ -174,9 +205,10 @@ export async function listPlannedEvents(
 ): Promise<{ available: boolean; events: PlannedEvent[] }> {
   const { data, error } = await supabase.from('planned_events').select('*').eq('user_id', ownerId).limit(500)
   if (error) {
-    // Before the migration is applied the feature is simply not there yet.
-    if (!isMissingSchema(error)) console.error('[planned-events] list failed:', error.code ?? 'unknown')
-    return { available: false, events: [] }
+    // Before the migration is applied the feature is simply not there yet. Any other
+    // error is a failed read, and must not look like an account without events.
+    if (isMissingSchema(error)) return { available: false, events: [] }
+    throw new Error(`planned events not read: ${error.code ?? 'unknown'}`)
   }
   return { available: true, events: sortForPlanning(((data ?? []) as Row[]).map(toPlannedEvent)) }
 }
@@ -193,8 +225,8 @@ export async function getPlannedEvent(
     .eq('id', id)
     .eq('user_id', ownerId)
     .maybeSingle()
-  if (error || !data) return null
-  return toPlannedEvent(data as Row)
+  if (error && !isMissingSchema(error)) throw new Error(`planned event not read: ${error.code ?? 'unknown'}`)
+  return data ? toPlannedEvent(data as Row) : null
 }
 
 /** The authorization a link needs: this event is this owner's. The database checks again. */

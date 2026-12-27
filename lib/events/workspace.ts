@@ -1,3 +1,4 @@
+import { dayOf, type Clock } from '@/lib/clock'
 import { startOfDay } from '@/lib/followups'
 
 /**
@@ -93,8 +94,13 @@ export type FollowUpState = 'due' | 'scheduled' | 'none'
  * same row. The event workspace says what still needs doing, and is silent
  * about what did not need doing in the first place.
  */
-export function followUpState(followUpAt: string | null, now: Date = new Date()): FollowUpState {
+export function followUpState(followUpAt: string | null, now: Date | Clock = new Date()): FollowUpState {
   if (!followUpAt) return 'none'
+  // The owner's own day, when it is known: the server's midnight is not theirs.
+  if (!(now instanceof Date)) {
+    const day = dayOf(followUpAt, now.zone)
+    return !day ? 'none' : day <= now.day ? 'due' : 'scheduled'
+  }
   const due = new Date(followUpAt)
   if (Number.isNaN(due.getTime())) return 'none'
 
@@ -150,11 +156,13 @@ export type GroupingInput = {
   /** Encounter ids with a CRM mapping, and the providers that hold them. */
   crmByEncounter: Map<string, string[]>
   now?: Date
+  /** The day where the owner is. Wins over `now`. */
+  clock?: Clock
 }
 
 function toEventEncounter(
   encounter: WorkspaceEncounter,
-  { people, crmByEncounter, now }: GroupingInput
+  { people, crmByEncounter, now, clock }: GroupingInput
 ): EventEncounter {
   const providers = crmByEncounter.get(encounter.id) ?? []
   return {
@@ -169,7 +177,7 @@ function toEventEncounter(
     discussed: encounter.discussed,
     nextAction: encounter.nextAction,
     followUpAt: encounter.followUpAt,
-    followUp: followUpState(encounter.followUpAt, now),
+    followUp: followUpState(encounter.followUpAt, clock ?? now),
     crm: providers.length > 0 ? 'synced' : 'not_synced',
     crmProviders: providers,
   }
@@ -253,6 +261,15 @@ export function buildPlannedEventWorkspace(
     .sort(byMetAtDesc)
 
   return { summary: summarize(event.id, event.name, rows), encounters: rows }
+}
+
+/** The same meetings on the owner's own day. The server could only guess it. */
+export function onClock(workspace: EventWorkspace, clock: Clock): EventWorkspace {
+  const encounters = workspace.encounters.map((row) => {
+    const followUp = followUpState(row.followUpAt, clock)
+    return followUp === row.followUp ? row : { ...row, followUp }
+  })
+  return { summary: summarize(workspace.summary.key, workspace.summary.name, encounters), encounters }
 }
 
 /** The filters the detail screen offers. Each is a fact already on the row. */

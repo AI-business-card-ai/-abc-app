@@ -1,7 +1,16 @@
 import type { ShowcaseItem } from '@/lib/card/showcase'
 import { SITE_URL } from '@/lib/site'
 
-export type CardTheme = 'graphite' | 'light'
+export type CardTheme = 'graphite' | 'light' | 'lime'
+
+/**
+ * What a stored `card_theme` means. Anything unknown is graphite, as it always
+ * was. `lime` is ABC's own look (V2, palette 03): it draws when a card carries
+ * it, and no existing card does.
+ */
+export function normalizeCardTheme(value: unknown): CardTheme {
+  return value === 'light' || value === 'lime' ? value : 'graphite'
+}
 
 /** How the cover image fills its header area. */
 export type CardCoverFit = 'fill' | 'fit'

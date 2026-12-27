@@ -1,10 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk'
+import { parseJsonAnswer, textField } from './ai/answer'
+import { SCAN_MODELS } from './ai/models'
+import { AiImageError, AiProviderError, ask } from './ai/provider'
 import { ABCProfile, ScanResult } from './types'
 import { buildLanguagePromptPrefix, getLanguageInstruction } from './ai-messages'
-
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY!,
-})
 
 type ImageMediaType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif'
 
@@ -23,6 +21,7 @@ const EMPTY_CARD_EXTRACT: CardExtract = {
   linkedin_url: null,
 }
 
+/** The photo could not be read. A provider failure is an `AiProviderError` instead. */
 export class ClaudeVisionError extends Error {
   constructor(message: string) {
     super(message)
@@ -37,88 +36,72 @@ export class ClaudeAnalysisError extends Error {
   }
 }
 
-function parseClaudeJson<T>(text: string): T | null {
-  const clean = text.replace(/```json|```/g, '').trim()
-  try {
-    return JSON.parse(clean) as T
-  } catch {
-    const match = clean.match(/\{[\s\S]*\}/)
-    if (match) {
-      try {
-        return JSON.parse(match[0]) as T
-      } catch {
-        return null
-      }
-    }
-    return null
+/** The seven printed fields and nothing else, whatever the model added. */
+function toCardExtract(card: Record<string, unknown>): CardExtract {
+  return {
+    name: textField(card.name),
+    company: textField(card.company),
+    role: textField(card.role),
+    email: textField(card.email),
+    phone: textField(card.phone),
+    website: textField(card.website),
+    linkedin_url: textField(card.linkedin_url),
   }
 }
 
-function parseContactsArray(text: string): ScanResult[] | null {
-  const clean = text.replace(/```json|```/g, '').trim()
-
-  const tryParse = (s: string): ScanResult[] | null => {
-    try {
-      const parsed = JSON.parse(s)
-      if (Array.isArray(parsed)) return parsed as ScanResult[]
-      if (parsed && typeof parsed === 'object') return [parsed as ScanResult]
-      return null
-    } catch {
-      return null
-    }
-  }
-
-  const direct = tryParse(clean)
-  if (direct) return direct
-
-  const arrayMatch = clean.match(/\[[\s\S]*\]/)
-  if (arrayMatch) {
-    const parsed = tryParse(arrayMatch[0])
-    if (parsed) return parsed
-  }
-
-  const objectMatch = clean.match(/\{[\s\S]*\}/)
-  if (objectMatch) {
-    const parsed = tryParse(objectMatch[0])
-    if (parsed) return parsed
-  }
-
-  return null
+/** The objects in an answer: a model that found one card sometimes drops the list, or adds one. */
+function objectsIn(answer: object): Record<string, unknown>[] {
+  return (Array.isArray(answer) ? answer : [answer]).filter(
+    (item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+  )
 }
 
-async function callClaudeVision(
+/**
+ * Per attempt. Two of the longer ones stay inside the batch route's 120 seconds,
+ * so a stuck request ends in our own words and not the platform's error page.
+ */
+const ONE_CARD_TIMEOUT_MS = 30_000
+const MANY_CARDS_TIMEOUT_MS = 55_000
+
+/**
+ * Asks about a photo and returns the JSON it answered with, or null when it
+ * twice answered with none. An answer cut short is asked again with twice the
+ * room, and is never used in part: half a list of people looks like a whole one.
+ */
+async function askAboutPhoto(
   imageBase64: string,
   mediaType: ImageMediaType,
   prompt: string,
-  maxTokens: number
-): Promise<string> {
-  try {
-    const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
-      max_tokens: maxTokens,
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: mediaType,
-                data: imageBase64,
-              },
-            },
-            { type: 'text', text: prompt },
-          ],
-        },
-      ],
-    })
-
-    return response.content[0].type === 'text' ? response.content[0].text : ''
-  } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err)
-    throw new ClaudeVisionError(`Claude Vision request failed: ${detail}`)
+  maxTokens: number,
+  timeoutMs: number
+): Promise<object | null> {
+  let budget = maxTokens
+  let cutShort = false
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const answer = await ask(
+        SCAN_MODELS,
+        [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: imageBase64 } },
+          { type: 'text', text: prompt },
+        ],
+        budget,
+        timeoutMs
+      )
+      cutShort = answer.cutShort
+      if (cutShort) budget *= 2
+      else {
+        const parsed = parseJsonAnswer(answer.text)
+        if (parsed) return parsed
+      }
+    } catch (err) {
+      if (err instanceof AiImageError) throw new ClaudeVisionError(err.message)
+      throw err
+    }
+    console.warn(`Claude answer was ${cutShort ? 'cut short' : 'not JSON'} (attempt ${attempt + 1})`)
   }
+  if (cutShort) throw new AiProviderError('cut_short')
+  return null
 }
 
 export async function extractBusinessCardFromImage(
@@ -136,20 +119,11 @@ export async function extractBusinessCardFromImage(
   "linkedin_url": null
 }`
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const text = await callClaudeVision(imageBase64, mediaType, prompt, 600)
-      const parsed = parseClaudeJson<CardExtract>(text)
-      if (parsed) return parsed
-      console.warn(`Claude extract JSON parse failed (attempt ${attempt + 1})`)
-    } catch (err) {
-      if (err instanceof ClaudeVisionError) throw err
-      const detail = err instanceof Error ? err.message : String(err)
-      throw new ClaudeVisionError(`Claude Vision extraction failed: ${detail}`)
-    }
-  }
+  const answer = await askAboutPhoto(imageBase64, mediaType, prompt, 600, ONE_CARD_TIMEOUT_MS)
+  const [card] = answer ? objectsIn(answer) : []
+  if (card) return toCardExtract(card)
 
-  console.warn('Claude extract returning empty result after JSON parse failures')
+  // Words and no card, twice: the photo, not the provider.
   return EMPTY_CARD_EXTRACT
 }
 
@@ -218,44 +192,17 @@ If the photo contains no business card at all, return [].`
   */
   const maxTokens = 400 + maxCards * 280
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const text = await callClaudeVision(imageBase64, mediaType, prompt, maxTokens)
-      const parsed = parseClaudeJsonArray<MultiCardExtract>(text)
-      if (parsed) {
-        return parsed
-          .filter((card) => card && typeof card === 'object')
-          .map((card) => ({
-            name: card.name ?? null,
-            company: card.company ?? null,
-            role: card.role ?? null,
-            email: card.email ?? null,
-            phone: card.phone ?? null,
-            website: card.website ?? null,
-            linkedin_url: card.linkedin_url ?? null,
-            confidence: normalizeConfidence(card.confidence),
-          }))
-          .filter(
-            (card) =>
-              card.confidence === null || card.confidence > MULTI_CARD_MIN_CONFIDENCE
-          )
-          .slice(0, maxCards)
-      }
-      console.warn(`Claude multi-card JSON parse failed (attempt ${attempt + 1})`)
-    } catch (err) {
-      if (err instanceof ClaudeVisionError) throw err
-      const detail = err instanceof Error ? err.message : String(err)
-      throw new ClaudeVisionError(`Claude Vision multi-card extraction failed: ${detail}`)
-    }
-  }
+  const answer = await askAboutPhoto(imageBase64, mediaType, prompt, maxTokens, MANY_CARDS_TIMEOUT_MS)
 
   /*
-    An empty array, not an exception. "I could not read this photo" and "this
-    photo had no cards in it" look identical from here, and the caller turns
-    both into the same honest message rather than a stack trace.
+    An empty array, not an exception, when there was no list in the answer. "I
+    could not read this photo" and "this photo had no cards in it" look
+    identical from here, and the caller turns both into the same honest message.
   */
-  console.warn('Claude multi-card returning empty result after JSON parse failures')
-  return []
+  return objectsIn(answer ?? [])
+    .map((card) => ({ ...toCardExtract(card), confidence: normalizeConfidence(card.confidence) }))
+    .filter((card) => card.confidence === null || card.confidence > MULTI_CARD_MIN_CONFIDENCE)
+    .slice(0, maxCards)
 }
 
 function normalizeConfidence(value: unknown): number | null {
@@ -263,34 +210,6 @@ function normalizeConfidence(value: unknown): number | null {
   if (value < 0) return 0
   if (value > 1) return 1
   return value
-}
-
-/** Array-shaped sibling of `parseClaudeJson`, tolerant of a stray prose line. */
-function parseClaudeJsonArray<T>(text: string): T[] | null {
-  const clean = text.replace(/```json|```/g, '').trim()
-
-  const tryParse = (value: string): T[] | null => {
-    try {
-      const parsed = JSON.parse(value)
-      if (Array.isArray(parsed)) return parsed as T[]
-      // A model that found exactly one card sometimes answers with the object.
-      if (parsed && typeof parsed === 'object') return [parsed as T]
-      return null
-    } catch {
-      return null
-    }
-  }
-
-  const direct = tryParse(clean)
-  if (direct) return direct
-
-  const arrayMatch = clean.match(/\[[\s\S]*\]/)
-  if (arrayMatch) {
-    const parsed = tryParse(arrayMatch[0])
-    if (parsed) return parsed
-  }
-
-  return null
 }
 
 export async function analyzeBusinessCard(
@@ -398,20 +317,9 @@ IMPORTANT: Return a JSON array, always (one object per card):
 
 Return ONLY valid JSON array. No markdown.`
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const text = await callClaudeVision(imageBase64, mediaType, prompt, 4000)
-      const parsed = parseContactsArray(text)
-      if (parsed && parsed.length > 0) return parsed
-      console.warn(`Claude analysis JSON parse failed (attempt ${attempt + 1})`)
-    } catch (err) {
-      if (err instanceof ClaudeVisionError) {
-        throw new ClaudeAnalysisError(err.message)
-      }
-      const detail = err instanceof Error ? err.message : String(err)
-      throw new ClaudeAnalysisError(`Claude analysis failed: ${detail}`)
-    }
-  }
+  const answer = await askAboutPhoto(imageBase64, mediaType, prompt, 4000, MANY_CARDS_TIMEOUT_MS)
+  const contacts = answer ? objectsIn(answer) : []
+  if (contacts.length > 0) return contacts as unknown as ScanResult[]
 
   throw new ClaudeAnalysisError(
     'Claude analysis failed: could not parse JSON response after retry'

@@ -439,7 +439,7 @@ async function main() {
       integrations.includes('{pro ? ('),
       integrations.includes('isn’t available in the app yet'),
       integrations.includes('{nativeApp && nativeConnectRetry ? ('),
-      code('app/settings/integrations/page.tsx').includes('nativeApp={nativePlatformFromHeaders(headers()) !== null}'),
+      code('app/settings/integrations/page.tsx').includes('nativeApp={nativePlatformFromHeaders(await headers()) !== null}'),
       code('app/settings/integrations/page.tsx').includes("nativeConnectRetry={searchParams?.native === 'connect-unavailable'}"),
       code('lib/native/shell.ts').includes('nativeConnectorStartFromHref(anchor.href, origin)'),
     ],
@@ -574,7 +574,7 @@ async function main() {
   const billingView = code('components/settings/BillingSettingsView.tsx')
   check(
     'N49 Plan & Billing shows no purchase in the app and points nowhere else to buy',
-    [billingView.includes('{pro.active ? null : !webCheckout ? ('), billingView.includes('{!webCheckout ? ('), code('app/settings/billing/page.tsx').includes('webCheckout={webCheckoutAvailable(nativePlatformFromHeaders(headers()))}'), /abccard\.io|https?:\/\//.test(commerce.NATIVE_PURCHASES_UNAVAILABLE_MESSAGE)],
+    [billingView.includes('{pro.active ? null : !webCheckout ? ('), billingView.includes('{!webCheckout ? ('), code('app/settings/billing/page.tsx').includes('webCheckout={webCheckoutAvailable(nativePlatformFromHeaders(await headers()))}'), /abccard\.io|https?:\/\//.test(commerce.NATIVE_PURCHASES_UNAVAILABLE_MESSAGE)],
     [true, true, true, false]
   )
   check(

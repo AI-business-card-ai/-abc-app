@@ -396,6 +396,7 @@ export default function MessageComposer({ contact, googleConnected: googleConnec
             disabled={regenerating}
             onClick={() => void handleRegenerateMessages()}
             style={{
+              minHeight: 44,
               padding: '6px 12px',
               borderRadius: '8px',
               border: '1px solid var(--abc-border)',
@@ -419,7 +420,7 @@ export default function MessageComposer({ contact, googleConnected: googleConnec
               borderRadius: '8px',
               border: '1px solid rgba(239,68,68,0.4)',
               background: 'rgba(239,68,68,0.08)',
-              color: '#fca5a5',
+              color: '#9a1f17',
               fontSize: '13px',
               lineHeight: 1.5,
             }}

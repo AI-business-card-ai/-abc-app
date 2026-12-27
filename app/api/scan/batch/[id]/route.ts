@@ -23,7 +23,8 @@ import { isoOrNull } from '@/lib/encounters'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   try {
     const auth = createRouteHandlerClient()
     const {
@@ -47,7 +48,8 @@ type PatchBody = {
   items?: ItemPatch[]
 }
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   try {
     const auth = createRouteHandlerClient()
     const {

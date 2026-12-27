@@ -1,117 +1,108 @@
 import Link from 'next/link'
-import {
-  IconChevronRight,
-  IconCreditCard,
-  IconId,
-  IconMessage2,
-  IconPlug,
-  IconUser,
-} from '@tabler/icons-react'
+import { IconChevronRight, IconCircleCheck, IconCircleDashed } from '@tabler/icons-react'
+import AppearanceSection from '@/components/settings/AppearanceSection'
 import Avatar from '@/components/ui/abc/Avatar'
-import { SectionLabel } from '@/components/ui/abc/Bits'
+import { SECTION_ICONS } from '@/components/settings/SettingsFrame'
+import SignOutRow from '@/components/settings/SignOutRow'
 import { SETTINGS_SECTIONS, type SettingsSectionId } from '@/lib/settings/sections'
 
 /**
- * The settings hub: five places, and a short answer to "what state am I in".
+ * Settings: who you are, and what everything is set to.
  *
- * The summary at the top is deliberately inert. Every fact on it — your name,
- * your plan, whether the card is live, what its address is — is owned by one of
- * the five categories below, and showing it here is so that the answer to "is
- * my card live?" does not require opening the editor. Nothing here writes; the
- * only interactive elements on this screen are the five links.
+ * Each row carries its present value, so "is my card live?" or "how many scans
+ * are left?" is answered here, without opening anything.
  */
-
-const ICONS: Record<SettingsSectionId, typeof IconUser> = {
-  profile: IconUser,
-  card: IconId,
-  'follow-up': IconMessage2,
-  integrations: IconPlug,
-  billing: IconCreditCard,
-}
 
 export type SettingsSummary = {
   fullName: string
   roleAndCompany: string
+  email: string
   avatarUrl: string | null
   planLabel: string
-  cardStatus: string
-  publicAddress: string | null
+  usageLine: string
+  card: { state: 'live' | 'draft' | 'none'; address: string | null }
   followUp: string | null
 }
 
-export default function SettingsHub({ summary }: { summary: SettingsSummary }) {
-  return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 sm:px-6">
-      <SectionLabel>Account</SectionLabel>
-      <h1 className="mt-2.5 page-heading font-bold leading-tight tracking-tight text-abc-text">
-        Settings
-      </h1>
-      <p className="mt-2 text-[14px] leading-[1.55] text-abc-secondary">
-        Everything about how ABC works for you, in five places.
-      </p>
+const BY_ID = Object.fromEntries(SETTINGS_SECTIONS.map((s) => [s.id, s])) as Record<
+  SettingsSectionId,
+  (typeof SETTINGS_SECTIONS)[number]
+>
 
-      {/* Summary — informational only. Each fact is edited in its own category. */}
-      <section
-        aria-label="Account summary"
-        className="mt-6 rounded-card border border-abc-border bg-abc-card p-4"
-      >
-        <div className="flex items-center gap-3.5">
-          <Avatar src={summary.avatarUrl} name={summary.fullName} size={52} ring />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[16px] font-semibold text-abc-text">
-              {summary.fullName || 'Your name'}
-            </p>
-            <p className="mt-0.5 truncate text-[13px] text-abc-secondary">
-              {summary.roleAndCompany || 'No role or company yet'}
+function Row({ id, value, state }: { id: SettingsSectionId; value: string; state?: React.ReactNode }) {
+  const Icon = SECTION_ICONS[id]
+  return (
+    <Link href={BY_ID[id].href} className="wk-row">
+      <Icon size={21} stroke={1.8} aria-hidden="true" />
+      <span>
+        <b>{BY_ID[id].title}</b>
+        <small>{value}</small>
+        {state}
+      </span>
+      <IconChevronRight size={19} stroke={1.9} aria-hidden="true" />
+    </Link>
+  )
+}
+
+export default function SettingsHub({ summary }: { summary: SettingsSummary }) {
+  const { card } = summary
+  return (
+    <div className="wk">
+      <header className="wk-band">
+        <div className="st-who">
+          <Avatar src={summary.avatarUrl} name={summary.fullName} size={64} ring />
+          <div>
+            <h1>Settings</h1>
+            <p className="wk-lede">
+              {summary.fullName || 'Your name is not filled in yet'}
+              {summary.roleAndCompany ? <span className="block text-[14px]">{summary.roleAndCompany}</span> : null}
             </p>
           </div>
         </div>
+      </header>
 
-        <dl className="mt-3.5 flex flex-col gap-1.5 border-t border-abc-border pt-3.5 text-[13px]">
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-abc-secondary">Plan</dt>
-            <dd className="text-abc-text">{summary.planLabel}</dd>
+      <div className="st-groups">
+        <section className="wk-group" aria-labelledby="st-card">
+          <h2 id="st-card" className="wk-h2">Your card</h2>
+          <div className="wk-panel">
+            <Row
+              id="card"
+              value={card.address ? card.address.replace(/^https?:\/\/(www\.)?/, '') : 'No public link yet'}
+              state={
+                card.state === 'none' ? null : (
+                  <span className="wk-state mt-1" data-tone={card.state === 'live' ? 'good' : 'warn'}>
+                    {card.state === 'live' ? (
+                      <IconCircleCheck size={16} stroke={2} aria-hidden="true" />
+                    ) : (
+                      <IconCircleDashed size={16} stroke={2} aria-hidden="true" />
+                    )}
+                    {card.state === 'live' ? 'Live' : 'Not published'}
+                  </span>
+                )
+              }
+            />
           </div>
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-abc-secondary">Card</dt>
-            <dd className="text-abc-text">{summary.cardStatus}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="shrink-0 text-abc-secondary">Public address</dt>
-            <dd className="min-w-0 truncate text-abc-text">
-              {summary.publicAddress ?? 'Not set yet'}
-            </dd>
-          </div>
-          {summary.followUp ? (
-            <div className="flex items-baseline justify-between gap-3">
-              <dt className="shrink-0 text-abc-secondary">Smart Follow-up</dt>
-              <dd className="min-w-0 truncate text-abc-text">{summary.followUp}</dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
+        </section>
 
-      <nav aria-label="Settings categories" className="mt-4 flex flex-col gap-3">
-        {SETTINGS_SECTIONS.map((section) => {
-          const Icon = ICONS[section.id]
-          return (
-            <Link
-              key={section.id}
-              href={section.href}
-              className="abc-lift flex items-center gap-3.5 rounded-card border border-abc-border bg-abc-card p-4 hover:border-abc-border-strong abc-focus-ring"
-            >
-              <Icon size={20} stroke={1.7} style={{ color: 'var(--abc-gold-accent)' }} className="shrink-0" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-abc-text">{section.title}</span>
-                <span className="mt-0.5 block text-[13px] leading-[1.45] text-abc-secondary">
-                  {section.description}
-                </span>
-              </span>
-              <IconChevronRight size={19} stroke={1.8} className="shrink-0 text-abc-muted" />
-            </Link>
-          )
-        })}
-      </nav>
+        <section className="wk-group" aria-labelledby="st-work">
+          <h2 id="st-work" className="wk-h2">How ABC works for you</h2>
+          <div className="wk-panel">
+            <Row id="follow-up" value={summary.followUp ?? 'Not set up yet'} />
+            <Row id="integrations" value="HubSpot, Pipedrive, Salesforce and Gmail" />
+          </div>
+        </section>
+
+        <AppearanceSection />
+
+        <section className="wk-group" aria-labelledby="st-account">
+          <h2 id="st-account" className="wk-h2">Your account</h2>
+          <div className="wk-panel">
+            <Row id="profile" value={summary.email || 'Sign-in email and password'} />
+            <Row id="billing" value={`${summary.planLabel} · ${summary.usageLine}`} />
+            <SignOutRow />
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

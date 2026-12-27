@@ -1,4 +1,5 @@
-import { bucketFor, type FollowUpBucket } from '@/lib/followups'
+import type { Clock } from '@/lib/clock'
+import { requestClock } from '@/lib/clock-server'
 import { createServerComponentClient } from '@/lib/supabase-server'
 
 /**
@@ -6,11 +7,16 @@ import { createServerComponentClient } from '@/lib/supabase-server'
  * dashboard counts: scanned_contacts.next_action_date. A row with a date set
  * is a pending follow-up; completing one clears the date, so "pending" and
  * "has a date" are the same thing and cannot drift apart.
+ *
+ * What is late, due today or coming up is not decided here. That depends on the
+ * day where the person is, and this runs where the server is: lib/clock.ts.
  */
 
 export type FollowUpItem = {
   id: string
   name: string
+  /** What to call them in a sentence. Null when the name does not say. */
+  firstName: string | null
   role: string | null
   company: string | null
   photoUrl: string | null
@@ -24,7 +30,6 @@ export type FollowUpItem = {
   nextStep: string | null
 
   dueAt: string
-  bucket: FollowUpBucket
 }
 
 export type CompletedFollowUp = {
@@ -38,11 +43,20 @@ export type CompletedFollowUp = {
 }
 
 export type FollowUpsData = {
-  overdue: FollowUpItem[]
-  today: FollowUpItem[]
-  upcoming: FollowUpItem[]
-  completed: CompletedFollowUp[]
+  /** Whose list this is, so nothing done in one account is applied to another. */
+  owner: string
+  /** When the server read it. */
+  at: string
+  clock: Clock
+  /** Null when the list could not be read. An outage is not an empty list. */
+  items: FollowUpItem[] | null
+  /** Due dates further away than the screen shows; they are only counted. */
+  later: string[]
+  completed: CompletedFollowUp[] | null
 }
+
+/** A few days more than the screen shows, so midnight or another time zone never needs a row that is not here. */
+const ROWS_WITHIN_MS = 10 * 86_400_000
 
 function clean(value: unknown): string | null {
   const text = typeof value === 'string' ? value.trim() : ''
@@ -65,6 +79,9 @@ export async function getFollowUps(): Promise<FollowUpsData | null> {
   } = await supabase.auth.getUser()
   if (!user) return null
 
+  // Taken before the read: a list may only claim to know what happened before it was asked for.
+  const now = new Date()
+
   const [dueRes, doneRes] = await Promise.all([
     supabase
       .from('scanned_contacts')
@@ -84,22 +101,30 @@ export async function getFollowUps(): Promise<FollowUpsData | null> {
       .limit(20),
   ])
 
-  const now = new Date()
-  const data: FollowUpsData = { overdue: [], today: [], upcoming: [], completed: [] }
+  if (dueRes.error) console.error('[follow-ups] list read failed:', dueRes.error.code ?? 'unknown')
+  if (doneRes.error) console.error('[follow-ups] history read failed:', doneRes.error.code ?? 'unknown')
+
+  const items: FollowUpItem[] = []
+  const later: string[] = []
 
   for (const row of dueRes.data ?? []) {
-    const bucket = bucketFor(row.next_action_date, now)
-    // Anything scheduled beyond the upcoming horizon stays out of the inbox
-    // until it comes into range — this is an action list, not a calendar.
-    if (!bucket) continue
+    const due = Date.parse(row.next_action_date)
+    if (Number.isNaN(due)) continue
+    // Anything scheduled further ahead stays out of the inbox until it comes
+    // into range — this is an action list, not a calendar.
+    if (due - now.getTime() > ROWS_WITHIN_MS) {
+      later.push(String(row.next_action_date))
+      continue
+    }
 
     const name =
       firstOf(row.name, [clean(row.first_name), clean(row.last_name)].filter(Boolean).join(' ')) ??
       'Unnamed contact'
 
-    data[bucket].push({
+    items.push({
       id: String(row.id),
       name,
+      firstName: clean(row.first_name),
       role: clean(row.role),
       company: clean(row.company),
       photoUrl: clean(row.photo_url),
@@ -115,7 +140,6 @@ export async function getFollowUps(): Promise<FollowUpsData | null> {
       discussed: firstOf(row.meeting_topic, row.notes),
       nextStep: firstOf(row.next_action, row.next_step),
       dueAt: String(row.next_action_date),
-      bucket,
     })
   }
 
@@ -147,7 +171,7 @@ export async function getFollowUps(): Promise<FollowUpsData | null> {
     )
   }
 
-  data.completed = doneRows.map((row) => {
+  const completed = doneRows.map((row) => {
     const linked = row.contact_id ? lookup[String(row.contact_id)] : undefined
     return {
       id: String(row.id),
@@ -160,5 +184,12 @@ export async function getFollowUps(): Promise<FollowUpsData | null> {
     }
   })
 
-  return data
+  return {
+    owner: user.id,
+    at: now.toISOString(),
+    clock: await requestClock(now),
+    items: dueRes.error ? null : items,
+    later,
+    completed: doneRes.error ? null : completed,
+  }
 }

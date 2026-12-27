@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { TEXT_MODEL } from '@/lib/ai/models'
 import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { createServiceClient } from '@/lib/supabase/service'
 import { formatSupabaseError } from '@/lib/supabase-errors'
@@ -58,7 +59,7 @@ async function generateUserPrompt(input: {
   const LANGUAGE_INSTRUCTION = getLanguageInstruction(userLang)
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+    model: TEXT_MODEL,
     max_tokens: 400,
     system: `${LANGUAGE_INSTRUCTION}
 

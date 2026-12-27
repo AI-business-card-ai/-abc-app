@@ -29,8 +29,11 @@ export async function loadSettingsProfile(): Promise<Partial<ABCProfile> | null>
     .eq('id', user.id)
     .maybeSingle()
 
+  // A read that failed is not an empty profile. Shown as one, Smart Follow-up
+  // opened blank, and its next save wrote the blanks over what was stored.
   if (error) {
-    console.error('[settings] abc_profiles query failed:', error)
+    console.error('[settings] abc_profiles query failed:', error.code ?? 'unknown')
+    throw new Error('settings profile could not be read')
   }
 
   return stripProfileSecrets(normalizeAbcProfile((data ?? {}) as Partial<ABCProfile>, user.email))

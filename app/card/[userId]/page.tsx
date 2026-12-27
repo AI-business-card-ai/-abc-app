@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase'
 
-type Props = { params: { userId: string } }
+type Props = { params: Promise<{ userId: string }> }
 
 /** A legacy link must stop working the moment its owner unpublishes; nothing here may be cached. */
 export const dynamic = 'force-dynamic'
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function PublicCardPage({ params }: Props) {
+export default async function PublicCardPage(props: Props) {
+  const params = await props.params
   const profile = await getPublishState(params.userId)
 
   // Old printed QR codes keep working for a published card, which lives at

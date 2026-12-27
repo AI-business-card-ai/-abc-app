@@ -1,0 +1,49 @@
+/* The fair on Home (components/expo/HomeExpo.tsx). Ink, so that it stands apart from the working cards below it. */
+
+.xp-home { margin-top: 16px; padding: 20px; border-radius: 26px; background: #101315; color: #ffffff; font-size: 15.5px; line-height: 1.5; }
+.xp-home a, .xp-home button { color: inherit; }
+.xp-home :focus-visible { outline: 2px solid var(--brand-lime); outline-offset: 2px; box-shadow: none; }
+.xp-home-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.xp-home-top h2 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.005em; }
+.xp-home .xp-test { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1px solid #6c7579; border-radius: 99px; font-size: 13px; font-weight: 600; color: #dfe3e4; }
+.xp-home-event { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 10px; }
+.xp-home-event select { flex: 1 1 200px; min-width: 0; max-width: 340px; min-height: 46px; padding: 0 38px 0 14px; border: 1px solid #6c7579; border-radius: 14px; background-color: #191e20; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23c3c9cb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); font-size: 16px; font-weight: 600; color: #ffffff; text-overflow: ellipsis; }
+.xp-home-event select option { background: #191e20; color: #ffffff; }
+.xp-home-event b { font-size: 16.5px; }
+.xp-home-phases { display: flex; gap: 2px; margin-left: -10px; }
+.xp-home-phases button { position: relative; min-height: 44px; padding: 0 10px; border-radius: 12px; font-size: 15px; font-weight: 500; color: #c3c9cb; }
+.xp-home-phases button[aria-pressed='true'] { font-weight: 700; color: #ffffff; }
+.xp-home-phases button[aria-pressed='true']::after { content: ''; position: absolute; right: 10px; bottom: 7px; left: 10px; height: 3px; border-radius: 9px; background: var(--brand-lime); }
+.xp-home h3 { margin-top: 16px; font-size: 27px; font-weight: 700; line-height: 1.15; letter-spacing: -0.026em; text-wrap: balance; }
+.xp-home > p { margin-top: 6px; color: #c3c9cb; }
+.xp-home-say { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.xp-home-say input { flex: 1 1 240px; min-width: 0; min-height: 56px; padding: 0 16px; border: 1.5px solid #6c7579; border-radius: 17px; background: #191e20; font-size: 16.5px; color: #ffffff; outline: none; text-overflow: ellipsis; }
+.xp-home-say input::placeholder { color: #a9b1b4; opacity: 1; }
+.xp-home-say input:focus { border-color: var(--brand-lime); }
+.xp-home-say button { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 22px; border-radius: 17px; background: var(--brand-lime); font-size: 16.5px; font-weight: 700; color: #101315; }
+.xp-home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; min-height: 44px; }
+.xp-home-foot a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; border-radius: 8px; font-weight: 600; color: #ffffff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.xp-home-stand { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; margin-top: 12px; padding: 16px 18px; border-radius: 20px; background: var(--brand-lime); }
+.xp-home .xp-home-stand { color: #101315; }
+.xp-home-stand strong { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.xp-home-stand span { font-size: 15.5px; line-height: 1.35; }
+.xp-home-stand b { display: block; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.xp-home-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.xp-home-do a { display: inline-flex; flex: 1 1 150px; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 16px; border: 1px solid #6c7579; border-radius: 16px; font-size: 16px; font-weight: 600; text-align: center; }
+.xp-home-list { margin-top: 10px; }
+.xp-home-list li + li { border-top: 1px solid #343b3e; }
+.xp-home-list a { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 8px 0; border-radius: 8px; }
+.xp-home-list span { min-width: 0; }
+.xp-home-list b { display: block; font-size: 16.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.xp-home-list small { display: block; font-size: 14.5px; line-height: 1.4; color: #c3c9cb; overflow-wrap: anywhere; }
+.xp-home-list i { flex: none; font-size: 14.5px; font-style: normal; color: #c3c9cb; }
+@media (hover: hover) { .xp-home-do a:hover { background: #22282b; } }
+@media (min-width: 1024px) {
+  .xp-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 0 32px; margin-top: 24px; padding: 26px 28px; }
+  .xp-home > :is(.xp-home-top, .xp-home-event) { grid-column: 1; }
+  .xp-home-event { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+  .xp-home-event select { flex: none; width: 100%; }
+  .xp-home > :nth-child(n + 3) { grid-column: 2; }
+  .xp-home > h3 { grid-row: 1; margin-top: 0; font-size: 30px; }
+  .xp-home > :nth-child(4) { grid-row: 2; align-self: start; }
+}

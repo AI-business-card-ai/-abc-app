@@ -1,6 +1,6 @@
 'use client'
 
-import { IconLayoutGrid, IconScan } from '@tabler/icons-react'
+import { IconCheck, IconLayoutGrid, IconScan } from '@tabler/icons-react'
 import { MAX_BATCH_CARDS } from '@/lib/scan/batch'
 
 export type ScanFlow = 'single' | 'multi'
@@ -19,17 +19,20 @@ export default function ScanModeSwitch({
   flow,
   onChange,
   disabled = false,
+  waiting = false,
 }: {
   flow: ScanFlow
   onChange: (flow: ScanFlow) => void
   disabled?: boolean
+  /** A scanned batch that is not saved yet. */
+  waiting?: boolean
 }) {
   const options: { id: ScanFlow; label: string; hint: string; Icon: typeof IconScan }[] = [
     { id: 'single', label: 'Single card', hint: 'One contact at a time', Icon: IconScan },
     {
       id: 'multi',
       label: 'Multi-Card',
-      hint: `Up to ${MAX_BATCH_CARDS} at once`,
+      hint: waiting ? 'Cards to finish' : `Up to ${MAX_BATCH_CARDS} at once`,
       Icon: IconLayoutGrid,
     },
   ]
@@ -46,7 +49,7 @@ export default function ScanModeSwitch({
             aria-selected={active}
             disabled={disabled}
             onClick={() => onChange(option.id)}
-            className={`flex flex-col items-start gap-0.5 rounded-card border px-3.5 py-3 text-left transition-colors duration-200 ease-abc abc-focus-ring disabled:opacity-60 ${
+            className={`flex flex-col items-start gap-0.5 rounded-card border px-3.5 py-3 text-left m-press abc-focus-ring disabled:opacity-60 ${
               active
                 ? 'border-abc-gold-accent bg-abc-raised'
                 : 'border-abc-border bg-abc-card hover:border-abc-border-strong'
@@ -65,6 +68,12 @@ export default function ScanModeSwitch({
               >
                 {option.label}
               </span>
+              {active ? (
+                <IconCheck size={15} stroke={2.4} style={{ color: 'var(--abc-gold-accent)' }} aria-hidden="true" />
+              ) : null}
+              {waiting && option.id === 'multi' && !active ? (
+                <i className="h-2 w-2 rounded-full" style={{ background: 'var(--brand-ink)' }} aria-hidden="true" />
+              ) : null}
             </span>
             <span className="text-[12px] text-abc-muted">{option.hint}</span>
           </button>

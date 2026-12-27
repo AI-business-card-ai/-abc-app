@@ -1,7 +1,7 @@
 'use client'
 
 import { IconRefresh } from '@tabler/icons-react'
-import Button from '@/components/ui/abc/Button'
+import T from '@/components/landing/T'
 
 /**
  * Retries the page that failed, not a fixed one.
@@ -19,9 +19,9 @@ export default function OfflineRetryButton() {
   }
 
   return (
-    <Button onClick={retry} size="lg">
-      <IconRefresh size={18} stroke={1.8} aria-hidden="true" />
-      Try again
-    </Button>
+    <button type="button" className="go" onClick={retry}>
+      <IconRefresh size={20} stroke={2.2} aria-hidden="true" />
+      <span><T en="Try again" de="Noch einmal versuchen" /></span>
+    </button>
   )
 }

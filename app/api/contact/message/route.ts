@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { FOLLOW_UP_MODEL } from '@/lib/ai/models'
 import { NextRequest, NextResponse } from 'next/server'
 import { createRouteHandlerClient } from '@/lib/supabase-route'
 import { getLanguageInstruction } from '@/lib/ai-messages'
@@ -185,7 +186,7 @@ export async function POST(req: NextRequest) {
     const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
     const response = await anthropic.messages.create({
-      model: 'claude-opus-5',
+      model: FOLLOW_UP_MODEL,
       // Generous because thinking and the reply share this budget.
       max_tokens: 2000,
       system: `You write short follow-up messages after a real business meeting. ${languageInstruction} Tone: ${tone}.

@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
     single use by design, so leaving it behind on an early return would leave a
     live binding lying around for a later attempt to pick up.
   */
-  const verified = consumeOAuthState({ state, provider: GMAIL_CONNECT_PROVIDER })
+  const verified = await consumeOAuthState({ state, provider: GMAIL_CONNECT_PROVIDER })
   const returnTo = safeGmailReturnPath(verified.ok ? verified.returnTo : undefined)
 
   // Cancelling at Google is an ordinary outcome, not a failure to investigate.

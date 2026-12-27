@@ -397,9 +397,12 @@ async function main() {
   check('D23b the hotfix test is registered', pkg.scripts?.['test:pwa-private-cache'], 'tsx scripts/test-pwa-private-cache-hotfix.ts')
   const sourceFiles = ['app', 'components', 'lib'].flatMap((dir) => listFiles(path.join(ROOT, dir), /\.(ts|tsx)$/))
   check(
-    'D23c no app code reloads on reconnect or on a worker change',
-    sourceFiles.filter((file) => /addEventListener\(\s*['"](online|controllerchange)['"]/.test(stripComments(read(file)))).map((f) => path.relative(ROOT, f)),
-    []
+    'D23c no app code reloads on reconnect or on a worker change: one hook listens, only to say that there is no network',
+    [
+      sourceFiles.filter((file) => /addEventListener\(\s*['"](online|controllerchange)['"]/.test(stripComments(read(file)))).map((f) => path.relative(ROOT, f)),
+      /reload|refresh|router|location|fetch/.test(stripComments(read(path.join(ROOT, 'lib/hooks/useOnline.ts')))),
+    ],
+    [['lib/hooks/useOnline.ts'], false]
   )
 
   // ═══════════════════ HOTFIX SCOPE (pins for review) ═══════════════════

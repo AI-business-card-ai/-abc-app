@@ -1,3 +1,8 @@
+const { assertIsolatedPreview } = require('./lib/deployment-guard')
+
+// First, so a Preview holding production credentials is never built.
+assertIsolatedPreview(process.env)
+
 const withPWA = require('@ducanh2912/next-pwa').default({
   dest: 'public',
   register: true,
@@ -219,14 +224,11 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_SHA: BUILD_SHA,
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-    ],
-  },
+  /*
+    No `images.remotePatterns`: only files in public/ go through the image
+    optimiser. Card photos are plain <img> tags. The optimiser used to accept
+    any *.supabase.co address, which is any picture anyone puts online.
+  */
   experimental: {
     optimizePackageImports: ['@tabler/icons-react', 'framer-motion'],
   },

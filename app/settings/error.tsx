@@ -1,19 +1,35 @@
 'use client'
 
+import { useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { IconChevronLeft } from '@tabler/icons-react'
+import Link from 'next/link'
+import { SETTINGS_HUB_PATH } from '@/lib/settings/sections'
+
+/** Nothing is shown as empty or switched off when it only could not be read. */
 export default function SettingsError({ reset }: { error: Error; reset: () => void }) {
+  const router = useRouter()
+  const [trying, start] = useTransition()
   return (
-    <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-12 text-center">
-      <p className="text-[15px] font-semibold text-abc-text">Settings could not be opened</p>
-      <p className="mt-1.5 text-[13px] leading-[1.5] text-abc-secondary">
-        Something went wrong loading your account. Try again.
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-5 inline-flex h-[48px] items-center justify-center rounded-btn bg-abc-gold px-5 text-[15px] font-semibold text-[#1a1205] transition-[filter] hover:brightness-[1.06] abc-focus-ring"
-      >
-        Try again
-      </button>
+    <div className="wk">
+      <Link href={SETTINGS_HUB_PATH} className="wk-back abc-focus-ring">
+        <IconChevronLeft size={19} stroke={1.9} aria-hidden="true" />
+        Settings
+      </Link>
+      <h1>Your settings did not load</h1>
+      <p className="wk-lede">Nothing was changed. Check your connection and try again.</p>
+      <div className="wk-actions">
+        <button
+          type="button"
+          className="wk-button m-press abc-focus-ring"
+          data-ink
+          disabled={trying}
+          // The page is rendered on the server: a reset alone would show the same answer again.
+          onClick={() => start(() => { router.refresh(); reset() })}
+        >
+          {trying ? 'Trying…' : 'Try again'}
+        </button>
+      </div>
     </div>
   )
 }

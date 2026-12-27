@@ -12,9 +12,9 @@ export const metadata = {
 }
 
 const hubErrorFallback = (
-  <div className="mx-auto w-full max-w-[560px] abc-page-top px-4 pb-10 text-center">
-    <p className="text-[15px] font-semibold text-abc-text">Settings could not be opened</p>
-    <p className="mt-1.5 text-[13px] text-abc-secondary">Reload the page and try again.</p>
+  <div className="wk">
+    <h1>Settings could not be opened</h1>
+    <p className="wk-lede">Reload the page and try again.</p>
   </div>
 )
 
@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   const profile = await loadSettingsProfile()
   if (!profile) return null
 
-  const { planLabel } = planSummary(profile)
+  const { planLabel, usageLine } = planSummary(profile)
 
   const slug = String(profile.card_slug || '') || null
   const published = Boolean(profile.card_published)
@@ -31,10 +31,11 @@ export default async function SettingsPage() {
     fullName: String(profile.full_name || ''),
     roleAndCompany: [profile.role, profile.company].filter(Boolean).join(' · '),
     avatarUrl: String(profile.card_photo_url || profile.avatar_url || '') || null,
+    email: String(profile.email || ''),
     planLabel,
-    // Three states, said plainly — the same three the My Card screen renders.
-    cardStatus: !slug ? 'No public link yet' : published ? 'Live' : 'Not published yet',
-    publicAddress: slug ? publicCardUrl(slug) : null,
+    usageLine,
+    // The same three states the My Card screen renders.
+    card: { state: !slug ? 'none' : published ? 'live' : 'draft', address: slug ? publicCardUrl(slug) : null },
     // Omitted entirely when unset — see followUpSummary.
     followUp: followUpSummary(profile),
   }

@@ -1,4 +1,4 @@
-import { CARD_ACCENT_DEFAULT } from '@/lib/card/types'
+import { CARD_ACCENT_DEFAULT, normalizeCardTheme } from '@/lib/card/types'
 import { DEFAULT_RESEARCH_PREFERENCES } from '@/lib/research'
 import { getScanLimitForPlan } from '@/lib/scan-limits'
 import type { ABCProfile } from '@/lib/types'
@@ -155,7 +155,7 @@ export function normalizeAbcProfile(
     card_published: Boolean(data.card_published),
     card_branding_removed: Boolean(data.card_branding_removed),
     card_accent: asNullableString(data.card_accent) || CARD_ACCENT_DEFAULT,
-    card_theme: data.card_theme === 'light' ? 'light' : 'graphite',
+    card_theme: normalizeCardTheme(data.card_theme),
     card_tagline: asNullableString(data.card_tagline),
     what_i_do: asNullableString(data.what_i_do),
     looking_for: asNullableString(data.looking_for),

@@ -86,14 +86,14 @@ function sign(body: string): string {
  * The caller must already have an authenticated owner — this records a claim,
  * it does not establish one.
  */
-export function createOAuthState(args: {
+export async function createOAuthState(args: {
   ownerId: string
   provider: string
   /** Only for providers that require PKCE; omitted otherwise. */
   verifier?: string
   /** Only for flows that return somewhere specific; omitted otherwise. */
   returnTo?: string
-}): string {
+}): Promise<string> {
   const payload: StatePayload = {
     nonce: randomBytes(NONCE_BYTES).toString('base64url'),
     ownerId: args.ownerId,
@@ -106,7 +106,8 @@ export function createOAuthState(args: {
   const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
   const cookieValue = `${body}.${sign(body)}`
 
-  cookies().set(COOKIE, cookieValue, {
+  const jar = await cookies()
+  jar.set(COOKIE, cookieValue, {
     httpOnly: true,
     // Lax, not Strict: the browser arrives here by top-level redirect from the
     // provider, and Strict would withhold the cookie on exactly that navigation.
@@ -133,8 +134,8 @@ export type StateResult =
  * Every failure returns a reason for the server's own logging and none of them
  * reach the browser, which sees one generic error either way.
  */
-export function consumeOAuthState(args: { state: string | null; provider: string }): StateResult {
-  const jar = cookies()
+export async function consumeOAuthState(args: { state: string | null; provider: string }): Promise<StateResult> {
+  const jar = await cookies()
   const raw = jar.get(COOKIE)?.value
 
   // One use, always. Cleared even on failure so a bad attempt cannot be retried

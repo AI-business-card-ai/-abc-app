@@ -1,0 +1,152 @@
+/* ============================================================
+   ABC MOTION SYSTEM
+   ============================================================
+   One set of durations and curves for the whole product, and the small
+   library of movements built on them. docs/v2/motion-system.md says when to
+   use which.
+
+   Four rules hold everywhere:
+
+   1. Movement explains something: what was pressed, where a thing came from,
+      what changed. Nothing in the app moves on its own.
+   2. In the app nothing waits for a movement. The longest is 360ms and content
+      is usable from its first frame.
+   3. Only transform and opacity move. Colour may change; layout may not.
+   4. Reduced motion keeps the feedback and drops the travel.
+   ============================================================ */
+
+:root {
+  --m-instant: 90ms; /* a press going down */
+  --m-fast: 140ms; /* colour, focus, a press coming back, any exit of a small thing */
+  --m-base: 220ms; /* a state change, a tab, a screen arriving */
+  --m-slow: 360ms; /* a sheet, a dialog, one confirmation */
+  --m-scene: 720ms; /* the public site only: one step of a story */
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arriving */
+  --ease-in: cubic-bezier(0.5, 0, 0.85, 0.3); /* leaving */
+  --ease-move: cubic-bezier(0.6, 0, 0.15, 1); /* going from one place to another */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* a full-width sheet, the iOS curve */
+
+  --m-press-scale: 0.97;
+}
+
+@keyframes m-screen { from { opacity: 0; transform: translateY(8px); } }
+@keyframes m-item { from { opacity: 0; transform: translateY(10px); } }
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-detail { from { opacity: 0; transform: translateX(18px); } }
+@keyframes m-rise { from { transform: translateY(14px); } }
+@keyframes m-sheet { from { transform: translateY(100%); } }
+@keyframes m-dialog { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@keyframes m-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes m-draw { from { stroke-dashoffset: 1; } }
+@keyframes m-nudge {
+  30% { transform: translateX(-5px); }
+  65% { transform: translateX(4px); }
+}
+@keyframes m-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes m-beam { from { transform: translateY(0); } to { transform: translateY(100%); } }
+
+/* ---------- Primitives ---------- */
+
+/* A control answers the finger. The press is quick down and slower back. */
+.m-press {
+  transition:
+    transform var(--m-fast) var(--ease-out),
+    background-color var(--m-fast) linear,
+    border-color var(--m-fast) linear,
+    color var(--m-fast) linear;
+  touch-action: manipulation;
+}
+.m-press:active:not(:disabled) {
+  transform: scale(var(--m-press-scale));
+  transition-duration: var(--m-instant);
+}
+
+/* A screen arriving. On its content, never on the chrome around it. */
+.m-screen { animation: m-screen var(--m-base) var(--ease-out); }
+
+/*
+  Between screens. AppShell sets the attribute once someone has moved, so the
+  page they opened first is painted at once and is never held at opacity 0. A
+  record opened from a list comes in from the side it will go back to. The
+  placeholder of a page that is still loading does not move: the page does.
+*/
+[data-abc-motion] main > :not([data-loading]) { animation: m-screen var(--m-base) var(--ease-out); }
+[data-abc-motion='detail'] main { overflow-x: clip; }
+[data-abc-motion='detail'] main > :not([data-loading]) { animation-name: m-detail; }
+
+/* The opening of a public page: it settles into place, visible from the first frame. */
+.m-rise { animation: m-rise var(--m-slow) var(--ease-out); }
+
+/* The public card's actions settle after the person does. Transform only: they can be read and tapped throughout. */
+.abc-card-full .interactive { animation: m-rise var(--m-slow) 40ms var(--ease-out) backwards; }
+
+/* Rows of a list that has just loaded: the first eight, 28ms apart. */
+.m-list > * { animation: m-item var(--m-base) var(--ease-out) backwards; }
+.m-list > :nth-child(2) { animation-delay: 28ms; }
+.m-list > :nth-child(3) { animation-delay: 56ms; }
+.m-list > :nth-child(4) { animation-delay: 84ms; }
+.m-list > :nth-child(5) { animation-delay: 112ms; }
+.m-list > :nth-child(6) { animation-delay: 140ms; }
+.m-list > :nth-child(7) { animation-delay: 168ms; }
+.m-list > :nth-child(n + 8) { animation-delay: 196ms; }
+
+/* Something small that appears in place: a notice, a menu. */
+.m-fade { animation: m-fade var(--m-fast) linear; }
+.m-menu { transform-origin: top right; animation: m-dialog var(--m-fast) var(--ease-out); }
+
+.m-scrim { animation: m-fade var(--m-base) linear; }
+.m-sheet { animation: m-sheet var(--m-slow) var(--ease-sheet); }
+.m-dialog { animation: m-dialog var(--m-base) var(--ease-out); }
+.m-pop { animation: m-pop var(--m-slow) var(--ease-out); }
+
+/* The grip of a sheet that can be pulled down (lib/ui/useDragDismiss.ts). Fingers only. */
+.m-grab {
+  display: none;
+  height: 28px;
+  margin: -20px -20px 0;
+  touch-action: pan-x pinch-zoom;
+}
+.m-grab::before {
+  content: '';
+  width: 40px;
+  height: 4px;
+  margin: 10px auto auto;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.35;
+}
+@media (pointer: coarse) { .m-grab { display: flex; } }
+
+/* A tick that is drawn, on a path with pathLength="1". */
+.m-draw { stroke-dasharray: 1; animation: m-draw var(--m-slow) 80ms var(--ease-move) backwards; }
+
+/* One nudge for a refused action. The message beside it says why. */
+.m-nudge { animation: m-nudge var(--m-base) var(--ease-move); }
+
+/* Waiting. The shape of what is coming, with a sheen that says it is still on its way. */
+.m-skeleton { position: relative; overflow: hidden; background: var(--abc-raised); }
+.m-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: m-sheen 1.3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-press:active:not(:disabled) { transform: none; }
+  .m-screen,
+  [data-abc-motion] main > :not([data-loading]),
+  .m-list > *,
+  .m-menu,
+  .m-sheet,
+  .m-dialog,
+  .m-pop { animation-name: m-fade; animation-duration: var(--m-fast); animation-delay: 0s; }
+  .m-draw,
+  .m-rise,
+  .abc-card-full .interactive,
+  .m-nudge,
+  .m-skeleton::after { animation: none; }
+  .m-draw { stroke-dashoffset: 0; }
+}

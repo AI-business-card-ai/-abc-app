@@ -1,5 +1,7 @@
+import '../entry.css'
 import PublicDoc, { type DocClause } from '@/components/landing/PublicDoc'
 
+export const viewport = { themeColor: '#080a0b' }
 export const metadata = { title: 'Privacy Policy — ABC', description: 'How ABC AI Business Card handles your data.' }
 
 /*

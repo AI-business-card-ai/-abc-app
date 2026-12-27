@@ -6,6 +6,7 @@ import {
   ClaudeVisionError,
   ClaudeAnalysisError,
 } from '@/lib/claude'
+import { AiProviderError } from '@/lib/ai/provider'
 import { contactMatchesOwnerProfile } from '@/lib/contact-owner-guard'
 import { getScanLimitForPlan } from '@/lib/scan-limits'
 import { chargeAcceptedCards, resolveScanEntitlement } from '@/lib/scan/entitlement'
@@ -19,6 +20,9 @@ import {
 } from '@/lib/scan-card-validation'
 import { toCandidate } from '@/lib/scan/candidate'
 import { ABCProfile } from '@/lib/types'
+
+/** Two attempts at reading a card, with the time around them. */
+export const maxDuration = 90
 
 /** Capture sources the scanner can report; anything else is ignored. */
 const CAPTURE_SOURCES = ['business_card', 'badge', 'qr', 'document', 'upload', 'auto'] as const
@@ -245,6 +249,11 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     console.error('Scan error:', err)
+
+    // The provider failed, so better light would change nothing. No credit was spent.
+    if (err instanceof AiProviderError) {
+      return NextResponse.json({ success: false, error: SCAN_NOT_COMPLETED_ERROR }, { status: 503 })
+    }
 
     if (err instanceof ClaudeVisionError || err instanceof ClaudeAnalysisError) {
       return unreadableCardResponse(502)

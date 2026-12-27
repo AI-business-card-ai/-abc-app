@@ -11,7 +11,8 @@ import { createRouteHandlerClient } from '@/lib/supabase-route'
  * Stages move here and nowhere else — only because the owner asked. Won and
  * Lost are stages like the others, so a closed deal can be reopened.
  */
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   try {
     const supabase = createRouteHandlerClient()
     const {

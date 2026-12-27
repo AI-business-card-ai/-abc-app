@@ -1,0 +1,184 @@
+/* ============================================================
+   MY CARD
+   ============================================================
+   The person's own card carries the colour here, whichever theme they chose,
+   so the screen around it is the warm ground, ink and white. Colours come from
+   brand.css, movement from motion.css and TurnCard.
+   ============================================================ */
+
+.mc { max-width: 520px; }
+.mc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: -18px; }
+.mc-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.026em; line-height: 1.15; }
+.mc-state { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 9px; border-radius: 99px; background: var(--brand-well); font-size: 13px; font-weight: 600; }
+.mc-state[data-live] { background: var(--brand-lime); }
+
+/* ---------- The card ---------- */
+
+.mc-stage { margin-top: 8px; scroll-margin: calc(66px + env(safe-area-inset-top)) 0 calc(84px + env(safe-area-inset-bottom)); }
+.mc-turn { display: grid; cursor: pointer; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.mc-side { grid-area: 1 / 1; min-width: 0; border-radius: 22px; box-shadow: 0 26px 44px -30px rgba(16, 19, 21, 0.55); }
+.mc-side[data-away] { visibility: hidden; }
+.mc-side > * { height: 100%; border-radius: 22px; }
+
+.mc-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border: 1px solid var(--brand-line);
+  background: #fff;
+  color: var(--brand-ink);
+  text-align: center;
+}
+.mc-qr-code { width: min(100%, 320px, 100dvh - 250px); }
+.mc-qr-text { margin-top: 14px; }
+.mc-qr-name { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.mc-qr-company { margin-top: 2px; font-size: 15px; color: var(--brand-ink-2); overflow-wrap: anywhere; }
+.mc-qr-failed { display: grid; place-content: center; width: min(100%, 320px); aspect-ratio: 1; border: 1px dashed var(--brand-edge); border-radius: 18px; font-size: 16px; }
+.mc-qr-failed button { min-height: 46px; padding: 0 14px; border-radius: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- What to do with it ---------- */
+
+.mc-actions { margin-top: 10px; }
+.mc-main { min-height: 52px; font-size: 17px; }
+.mc-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.mc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 58px;
+  padding: 5px 2px;
+  border: 1px solid var(--brand-edge);
+  border-radius: 15px;
+  background: var(--brand-paper);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.mc-tile:hover { border-color: var(--brand-ink); }
+.mc-note { margin-top: 10px; font-size: 14px; line-height: 1.4; color: var(--brand-ink-2); text-align: center; }
+.mc-note:empty { display: none; }
+
+/* ---------- The rest ---------- */
+
+.mc-rest { display: grid; gap: 12px; margin-top: 18px; }
+.mc-panel { display: grid; gap: 8px; padding: 18px; border-radius: 22px; background: var(--brand-paper); box-shadow: 0 0 0 1px var(--brand-line); }
+.mc-panel h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.012em; }
+.mc-panel > p { font-size: 15px; line-height: 1.45; color: var(--brand-ink-2); overflow-wrap: anywhere; }
+.mc-panel strong { font-weight: 600; color: var(--brand-ink); }
+.mc-panel > a + a { margin-top: 0; }
+.mc-address { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-radius: 8px; font-size: 16px; font-weight: 600; }
+.mc-address span { min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.mc-address svg { flex: none; }
+
+/* The same height whatever arrives, so nothing under it moves. */
+.mc-numbers { min-height: 128px; align-content: start; }
+.mc-numbers dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mc-numbers dl > div { display: flex; flex-direction: column; padding-right: 4px; }
+.mc-numbers dl > div + div { padding-left: 12px; border-left: 1px solid var(--brand-line); }
+.mc-numbers dd { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.mc-numbers dt { font-size: 13px; font-weight: 600; line-height: 1.3; }
+.mc-numbers small { display: block; font-size: 13px; font-weight: 400; color: var(--brand-ink-2); }
+
+.mc-list > li + li { border-top: 1px solid var(--brand-line); }
+.mc-list :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; border-radius: 8px; font-size: 15px; font-weight: 600; text-align: left; }
+.mc-list span { flex: 1; min-width: 0; }
+.mc-list svg { flex: none; }
+.mc-list small { display: block; font-size: 13px; font-weight: 400; color: var(--brand-ink-2); }
+.mc-scan { padding: 4px 0; font-size: 14px; color: var(--brand-ink-2); text-align: center; }
+.mc-scan a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 6px; font-weight: 600; color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- The share sheet ---------- */
+
+.mc-sheet-head { flex: 1; min-width: 0; }
+.mc-sheet-head h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.mc-sheet-head p { margin-top: 2px; overflow: hidden; font-size: 14px; color: var(--brand-ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.mc-close { display: grid; place-items: center; flex: none; align-self: flex-start; width: 46px; height: 46px; border-radius: 99px; }
+.mc-close:hover { background: var(--brand-well); }
+.mc-send { min-height: 56px; margin-bottom: 12px; }
+.mc-list--sheet { padding: 2px 16px; border-radius: 20px; background: var(--brand-paper); }
+.mc-list--sheet :is(a, button) { min-height: 62px; font-size: 16px; }
+.mc-wallet { margin-top: 20px; }
+.mc-wallet h3 { font-size: 16px; font-weight: 700; }
+.mc-wallet p { margin-top: 3px; font-size: 14px; line-height: 1.45; color: var(--brand-ink-2); }
+.mc-passes { display: grid; gap: 8px; margin-top: 12px; }
+.mc-pass { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; border-radius: 13px; background: #000; color: #fff; font-size: 16px; font-weight: 600; }
+.mc-pass[aria-disabled] { border: 1px dashed var(--brand-edge); background: none; color: var(--brand-ink-2); }
+.mc-spin { animation: mc-spin 900ms linear infinite; }
+@keyframes mc-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .mc-spin { animation-duration: 3s; } }
+
+/* No pass this time: why, and the one thing that helps. */
+.mc-trouble { display: flex; gap: 11px; margin-top: 12px; padding: 14px 15px; border: 1px solid var(--brand-edge); border-radius: 15px; background: var(--brand-paper); text-align: left; scroll-margin: 14px; }
+.mc-trouble > svg { flex: none; color: var(--brand-ink); }
+.mc-trouble strong { display: block; color: var(--brand-ink); font-size: 16px; font-weight: 650; line-height: 1.35; }
+.mc-trouble p { margin-top: 2px; font-size: 14.5px; line-height: 1.45; color: var(--brand-ink-2); }
+.mc-trouble :is(button, a) { display: inline-flex; align-items: center; min-height: 46px; margin-top: 11px; padding: 0 17px; border-radius: 13px; background: var(--brand-ink); font-size: 15.5px; font-weight: 600; color: var(--brand-lime); }
+
+/* ---------- Presenting ---------- */
+
+.mc-stand { background: #fff; color: var(--brand-ink); }
+.mc-stand-code { display: flex; flex-direction: column; align-items: center; min-height: calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); justify-content: center; padding-bottom: 5dvh; text-align: center; }
+.mc-stand-code > button { width: min(100%, 440px, 100dvh - 250px); border-radius: 12px; }
+.mc-stand-code h2 { margin-top: 24px; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; overflow-wrap: anywhere; }
+.mc-stand-code p { margin-top: 5px; font-size: 18px; color: var(--brand-ink-2); overflow-wrap: anywhere; }
+
+.mc-beside { display: none; }
+
+/* Most phones: the four actions end above the menu, also with a notch and a home bar. */
+@media (max-width: 639px) and (max-height: 860px) {
+  .mc-actions { margin-top: 8px; }
+  .mc-main { min-height: 50px; }
+  .mc-tile { gap: 3px; min-height: 50px; padding: 3px 2px; }
+}
+
+/* ---------- Wider, and a phone held sideways ---------- */
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mc-head { margin-top: 0; }
+}
+
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 500px) {
+  .mc { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); grid-template-rows: repeat(3, auto) 1fr; column-gap: 40px; align-items: start; max-width: 1040px; }
+  .mc-stage { grid-column: 1; grid-row: 1 / -1; margin-top: 0; }
+  .mc-head, .mc-beside, .mc-actions, .mc-rest { grid-column: 2; }
+}
+@media (min-width: 1024px) {
+  .mc-head { margin-top: 0; }
+  .mc-head h1 { font-size: 34px; }
+  .mc-stage { position: sticky; top: 32px; }
+  .mc-turn { cursor: default; }
+  .mc-beside { display: block; margin-top: 18px; }
+  .mc-beside .mc-qr { flex-direction: row; gap: 22px; padding: 14px 22px 14px 14px; border-radius: 26px; text-align: left; }
+  .mc-beside .mc-qr-code { flex: none; width: 212px; }
+  .mc-beside .mc-qr-text { display: grid; flex: 1; gap: 6px; min-width: 0; margin: 0; font-size: 15px; line-height: 1.45; color: var(--brand-ink-2); }
+  .mc-beside h2 { font-size: 17px; font-weight: 700; color: var(--brand-ink); }
+  .mc-beside .mc-address { color: var(--brand-ink); }
+  .mc-panel--address { display: none; }
+  .mc-main { display: none; }
+  .mc-row { margin-top: 0; gap: 10px; }
+  .mc-tile { flex-direction: row; gap: 9px; min-height: 54px; font-size: 15px; }
+  .mc-present { order: -1; border-color: var(--brand-ink); background: var(--brand-ink); color: var(--brand-lime); }
+  .mc-present:hover { filter: brightness(1.25); }
+}
+/* A tablet on its side: the menu takes a quarter, so the code stands above its address. */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .mc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
+  .mc-beside .mc-qr { flex-direction: column; align-items: stretch; gap: 6px; padding: 14px 20px 18px; }
+  .mc-beside .mc-qr-code { width: min(100%, 212px); margin-inline: auto; }
+  .mc-row { gap: 8px; }
+  .mc-tile { flex-direction: column; gap: 4px; min-height: 62px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .mc { column-gap: 22px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mc-qr-code { width: min(100%, 100dvh - 190px); }
+  /* At the top of the card, where the screen is. */
+  .mc-qr { justify-content: flex-start; padding: 12px; }
+  .mc-qr-text { margin-top: 6px; }
+  .mc-qr-name { font-size: 17px; }
+  .mc-stand-code { flex-direction: row; gap: 24px; }
+  .mc-stand-code > button { width: min(46vw, 100dvh - 84px); }
+}

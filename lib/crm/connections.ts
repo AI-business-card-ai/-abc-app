@@ -1,3 +1,4 @@
+import { isMissingSchema } from '@/lib/opportunities/store'
 import { randomUUID } from 'crypto'
 import { createServerSupabase } from '@/lib/supabase'
 import { decryptToken, encryptToken } from '@/lib/crm/encryption'
@@ -48,6 +49,8 @@ export type CrmConnectionStatus = {
   remoteAccountId: string | null
   connectedAt: string | null
   needsReconnect: boolean
+  /** The read failed, so `connected: false` says nothing about the connection. */
+  unread?: true
 }
 
 type Row = {
@@ -123,7 +126,7 @@ export async function getCrmConnectionStatus(
 ): Promise<CrmConnectionStatus> {
   const supabase = createServerSupabase()
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('crm_connections')
     .select('remote_account_id, connected_at, needs_reconnect')
     .eq('user_id', ownerId)
@@ -131,7 +134,10 @@ export async function getCrmConnectionStatus(
     .maybeSingle()
 
   if (!data) {
-    return { provider, connected: false, remoteAccountId: null, connectedAt: null, needsReconnect: false }
+    const none = { provider, connected: false, remoteAccountId: null, connectedAt: null, needsReconnect: false }
+    if (!error || isMissingSchema(error)) return none
+    console.error('[crm] connection status read failed:', error.code ?? 'unknown')
+    return { ...none, unread: true }
   }
 
   return {

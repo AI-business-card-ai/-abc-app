@@ -143,14 +143,19 @@ export async function loadBatch(
     .eq('user_id', ownerId)
     .maybeSingle()
 
-  if (error || !batchRow) return null
+  // 22P02: not an id at all, so nobody's batch.
+  if (error && error.code !== '22P02') throw new Error(`batch not read: ${error.message}`)
+  if (!batchRow) return null
 
-  const { data: itemRows } = await supabase
+  // Not read is not empty: an empty answer here used to look like a batch without cards.
+  const { data: itemRows, error: itemsError } = await supabase
     .from('scan_batch_items')
     .select('*')
     .eq('batch_id', batchId)
     .eq('user_id', ownerId)
     .order('position', { ascending: true })
+
+  if (itemsError) throw new Error(`batch cards not read: ${itemsError.message}`)
 
   const rows = (itemRows || []) as Row[]
 
@@ -405,12 +410,14 @@ export async function applyItemPatches(
     if (typeof patch.selected === 'boolean') update.selected = patch.selected
     if (typeof patch.linkToExisting === 'boolean') update.link_to_existing = patch.linkToExisting
 
-    await supabase
+    const { error } = await supabase
       .from('scan_batch_items')
       .update(update)
       .eq('id', patch.id)
       .eq('batch_id', batchId)
       .eq('user_id', ownerId)
+    // The review says "kept" on the strength of this answer.
+    if (error) throw new Error(`correction not stored: ${error.message}`)
   }
 }
 
@@ -453,7 +460,7 @@ export async function saveSharedContext(
   batchId: string,
   context: BatchSharedContext
 ): Promise<void> {
-  await supabase
+  const { error } = await supabase
     .from('scan_batches')
     .update({
       shared_event: context.event.trim() || null,
@@ -467,6 +474,7 @@ export async function saveSharedContext(
     })
     .eq('id', batchId)
     .eq('user_id', ownerId)
+  if (error) throw new Error(`shared meeting not stored: ${error.message}`)
 }
 
 export type SavedBatchContact = {
@@ -813,7 +821,8 @@ export async function saveBatchContacts(
     .eq('id', batchId)
     .eq('user_id', ownerId)
 
-  const refreshed = await loadBatch(supabase, ownerId, batchId)
+  // The contacts exist and are paid for. Not reading them back does not undo that.
+  const refreshed = await loadBatch(supabase, ownerId, batchId).catch(() => null)
   return {
     batch: refreshed || batch,
     created,

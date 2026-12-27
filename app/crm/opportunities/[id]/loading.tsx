@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/abc/Bits'
 
 export default function OpportunityLoading() {
   return (
-    <div className="mx-auto w-full max-w-[1100px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading opportunity">
+    <div data-loading className="mx-auto w-full max-w-[1100px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading opportunity">
       <Skeleton className="h-4 w-14" />
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
         <Skeleton className="h-16 w-16" radius={999} />

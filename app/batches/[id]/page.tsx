@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { notFound } from 'next/navigation'
 import { createServerComponentClient } from '@/lib/supabase-server'
 import { createServerSupabase } from '@/lib/supabase'
+import { requestClock } from '@/lib/clock-server'
 import { loadBatch } from '@/lib/scan/batch-store'
 import BatchDetailView from '@/components/scan/BatchDetailView'
 
@@ -19,7 +20,8 @@ export const metadata = {
   title: 'Scan batch — ABC',
 }
 
-export default async function BatchPage({ params }: { params: { id: string } }) {
+export default async function BatchPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const auth = createServerComponentClient()
   const {
     data: { user },
@@ -32,16 +34,19 @@ export default async function BatchPage({ params }: { params: { id: string } }) 
   const batch = await loadBatch(createServerSupabase(), user.id, params.id)
   if (!batch) notFound()
 
-  const { data: contacts } = await createServerSupabase()
+  const { data: contacts, error } = await createServerSupabase()
     .from('scanned_contacts')
     .select('id, name, company, role, email, phone')
     .eq('user_id', user.id)
     .eq('scan_batch_id', params.id)
     .order('created_at', { ascending: true })
 
+  if (error) throw new Error('batch contacts not read')
+
   return (
     <BatchDetailView
       batch={batch}
+      serverClock={await requestClock()}
       contacts={(contacts || []).map((row) => ({
         id: String(row.id),
         name: typeof row.name === 'string' ? row.name : '',

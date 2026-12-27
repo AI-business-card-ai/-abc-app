@@ -2,7 +2,6 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
   CardEvent,
   CardLink,
-  CardTheme,
   DigitalCardData,
   SocialEnabledMap,
   SocialNetwork,
@@ -11,11 +10,12 @@ import {
   CARD_ACCENT_DEFAULT,
   LEGACY_CARD_ACCENTS,
   normalizeCardEventRow,
+  normalizeCardTheme,
   normalizeCoverFit,
   normalizeCoverPosition,
   normalizeMediaTransforms,
 } from '@/lib/card/types'
-import { normalizeSocialUrl, normalizeWebsiteUrl } from '@/lib/card/social'
+import { normalizeCardLink, normalizeSocialUrl, normalizeWebsiteUrl } from '@/lib/card/social'
 import {
   SHOWCASE_TITLE_DEFAULT,
   normalizeShowcaseRow,
@@ -121,12 +121,15 @@ export function mapProfileToCardData(
     threadsUrl: normalizeSocialUrl('threads', asString(profile.threads_url)),
     socialEnabled,
     accent: normalizeAccent(asString(profile.card_accent)),
-    theme: ((asString(profile.card_theme) as CardTheme) || 'graphite') === 'light' ? 'light' : 'graphite',
+    theme: normalizeCardTheme(profile.card_theme),
     brandingRemoved: asBool(profile.card_branding_removed, false),
     published: asBool(profile.card_published, false),
     links: links
       .filter((l) => l.is_active)
-      .slice()
+      .flatMap((l) => {
+        const url = normalizeCardLink(l.url)
+        return url ? [{ ...l, url }] : []
+      })
       .sort((a, b) => a.sort_order - b.sort_order),
     events: events
       .filter((e) => !e.date_to || e.date_to >= todayISO())

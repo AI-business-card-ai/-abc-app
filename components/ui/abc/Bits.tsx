@@ -129,7 +129,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
       {EmptyIcon ? (
-        <span className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full border border-abc-border bg-abc-raised">
+        <span className="m-pop mb-3.5 flex h-11 w-11 items-center justify-center rounded-full border border-abc-border bg-abc-raised">
           <EmptyIcon size={20} stroke={1.6} style={{ color: 'var(--abc-text-muted)' }} />
         </span>
       ) : null}

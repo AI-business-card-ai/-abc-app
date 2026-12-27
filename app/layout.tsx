@@ -1,13 +1,20 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import './motion.css'
+import './brand.css'
 import AppShell from '@/components/layout/AppShell'
 import NativeShellBridge from '@/components/native/NativeShellBridge'
 import { SITE_URL } from '@/lib/site'
+import { APPEARANCE_SCRIPT } from '@/lib/ui/appearance'
 
-// latin-ext keeps diacritics (Novák, Bureš) sharp
+/*
+  `subsets` only says what is fetched ahead of need. The face still covers
+  latin-ext (Novák, Bureš): the browser loads that file, 85 kB, on the first
+  page that has such a letter instead of on every page.
+*/
 const inter = Inter({
-  subsets: ['latin', 'latin-ext'],
+  subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
 })
@@ -53,8 +60,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={inter.variable}>
+    // The script below may write one attribute here before React arrives.
+    <html lang="en" className={inter.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
         {/*
           The running build, in the markup. `curl` it, or read it from a
           phone's console, and the "which version am I on" question is closed

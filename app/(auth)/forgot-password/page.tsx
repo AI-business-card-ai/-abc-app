@@ -2,7 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { GateTitle, useGate } from '@/components/gate/Gate'
+import GateCard from '@/components/gate/GateCard'
+import { Done, Field, GateStage, Go, Notice } from '@/components/gate/parts'
+import T from '@/components/landing/T'
+import { checkForm, type Problems, type Wanted } from '@/lib/gate/check'
+import { say } from '@/lib/gate/say'
 import { createClientComponent } from '@/lib/supabase'
 
 /**
@@ -19,22 +24,37 @@ import { createClientComponent } from '@/lib/supabase'
  */
 
 /** Said no matter what happened, so nothing about the address is revealed. */
-const GENERIC_SENT =
-  "If an account exists for that email, we've sent a password reset link. Check your inbox."
+const GENERIC_SENT = {
+  en: "If an account exists for that email, we've sent a password reset link. Check your inbox.",
+  de: 'Wenn es zu dieser E-Mail ein Konto gibt, haben wir dir einen Link zum Zurücksetzen geschickt. Schau in dein Postfach.',
+}
+
+const WANTED: Wanted[] = [
+  {
+    id: 'email',
+    missing: { en: 'Enter the email you signed up with.', de: 'Gib die E-Mail-Adresse ein, mit der du dich registriert hast.' },
+    wrong: { en: 'This email address is not complete.', de: 'Diese E-Mail-Adresse ist nicht vollständig.' },
+  },
+]
 
 export default function ForgotPasswordPage() {
+  const { lang } = useGate()
   const supabase = createClientComponent()
 
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [problems, setProblems] = useState<Problems>({})
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (loading) return
-    setLoading(true)
+    const found = checkForm(WANTED)
+    setProblems(found)
     setError(null)
+    if (Object.keys(found).length) return
+    setLoading(true)
 
     try {
       /*
@@ -76,90 +96,66 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-bg min-h-screen flex flex-col justify-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative flex flex-col gap-8"
-      >
-        <div className="text-center">
-          <h1
-            className="gradient-text text-6xl font-black tracking-tight"
-            style={{ filter: 'drop-shadow(0 0 24px rgba(233, 166, 47, 0.28))' }}
-          >
-            ABC
-          </h1>
-          <p className="mt-3 text-sm text-text-secondary">Reset your password</p>
-        </div>
-
-        <div
-          className="rounded-xl p-4 flex flex-col gap-3"
-          style={{
-            background: 'var(--abc-raised)',
-            border: '1px solid var(--abc-border)',
-          }}
-        >
-          {sent ? (
-            <p
-              className="rounded-lg px-3 py-3 text-xs leading-relaxed"
-              style={{
-                background: 'rgba(34, 197, 94, 0.1)',
-                border: '1px solid rgba(34, 197, 94, 0.35)',
-                color: 'var(--abc-green)',
-              }}
-              role="status"
-            >
-              {GENERIC_SENT}
-            </p>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              <p className="text-xs leading-relaxed text-text-secondary">
-                Enter the email you signed up with and we&apos;ll send you a link to choose a new
-                password.
-              </p>
-
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                autoComplete="email"
-                className="abc-input interactive-input px-3 py-2.5 text-xs opacity-90"
+    <GateStage
+      title={
+        sent
+          ? { en: <>Check your <br /><em>email.</em></>, de: <>Schau in dein <br /><em>Postfach.</em></> }
+          : { en: <>Reset your <br /><em>password.</em></>, de: <>Passwort <br /><em>zurücksetzen.</em></> }
+      }
+      text={
+        sent
+          ? undefined
+          : { en: 'We will send you a link to choose a new one.', de: 'Wir schicken dir einen Link, mit dem du ein neues wählst.' }
+      }
+      scene={<GateCard plain />}
+    >
+      <GateTitle en="Reset your password — ABC Card" de="Passwort zurücksetzen — ABC Card" />
+      {sent ? (
+        <>
+          <div className="after" role="status">
+            <Done />
+            <p><T {...GENERIC_SENT} /></p>
+            <p>
+              <T
+                en="Open the link in this browser. Nothing after a few minutes? Look in your spam folder."
+                de="Öffne den Link in diesem Browser. Nach ein paar Minuten nichts da? Sieh im Spam-Ordner nach."
               />
+            </p>
+          </div>
+          <button type="button" className="second" onClick={() => setSent(false)}>
+            <T en="Use another email" de="Andere E-Mail verwenden" />
+          </button>
+        </>
+      ) : (
+        <form onSubmit={handleSubmit} method="post" noValidate>
+          <Field
+            id="email"
+            type="email"
+            label={{ en: 'Email you signed up with', de: 'E-Mail, mit der du registriert bist' }}
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            value={email}
+            problem={problems.email}
+            onValue={(value) => {
+              setEmail(value)
+              setProblems({})
+            }}
+          />
 
-              {error && (
-                <p
-                  className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300"
-                  role="alert"
-                >
-                  {error}
-                </p>
-              )}
+          {error ? <Notice tone="error">{say(error, lang)}</Notice> : null}
 
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={loading}
-                className={`interactive w-full rounded-lg text-xs font-medium py-2.5 transition-opacity ${
-                  loading ? 'opacity-40' : 'opacity-80 hover:opacity-100'
-                }`}
-                style={{ background: 'transparent', border: '1px solid var(--abc-border-strong)', color: 'var(--abc-text-secondary)' }}
-              >
-                {loading ? 'Sending…' : 'Send reset link'}
-              </motion.button>
-            </form>
-          )}
-        </div>
+          <Go busy={loading} working={<T en="Sending…" de="Wird gesendet …" />}>
+            <T en="Send reset link" de="Link senden" />
+          </Go>
+        </form>
+      )}
 
-        <p className="text-center text-sm text-text-secondary relative">
-          Remembered it?{' '}
-          <Link href="/login" className="gradient-text font-semibold interactive transition-opacity">
-            Sign in
-          </Link>
-        </p>
-      </motion.div>
-    </div>
+      <p className="other">
+        <T en="Remembered it?" de="Doch wieder eingefallen?" /> <Link href="/login"><T en="Log in" de="Anmelden" /></Link>
+      </p>
+    </GateStage>
   )
 }

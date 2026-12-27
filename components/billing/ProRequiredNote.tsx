@@ -31,7 +31,7 @@ export default function ProRequiredNote({
       {showPlanLink ? (
         <Link
           href="/settings/billing"
-          className="mt-2 inline-flex text-[13px] font-medium text-abc-text underline-offset-2 hover:underline abc-focus-ring"
+          className="mt-1 inline-flex min-h-[44px] items-center text-[13px] font-medium text-abc-text underline-offset-2 hover:underline abc-focus-ring"
         >
           See your plan
         </Link>

@@ -14,6 +14,11 @@
  * without a redesign: set `src` (plus `width`/`height`, so the space is
  * reserved and nothing shifts) and the scene switches over.
  *
+ * The landing holds a place for `logo` and `screen-card`. The other slots have
+ * a brief and no place on the page: the film (lib/landing/film.ts) and the
+ * pictures in public/noprecache/landing already do their work, two of those
+ * being screens of the app with sample data.
+ *
  * Deliberately empty: public/hero/abc-hero-visual.webp. It shows capabilities
  * the product no longer has — contact intelligence, match scores, enriched
  * company data — in the retired pink/cyan palette. It must not come back.
@@ -71,7 +76,7 @@ export const MEDIA: Record<MediaSlotId, MediaAsset> = {
   logo: {
     src: null,
     brief: {
-      purpose: 'The approved ABC Card logo for the public header and footer. Until it exists both keep the "ABC." wordmark.',
+      purpose: 'The approved ABC Card logo for the public header and footer. Until it exists every page shows the ABC mark with its name.',
       kind: 'logo',
       aspectDesktop: 'As supplied; SVG, drawn at 24px tall',
       aspectMobile: 'Same',
@@ -83,19 +88,19 @@ export const MEDIA: Record<MediaSlotId, MediaAsset> = {
     src: null,
     brief: {
       purpose:
-        'Two people finishing a real business conversation at an event — a handshake or a phone held between them. The mechanism (card, scan, rail) is drawn in UI over it.',
+        'Two people finishing a real business conversation at a trade fair — a handshake or a phone held between them. It has no place in the present opening, which is about five visitors of a fair. A real, approved photograph with the people’s consent, no legible third-party branding, at least 2000px wide.',
       kind: 'photo',
-      aspectDesktop: '16:9',
-      aspectMobile: '4:5',
-      textSafeArea: true,
-      motion: 'Handshake → scan → context → follow-up → CRM, one continuous move.',
+      aspectDesktop: '1:1',
+      aspectMobile: '4:3',
+      textSafeArea: false,
+      motion: 'None.',
     },
   },
   'hero-recording': {
     src: null,
     brief: {
       purpose:
-        'A real screen recording of ABC Card on a phone, on a demo account with demo contacts: Scan → Save → Context → Follow-up → CRM in one take. It replaces the drawn card inside the hero phone; the rail beside it stays.',
+        'A real screen recording of ABC Card on a phone, on a demo account with demo contacts: Scan → Save → Context → Follow-up → CRM in one take. It plays under the demo, after the visitor’s own try.',
       kind: 'video',
       aspectDesktop: 'Phone portrait, about 9:19.5',
       aspectMobile: 'Phone portrait, about 9:19.5',

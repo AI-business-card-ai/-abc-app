@@ -16,13 +16,14 @@ import type { TablerIcon } from '@tabler/icons-react'
 import GoldTrace from '@/components/dashboard/GoldTrace'
 import Button from '@/components/ui/abc/Button'
 import { CardTitle, ErrorNote, FIELD_LABEL_CLASS, INPUT_CLASS } from '@/components/contacts/detail/parts'
-import { dueDateLabel } from '@/lib/format-date'
 import {
   openEmailComposer,
   openLinkedInComposer,
   openWhatsAppComposer,
 } from '@/lib/outreach-composers'
-import { bucketFor } from '@/lib/followups'
+import { bucketOn, dueLabel } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
+import { TEMPLATE_LANGS, followUpTemplate, type TemplateLang } from '@/lib/followup-template'
 import type { ContactDetail } from '@/lib/contact-detail'
 
 type Channel = 'email' | 'whatsapp' | 'linkedin' | 'sms'
@@ -71,7 +72,8 @@ export default function SmartFollowUpCard({ contact }: { contact: ContactDetail 
   /** The meeting this follow-up is about: the newest, as shown above. */
   const latest = contact.encounters[0]
   const dueAt = latest ? latest.followUpAt : contact.followUpAt
-  const bucket = bucketFor(dueAt)
+  const clock = useClock(contact.clock)
+  const bucket = bucketOn(dueAt, clock)
   const status = bucket ? STATUS[bucket] : null
 
   /*
@@ -121,6 +123,23 @@ export default function SmartFollowUpCard({ contact }: { contact: ContactDetail 
     } finally {
       setGenerating(false)
     }
+  }
+
+  /** The same notes without a model: free, at once, and only ever into the field below. */
+  function startFrom(lang: TemplateLang) {
+    const draft = followUpTemplate(
+      {
+        firstName: contact.firstName,
+        name: contact.name,
+        event: latest ? latest.event : contact.event,
+        discussed: latest ? latest.discussed : contact.discussed,
+        nextStep: latest ? latest.nextAction : contact.nextStep,
+      },
+      lang
+    )
+    setError(null)
+    setSubject(draft.subject)
+    setMessage(draft.message)
   }
 
   /** The owner says the follow-up is done. Nothing external can tell us. */
@@ -198,7 +217,7 @@ export default function SmartFollowUpCard({ contact }: { contact: ContactDetail 
       {dueAt && status ? (
         <p className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-medium" style={{ color: status.color }}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: status.color }} aria-hidden="true" />
-          {status.label} · {dueDateLabel(dueAt)}
+          {status.label} · {dueLabel(dueAt, clock)}
         </p>
       ) : null}
 
@@ -258,6 +277,19 @@ export default function SmartFollowUpCard({ contact }: { contact: ContactDetail 
         <p className="mt-4 rounded-inner border border-dashed border-abc-border px-4 py-5 text-center text-[13.5px] text-abc-secondary">
           Generate a draft, then edit it before you send.
         </p>
+      )}
+
+      {!message ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Start from a template">
+          <span className="text-[13.5px] text-abc-secondary">Or a template from your notes, without AI:</span>
+          {TEMPLATE_LANGS.map(({ id, label }) => (
+            <button key={id} type="button" lang={id} onClick={() => startFrom(id)} className="min-h-[44px] rounded-full border border-abc-border bg-abc-raised px-3.5 text-[13.5px] font-medium text-abc-text transition-colors duration-200 ease-abc hover:border-abc-border-strong abc-focus-ring">
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-2 text-[13px] text-abc-secondary">It repeats your notes. Read it before you send it; ABC never sends it for you.</p>
       )}
 
       {error ? <div className="mt-3"><ErrorNote>{error}</ErrorNote></div> : null}

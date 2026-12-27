@@ -34,6 +34,13 @@ import {
 
 export type { HeroLayerId }
 
+/** A layer's stored numbers, before and after they were rewritten without moving it. */
+export type Settle = <K extends 'portrait' | 'logo'>(
+  layer: K,
+  before: CardMediaTransforms[K],
+  after: CardMediaTransforms[K]
+) => void
+
 /** Only the hero frame is editable; identity and actions are never targets. */
 export default function HeroCanvas({
   card,
@@ -41,12 +48,15 @@ export default function HeroCanvas({
   selected,
   onSelect,
   onChange,
+  onSettle,
 }: {
   card: DigitalCardData
   transforms: CardMediaTransforms
   selected: HeroLayerId
   onSelect: (layer: HeroLayerId) => void
   onChange: (next: CardMediaTransforms) => void
+  /** The same place written the newer way. Nothing moves, so it is not the owner's change. */
+  onSettle: Settle
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -108,14 +118,12 @@ export default function HeroCanvas({
         decouples its position from its size.
       */
       const clamp = (v: number) => Math.min(100, Math.max(0, Math.round(v)))
-      onChange({
-        ...stateRef.current.transforms,
-        logo: {
-          ...stateRef.current.transforms.logo,
-          x: clamp(((er.left + er.width / 2 - fr.left) / fr.width) * 100),
-          y: clamp(((er.top + er.height / 2 - fr.top) / fr.height) * 100),
-          positionModel: 'anchor',
-        },
+      const logo = stateRef.current.transforms.logo
+      onSettle('logo', logo, {
+        ...logo,
+        x: clamp(((er.left + er.width / 2 - fr.left) / fr.width) * 100),
+        y: clamp(((er.top + er.height / 2 - fr.top) / fr.height) * 100),
+        positionModel: 'anchor',
       })
       return true
     }
@@ -128,7 +136,7 @@ export default function HeroCanvas({
       cancelled = true
       window.clearInterval(logoId)
     }
-  }, [card.logoUrl, frameEl, onChange, transforms.logo])
+  }, [card.logoUrl, frameEl, onSettle, transforms.logo])
 
   useEffect(() => {
     if (transforms.portrait.positionModel !== 'legacy') return
@@ -174,14 +182,11 @@ export default function HeroCanvas({
       const centreY = H + (offsetY - H) * s + (contentH * s) / 2
 
       const clamp = (v: number) => Math.min(100, Math.max(0, Math.round(v)))
-      onChange({
-        ...stateRef.current.transforms,
-        portrait: {
-          ...p,
-          x: clamp((centreX / W) * 100),
-          y: clamp((centreY / H) * 100),
-          positionModel: 'anchor',
-        },
+      onSettle('portrait', p, {
+        ...p,
+        x: clamp((centreX / W) * 100),
+        y: clamp((centreY / H) * 100),
+        positionModel: 'anchor',
       })
       return true
     }
@@ -194,7 +199,7 @@ export default function HeroCanvas({
       cancelled = true
       window.clearInterval(id)
     }
-  }, [frameEl, onChange, transforms.portrait])
+  }, [frameEl, onSettle, transforms.portrait])
 
   /** Where the selected layer currently sits, for the selection outline. */
   const measure = useCallback(() => {
@@ -368,7 +373,8 @@ export default function HeroCanvas({
   return (
     <div ref={wrapRef} className="relative">
       <CardHero card={card} size="compact" />
-      <div style={{ height: 14 }} aria-hidden />
+      {/* Room under a classic card. Artwork that runs down the whole card has no edge to keep clear of. */}
+      {card.media.portrait.mode === 'hero' && card.coverUrl ? null : <div style={{ height: 14 }} aria-hidden />}
 
       {/*
         Exactly the hero frame, never the identity below it. The ratio is read
@@ -390,9 +396,8 @@ export default function HeroCanvas({
         }}
       >
         {/*
-          A thin gold frame and four corner ticks — enough to say "this one is
-          selected" without the blue bounding box of a desktop design tool.
-          Editor only: nothing here exists on the saved or public card.
+          A lime line edged in ink, so it is found on a bright photo and on a
+          dark one. Editor only: nothing here is on the saved or public card.
         */}
         {box ? (
           <div
@@ -403,27 +408,28 @@ export default function HeroCanvas({
               top: box.top,
               width: box.width,
               height: box.height,
-              border: '1px solid var(--abc-gold-border)',
+              border: '2px solid var(--brand-lime)',
               borderRadius: 4,
-              boxShadow: '0 0 0 1px rgba(0,0,0,0.28)',
+              boxShadow: '0 0 0 1px var(--brand-ink), inset 0 0 0 1px var(--brand-ink)',
               pointerEvents: 'none',
             }}
           >
             {[
-              { top: -3, left: -3 },
-              { top: -3, right: -3 },
-              { bottom: -3, left: -3 },
-              { bottom: -3, right: -3 },
+              { top: -5, left: -5 },
+              { top: -5, right: -5 },
+              { bottom: -5, left: -5 },
+              { bottom: -5, right: -5 },
             ].map((pos, i) => (
               <span
                 key={i}
                 style={{
                   position: 'absolute',
                   ...pos,
-                  width: 6,
-                  height: 6,
-                  borderRadius: 2,
-                  background: 'var(--abc-gold-accent)',
+                  width: 10,
+                  height: 10,
+                  borderRadius: 3,
+                  border: '1px solid var(--brand-ink)',
+                  background: 'var(--brand-lime)',
                 }}
               />
             ))}

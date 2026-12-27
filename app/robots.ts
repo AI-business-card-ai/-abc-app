@@ -13,6 +13,7 @@ const SIGNED_IN = [
   '/contacts',
   '/follow-ups',
   '/events',
+  '/expo',
   '/chat',
   '/settings',
   '/profile',

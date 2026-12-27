@@ -1,4 +1,6 @@
 import { IconWifiOff } from '@tabler/icons-react'
+import Gate, { GateTitle } from '@/components/gate/Gate'
+import T from '@/components/landing/T'
 import OfflineRetryButton from '@/components/pwa/OfflineRetryButton'
 
 export const metadata = {
@@ -20,23 +22,24 @@ export const metadata = {
  */
 export default function OfflinePage() {
   return (
-    <main
-      className="flex min-h-[100dvh] flex-col items-center justify-center bg-abc-bg px-6 text-center"
-      style={{
-        paddingTop: 'max(24px, env(safe-area-inset-top))',
-        paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
-      }}
-    >
-      <IconWifiOff size={40} stroke={1.6} aria-hidden="true" className="text-abc-muted" />
-      <h1 className="mt-5 text-[20px] font-semibold text-abc-text">You&apos;re offline</h1>
-      <p className="mt-3 max-w-sm text-[14px] leading-[1.6] text-abc-secondary">
-        ABC Card needs an internet connection to open this page. Your card and the contacts you
-        have saved live in your account, not on this device, so they will be here when you
-        reconnect.
-      </p>
-      <div className="mt-8">
+    <Gate bare>
+      <GateTitle en="You&apos;re offline — ABC Card" de="Du bist offline — ABC Card" />
+      <main
+        className="stage lone"
+        style={{ paddingTop: 'max(24px, env(safe-area-inset-top))', paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}
+      >
+        <div className="about">
+          <IconWifiOff className="sign" size={34} stroke={1.8} aria-hidden="true" />
+          <h1><T en={<>You&apos;re <br /><em>offline.</em></>} de={<>Du bist <br /><em>offline.</em></>} /></h1>
+          <p>
+            <T
+              en="ABC Card needs an internet connection to open this page. Your card and the contacts you have saved live in your account, not on this device, so they will be here when you reconnect."
+              de="ABC Card braucht eine Internetverbindung, um diese Seite zu öffnen. Deine Karte und deine gespeicherten Kontakte liegen in deinem Konto, nicht auf diesem Gerät. Sobald du wieder verbunden bist, sind sie da."
+            />
+          </p>
+        </div>
         <OfflineRetryButton />
-      </div>
-    </main>
+      </main>
+    </Gate>
   )
 }

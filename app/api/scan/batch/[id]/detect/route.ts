@@ -6,8 +6,9 @@ import {
   ClaudeVisionError,
   extractBusinessCardsFromImage,
 } from '@/lib/claude'
+import { AiProviderError } from '@/lib/ai/provider'
 import { resolveScanEntitlement } from '@/lib/scan/entitlement'
-import { isTechnicalScanReadError } from '@/lib/scan-card-validation'
+import { SCAN_NOT_COMPLETED_ERROR, isTechnicalScanReadError } from '@/lib/scan-card-validation'
 import {
   appendDetectedCards,
   loadBatch,
@@ -31,7 +32,8 @@ export const runtime = 'nodejs'
 /** A vision call on a ten-card photo is not a two-second request. */
 export const maxDuration = 120
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   try {
     const auth = createRouteHandlerClient()
     const {
@@ -157,14 +159,16 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     // No credit is spent here. See the note above the balance check: a credit
     // buys a kept card, and nothing has been kept yet.
 
-    const refreshed = await loadBatch(supabase, user.id, params.id)
+    // The cards are stored. If they cannot be read back, they are still these.
+    const refreshed =
+      (await loadBatch(supabase, user.id, params.id).catch(() => null)) ?? { ...batch, items: [...batch.items, ...items] }
 
     /*
       Provenance, corrected as the session actually unfolds. A batch opens as
       `single_photo`; the moment a second photograph joins it, it was a guided
       session and says so.
     */
-    const photos = (refreshed?.items.length || 0) > items.length ? 'guided' : batch.sourceKind
+    const photos = refreshed.items.length > items.length ? 'guided' : batch.sourceKind
     if (photos !== batch.sourceKind) {
       await markBatchSource(supabase, user.id, params.id, 'guided')
     }
@@ -186,6 +190,11 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     })
   } catch (err) {
     console.error('[scan/batch] detect failed:', err)
+
+    // The provider failed, so more light would change nothing.
+    if (err instanceof AiProviderError) {
+      return NextResponse.json({ error: SCAN_NOT_COMPLETED_ERROR }, { status: 503 })
+    }
 
     if (err instanceof ClaudeVisionError || err instanceof ClaudeAnalysisError) {
       return NextResponse.json(

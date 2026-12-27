@@ -1,4 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabase } from '@/lib/supabase'
+import { isMissingSchema } from '@/lib/opportunities/store'
 import type { CrmProvider } from '@/lib/crm/connections'
 
 /**
@@ -74,6 +76,40 @@ export async function getMapping(key: MappingKey): Promise<string | null> {
 
   if (error || !data) return null
   return (data.remote_object_id as string | null) ?? null
+}
+
+/**
+ * Which meetings reached a CRM, and through which providers.
+ *
+ * `encounter` is the meeting itself — every provider writes it when the push
+ * succeeds. A contact mapping is deliberately not read here: it says the person
+ * exists in the CRM, not that this meeting was sent.
+ *
+ * Read by the server, because accounts hold no privilege on this table: asked
+ * with a session it is refused every time. The caller passes the account from
+ * that session, and only provider names leave this function.
+ *
+ * `null` when it could not be read. The meetings are still worth showing then,
+ * without a word about the CRM: "not in CRM" would be a guess.
+ */
+export async function crmByEncounter(ownerId: string, encounterIds: readonly string[], supabase: SupabaseClient = createServerSupabase()): Promise<Map<string, string[]> | null> {
+  const byEncounter = new Map<string, string[]>()
+  const batches = Array.from({ length: Math.ceil(encounterIds.length / 200) }, (_, i) => encounterIds.slice(i * 200, i * 200 + 200))
+  const results = await Promise.all(
+    batches.map((ids) => supabase.from('crm_object_mappings').select('local_object_id, provider').eq('user_id', ownerId).eq('local_object_type', 'encounter').in('local_object_id', [...ids]))
+  )
+  for (const { data, error } of results) {
+    if (error) {
+      if (isMissingSchema(error)) continue
+      console.error('[crm] mapping query failed:', error.code ?? 'unknown')
+      return null
+    }
+    for (const row of data ?? []) {
+      const id = String(row.local_object_id)
+      byEncounter.set(id, [...new Set([...(byEncounter.get(id) ?? []), String(row.provider)])])
+    }
+  }
+  return byEncounter
 }
 
 export type MappingSaveResult =

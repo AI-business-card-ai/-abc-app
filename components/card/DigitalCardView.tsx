@@ -13,6 +13,7 @@ import {
   IconBrandYoutube,
   IconCalendarEvent,
   IconChevronRight,
+  IconCheck,
   IconDownload,
   IconMail,
   IconMapPin,
@@ -25,6 +26,7 @@ import type { TablerIcon } from '@tabler/icons-react'
 import type { DigitalCardData, SocialNetwork } from '@/lib/card/types'
 import { LINK_ICON_OPTIONS, CARD_PUBLIC_BASE, isHeroLayout } from '@/lib/card/types'
 import { SITE_URL } from '@/lib/site'
+import SaveBar from '@/components/card/SaveBar'
 import CardHero from '@/components/card/CardHero'
 import ShowcaseGallery from '@/components/card/ShowcaseGallery'
 import { isSocialVisible } from '@/lib/card/public-data'
@@ -88,8 +90,10 @@ export default function DigitalCardView({
   onSaveContact,
 }: Props) {
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle')
+  // The phone decides whether the contact is kept, so this says only what we know: the file was handed over.
+  const [handedOver, setHandedOver] = useState(false)
   const base = getCardThemeTokens(card.theme)
-  const accent = card.accent
+  const accent = base.accent ?? card.accent
   // The action hierarchy follows the chosen composition, not the cutout: a
   // hero card whose subject is missing is still a hero card.
   const hero = isHeroLayout(card.media.portrait)
@@ -208,6 +212,8 @@ export default function DigitalCardView({
   const otherSocials = socials.filter((s) => s.key !== 'linkedin')
 
   function handleSave() {
+    setHandedOver(true)
+    setTimeout(() => setHandedOver(false), 2600)
     if (onSaveContact) {
       onSaveContact()
       return
@@ -240,7 +246,10 @@ export default function DigitalCardView({
 
   return (
     <div
+      className="abc-card-full"
       style={{
+        // Opened from the installed app the page runs under the clock and the home bar.
+        ...(preview ? null : ({ '--card-top': 'env(safe-area-inset-top)' } as React.CSSProperties)),
         width: '100%',
         maxWidth: 460,
         margin: '0 auto',
@@ -270,7 +279,7 @@ export default function DigitalCardView({
       */}
       <CardHero card={card} size="full">
         {card.tagline ? (
-          <p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.5, fontWeight: 500 }}>
+          <p data-part="identity" style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.5, fontWeight: 500 }}>
             {card.tagline}
           </p>
         ) : null}
@@ -280,7 +289,7 @@ export default function DigitalCardView({
           actions so nothing sits between the name and how to reach the person.
         */}
         {card.languages.length > 0 && !hero ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
+          <div data-part="languages" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
             {card.languages.map((lang) => (
               <span
                 key={lang}
@@ -309,6 +318,7 @@ export default function DigitalCardView({
           <>
             {actions.length > 0 ? (
               <div
+                data-part="contact"
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
@@ -382,7 +392,7 @@ export default function DigitalCardView({
         ) : null}
 
         {!hero && actions.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 22 }}>
+          <div data-part="contact" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 22 }}>
             {actions.map((action) => (
               <a
                 key={action.key}
@@ -459,6 +469,7 @@ export default function DigitalCardView({
         {/* Remaining social profiles */}
         {otherSocials.length > 0 ? (
           <div
+            data-part="social"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -496,7 +507,7 @@ export default function DigitalCardView({
         ) : null}
 
         {hero && card.languages.length > 0 ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 18 }}>
+          <div data-part="languages" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 18 }}>
             {card.languages.map((lang) => (
               <span
                 key={lang}
@@ -522,15 +533,15 @@ export default function DigitalCardView({
         <div style={{ marginTop: 24, display: hero ? 'none' : undefined }}>
           <button
             type="button"
-            className="interactive"
+            className="interactive abc-card-save"
             onClick={handleSave}
             style={{
               width: '100%',
               minHeight: 54,
               borderRadius: 13,
               border: 'none',
-              background: accent,
-              color: '#1a1205',
+              background: t.action ?? accent,
+              color: t.onAction,
               fontWeight: 600,
               fontSize: 15.5,
               cursor: 'pointer',
@@ -540,8 +551,8 @@ export default function DigitalCardView({
               gap: 9,
             }}
           >
-            <IconDownload size={19} stroke={1.9} />
-            Save contact
+            {handedOver ? <IconCheck size={19} stroke={2.4} className="m-pop" /> : <IconDownload size={19} stroke={1.9} />}
+            {handedOver ? 'Contact file opened' : 'Save contact'}
           </button>
           <p
             style={{
@@ -583,8 +594,9 @@ export default function DigitalCardView({
 
         {/* About */}
         {card.whatIDo ? (
-          <section style={{ marginTop: 26 }}>
+          <section data-part="about" style={{ marginTop: 26 }}>
             <h2
+              className="abc-card-label"
               style={{
                 margin: '0 0 9px',
                 fontSize: 11,
@@ -605,16 +617,20 @@ export default function DigitalCardView({
         {/* Looking for */}
         {card.lookingFor ? (
           <section
+            data-part="looking"
             style={{
               marginTop: 20,
               padding: '15px 17px',
               borderRadius: 15,
               background: t.surface,
-              border: `1px solid ${t.border}`,
-              borderLeft: `3px solid ${accent}`,
+              // Not `border` and `borderLeft`: in the editor a new theme would redraw the first over the second.
+              borderStyle: 'solid',
+              borderWidth: '1px 1px 1px 3px',
+              borderColor: `${t.border} ${t.border} ${t.border} ${accent}`,
             }}
           >
             <h2
+              className="abc-card-label"
               style={{
                 margin: '0 0 7px',
                 fontSize: 11,
@@ -642,7 +658,7 @@ export default function DigitalCardView({
 
         {/* Saved links */}
         {card.links.length > 0 ? (
-          <section style={{ marginTop: 24 }}>
+          <section data-part="links" style={{ marginTop: 24 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {card.links.map((link) => (
                 <a
@@ -682,8 +698,9 @@ export default function DigitalCardView({
 
         {/* Where to meet them */}
         {card.events.length > 0 ? (
-          <section style={{ marginTop: 26 }}>
+          <section data-part="events" style={{ marginTop: 26 }}>
             <h2
+              className="abc-card-label"
               style={{
                 margin: '0 0 12px',
                 fontSize: 11,
@@ -768,8 +785,9 @@ export default function DigitalCardView({
         </div>
 
         {!card.brandingRemoved ? (
-          <footer style={{ marginTop: 34, textAlign: 'center' }}>
+          <footer style={{ marginTop: 34, marginBottom: preview ? 0 : 'env(safe-area-inset-bottom)', textAlign: 'center' }}>
             <a
+              className="abc-touch"
               href={`${SITE_URL}/?ref=card_${encodeURIComponent(card.slug)}`}
               style={{ color: t.muted, fontSize: 12, textDecoration: 'none' }}
             >
@@ -786,6 +804,7 @@ export default function DigitalCardView({
 
         <div style={{ height: 40 }} aria-hidden />
       </CardHero>
+      {card.theme === 'lime' && !preview && !hero ? <SaveBar onSave={handleSave} /> : null}
     </div>
   )
 }

@@ -3,10 +3,8 @@ import QRCode from 'qrcode'
 import { createServerSupabase } from '@/lib/supabase'
 import { CARD_PUBLIC_BASE } from '@/lib/card/types'
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { slug: string } }
-) {
+export async function GET(req: NextRequest, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   try {
     const slug = decodeURIComponent(params.slug || '').trim().toLowerCase()
     if (!slug) {

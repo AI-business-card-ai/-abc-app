@@ -21,9 +21,9 @@ export default function AppHeader() {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-abc-border backdrop-blur-xl lg:hidden"
+      className="abc-app-header sticky top-0 z-50 border-b border-abc-border backdrop-blur-xl lg:hidden"
       style={{
-        background: 'rgba(251, 247, 239, 0.86)',
+        background: 'var(--abc-header-bg)',
         paddingTop: SAFE_TOP,
         paddingLeft: SAFE_LEFT,
         paddingRight: SAFE_RIGHT,

@@ -23,7 +23,7 @@ export default function Avatar({
 
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-abc-raised ${className}`}
+      className={`${src ? '' : 'abc-initials '}relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-abc-raised ${className}`}
       style={{ width: size, height: size, ...ringStyle }}
     >
       {src ? (

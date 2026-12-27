@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
     ? requested
     : undefined
 
-  const state = createOAuthState({
+  const state = await createOAuthState({
     ownerId: user.id,
     provider: GMAIL_CONNECT_PROVIDER,
     returnTo,

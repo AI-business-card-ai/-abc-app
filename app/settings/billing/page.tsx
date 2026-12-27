@@ -23,11 +23,10 @@ export const metadata = {
  * Whether the web checkout is offered is decided here, on the server, so the
  * store apps never render a purchase button even for a moment.
  */
-export default async function BillingSettingsPage({
-  searchParams,
-}: {
-  searchParams?: { pro?: string; feature?: string }
+export default async function BillingSettingsPage(props: {
+  searchParams?: Promise<{ pro?: string; feature?: string }>
 }) {
+  const searchParams = await props.searchParams
   const profile = await loadSettingsProfile()
   if (!profile) return null
 
@@ -51,7 +50,7 @@ export default async function BillingSettingsPage({
       pro={status.pro}
       proProducts={proProducts}
       requiredFeature={requiredFeature}
-      webCheckout={webCheckoutAvailable(nativePlatformFromHeaders(headers()))}
+      webCheckout={webCheckoutAvailable(nativePlatformFromHeaders(await headers()))}
     />
   )
 }

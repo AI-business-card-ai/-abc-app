@@ -1,3 +1,9 @@
+import '../entry.css'
+import { IconCheck } from '@tabler/icons-react'
+import GateDoc from '@/components/gate/GateDoc'
+
+export const viewport = { themeColor: '#080a0b' }
+
 export const metadata = {
   title: 'Delete your ABC account — ABC',
   description: 'How to delete your ABC account, what is deleted and what may be kept.',
@@ -60,53 +66,41 @@ const SECTIONS: { h: string; items: string[] }[] = [
   },
 ]
 
-export default function AccountDeletionPage({
-  searchParams,
-}: {
-  searchParams?: { deleted?: string }
-}) {
-  const justDeleted = searchParams?.deleted === '1'
+export default async function AccountDeletionPage(props: { searchParams?: Promise<{ deleted?: string }> }) {
+  const justDeleted = (await props.searchParams)?.deleted === '1'
 
   return (
-    <div style={{ background: 'var(--abc-card)', minHeight: '100vh', padding: '0 0 60px' }}>
-      <div style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
-        <a href="/" style={{ display: 'inline-block', marginBottom: 32, fontSize: 20, fontWeight: 900, background: 'linear-gradient(90deg, #c99628, #a97d1c)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ABC</a>
-        <h1 style={{ color: 'var(--abc-text)', fontSize: 28, fontWeight: 900, marginBottom: 8 }}>Delete your ABC account</h1>
-        <p style={{ color: 'var(--abc-text-secondary)', fontSize: 14, lineHeight: 1.7, marginBottom: 32 }}>
-          You can delete your ABC account and the data that belongs to it at any time, from inside ABC.
-        </p>
-
-        {justDeleted ? (
-          <div role="status" style={{ border: '1px solid var(--abc-border)', borderRadius: 12, padding: '16px 18px', marginBottom: 32 }}>
-            <p style={{ color: 'var(--abc-text)', fontSize: 15, fontWeight: 700 }}>Your ABC account has been deleted.</p>
-            <p style={{ color: 'var(--abc-text-secondary)', fontSize: 14, lineHeight: 1.7, marginTop: 4 }}>You have been signed out.</p>
-          </div>
-        ) : null}
-
-        {SECTIONS.map(({ h, items }) => (
-          <div key={h} style={{ marginBottom: 32 }}>
-            <h2 style={{ color: 'var(--abc-text)', fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{h}</h2>
-            <ul style={{ color: 'var(--abc-text-secondary)', fontSize: 14, lineHeight: 1.7, paddingLeft: 20, listStyle: 'disc' }}>
-              {items.map((item) => (
-                <li key={item} style={{ marginBottom: 6 }}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-
-        <div style={{ marginBottom: 32 }}>
-          <h2 style={{ color: 'var(--abc-text)', fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Questions</h2>
-          <p style={{ color: 'var(--abc-text-secondary)', fontSize: 14, lineHeight: 1.7 }}>
-            Contact <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--abc-text)' }}>{SUPPORT_EMAIL}</a>.
-          </p>
-        </div>
-
-        <div style={{ borderTop: '1px solid var(--abc-border)', paddingTop: 24, marginTop: 40, display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-          <a href="/settings/account/delete" style={{ color: '#666', fontSize: 13 }}>Delete my account →</a>
-          <a href="/forgot-password" style={{ color: '#666', fontSize: 13 }}>Reset password →</a>
-          <a href="/privacy" style={{ color: '#666', fontSize: 13 }}>Privacy Policy →</a>
-        </div>
-      </div>
-    </div>
+    <GateDoc
+      title="Delete your ABC account"
+      meta={
+        <>
+          <p>You can delete your ABC account and the data that belongs to it at any time, from inside ABC.</p>
+          {justDeleted ? (
+            <div role="status" className="notice" data-tone="good">
+              <IconCheck size={21} stroke={2.4} aria-hidden="true" />
+              <div><b>Your ABC account has been deleted.</b> You have been signed out.</div>
+            </div>
+          ) : null}
+        </>
+      }
+      links={[
+        { href: '/settings/account/delete', label: 'Delete my account' },
+        { href: '/forgot-password', label: 'Reset password' },
+        { href: '/privacy', label: 'Privacy Policy' },
+      ]}
+    >
+      {SECTIONS.map(({ h, items }) => (
+        <section key={h}>
+          <h2>{h}</h2>
+          <ul>
+            {items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+      ))}
+      <section>
+        <h2>Questions</h2>
+        <p>Contact <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      </section>
+    </GateDoc>
   )
 }

@@ -1,288 +1,156 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { IconAlertTriangle, IconCheck, IconPhotoPlus, IconTrash, IconUpload } from '@tabler/icons-react'
-import {
-  CARD_MEDIA_LABELS,
-  removeCardMedia,
-  uploadCardMedia,
-  type CardProfileMediaKind,
-} from '@/lib/card/media'
-import { initialsFromName } from '@/lib/card/theme'
+import { IconAlertCircle, IconCheck, IconPhotoPlus, IconTrash, IconUpload } from '@tabler/icons-react'
 import CustomizeHero from '@/components/card/editor/CustomizeHero'
-import type {
-  CardCoverFit,
-  CardMediaTransforms,
-  CardTheme,
-  DigitalCardData,
-} from '@/lib/card/types'
+import { useUndo } from '@/components/card/editor/EditorPrimitives'
+import type { Settle } from '@/components/card/editor/HeroCanvas'
+import type { Patch } from '@/lib/card/editor-draft'
+import type { EditorForm } from '@/lib/card/editor-form'
+import { uploadCardMedia, type CardProfileMediaKind } from '@/lib/card/media'
+import { initialsFromName } from '@/lib/card/theme'
+import type { DigitalCardData } from '@/lib/card/types'
 
 type MediaState = { status: 'idle' | 'uploading' | 'done' | 'error'; message?: string }
 
+const TILES: { kind: CardProfileMediaKind; field: 'card_photo_url' | 'card_cover_url' | 'company_logo_url'; title: string; says: string }[] = [
+  { kind: 'photo', field: 'card_photo_url', title: 'Photo', says: 'Your face, so people remember who they met.' },
+  { kind: 'cover', field: 'card_cover_url', title: 'Cover', says: 'A wide picture at the top of the card.' },
+  { kind: 'logo', field: 'company_logo_url', title: 'Logo', says: 'Your company or your own mark.' },
+]
+
 /**
- * Profile photo, cover and logo. Each tile owns its own status, so a failing
- * logo upload can never be mistaken for a successful photo upload — the
- * original bug was a single shared state that reported nothing where the user
- * was looking.
+ * Photo, cover and logo, then how they sit on the card.
+ *
+ * Each picture tells its own story, so a logo that failed is never read as a
+ * photo that worked. A picture that is taken away is only let go of here; the
+ * file itself is deleted once the card is saved without it (unusedPictures).
  */
 export default function MediaSection({
-  photoUrl,
-  coverUrl,
-  logoUrl,
-  coverPosition,
-  transforms,
-  theme,
-  fullName,
+  form,
   previewCard,
   onChange,
+  onSettle,
 }: {
-  photoUrl: string
-  coverUrl: string
-  logoUrl: string
-  coverPosition: string
-  transforms: CardMediaTransforms
-  theme: CardTheme
-  fullName: string
-  /** Live card built from unsaved editor state, for the composition preview. */
+  form: EditorForm
+  /** The live card, built from what is in the editor now. */
   previewCard: DigitalCardData
-  onChange: (patch: {
-    card_photo_url?: string
-    card_cover_url?: string
-    company_logo_url?: string
-    card_cover_position?: string
-    card_cover_fit?: CardCoverFit
-    card_media_transforms?: CardMediaTransforms
-  }) => void
+  onChange: (patch: Patch) => void
+  onSettle: Settle
 }) {
   const [state, setState] = useState<Record<CardProfileMediaKind, MediaState>>({
     photo: { status: 'idle' },
     cover: { status: 'idle' },
     logo: { status: 'idle' },
   })
+  const undo = useUndo()
+  const tell = (kind: CardProfileMediaKind, next: MediaState) => setState((s) => ({ ...s, [kind]: next }))
 
-  const urls: Record<CardProfileMediaKind, string> = {
-    photo: photoUrl,
-    cover: coverUrl,
-    logo: logoUrl,
-  }
-
-  function applyUrl(kind: CardProfileMediaKind, url: string) {
-    if (kind === 'photo') onChange({ card_photo_url: url })
-    else if (kind === 'cover') onChange({ card_cover_url: url })
-    else onChange({ company_logo_url: url })
-  }
-
-  async function handleFile(kind: CardProfileMediaKind, file: File | undefined) {
+  async function upload(tile: (typeof TILES)[number], file: File | undefined) {
     if (!file) return
-    const previous = urls[kind]
-
-    setState((s) => ({ ...s, [kind]: { status: 'uploading' } }))
-    const result = await uploadCardMedia(kind, file)
-
-    if ('error' in result) {
-      setState((s) => ({ ...s, [kind]: { status: 'error', message: result.error } }))
-      return
-    }
-
-    applyUrl(kind, result.url)
-    setState((s) => ({ ...s, [kind]: { status: 'done', message: 'Uploaded' } }))
-
-    // The replaced object is no longer referenced by anything.
-    if (previous && previous !== result.url) void removeCardMedia(previous)
+    tell(tile.kind, { status: 'uploading' })
+    const result = await uploadCardMedia(tile.kind, file)
+    if ('error' in result) return tell(tile.kind, { status: 'error', message: result.error })
+    onChange({ [tile.field]: result.url })
+    tell(tile.kind, { status: 'done' })
   }
 
-  function handleRemove(kind: CardProfileMediaKind) {
-    const current = urls[kind]
-    applyUrl(kind, '')
-    setState((s) => ({ ...s, [kind]: { status: 'idle' } }))
-    if (current) void removeCardMedia(current)
+  function remove(tile: (typeof TILES)[number]) {
+    const was = form[tile.field]
+    onChange({ [tile.field]: '' })
+    tell(tile.kind, { status: 'idle' })
+    undo.offer(tile.title, () => onChange({ [tile.field]: was }))
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <MediaTile
-        kind="photo"
-        url={photoUrl}
-        state={state.photo}
-        fullName={fullName}
-        onFile={(f) => void handleFile('photo', f)}
-        onRemove={() => handleRemove('photo')}
-      />
-      <MediaTile
-        kind="cover"
-        url={coverUrl}
-        state={state.cover}
-        fullName={fullName}
-        onFile={(f) => void handleFile('cover', f)}
-        onRemove={() => handleRemove('cover')}
-      />
-      <MediaTile
-        kind="logo"
-        url={logoUrl}
-        state={state.logo}
-        fullName={fullName}
-        onFile={(f) => void handleFile('logo', f)}
-        onRemove={() => handleRemove('logo')}
-      />
-
-      <p className="text-[12px] leading-[1.5] text-abc-muted">
-        JPG, PNG or WebP, up to 10 MB. Large photos are resized before upload.
-      </p>
-
-      {/*
-        Composition lives in one place below the uploads. Replacing an image is
-        a different job from designing with it, and mixing the two is what made
-        the same background transform reachable from three separate boxes.
-      */}
-      <div className="border-t border-abc-border pt-5">
-        <p className="text-[14px] font-semibold text-abc-text">Customize hero</p>
-        <p className="mt-0.5 text-[12.5px] leading-[1.45] text-abc-muted">
-          Arrange how your card looks when someone scans it.
-        </p>
-        <div className="mt-3.5">
-          <CustomizeHero
-            card={previewCard}
-            transforms={transforms}
-            photoUrl={photoUrl}
-            coverUrl={coverUrl}
-            logoUrl={logoUrl}
-            theme={theme}
-            onChange={onChange}
-          />
-        </div>
+    <div className="ed-fields">
+      <div>
+        <ul className="ed-pics">
+          {TILES.map((tile) => (
+            <Tile key={tile.kind} tile={tile} url={form[tile.field]} state={state[tile.kind]} name={form.full_name} onFile={(f) => void upload(tile, f)} onRemove={() => remove(tile)} />
+          ))}
+        </ul>
+        {undo.line}
+        <p className="wk-hint">JPG, PNG, WebP or an iPhone photo, up to 10 MB.</p>
       </div>
+      <CustomizeHero card={previewCard} form={form} onChange={onChange} onSettle={onSettle} />
     </div>
   )
 }
 
-function MediaTile({
-  kind,
+function Tile({
+  tile,
   url,
   state,
-  fullName,
+  name,
   onFile,
   onRemove,
 }: {
-  kind: CardProfileMediaKind
+  tile: (typeof TILES)[number]
   url: string
   state: MediaState
-  fullName: string
+  name: string
   onFile: (file: File | undefined) => void
   onRemove: () => void
 }) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const { title, help } = CARD_MEDIA_LABELS[kind]
+  const input = useRef<HTMLInputElement>(null)
   const busy = state.status === 'uploading'
+  const what = tile.title.toLowerCase()
 
   return (
-    <div>
-      <div className="flex items-start gap-3.5">
-        <MediaThumb kind={kind} url={url} fullName={fullName} busy={busy} />
-
-        <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold text-abc-text">{title}</p>
-          <p className="mt-0.5 text-[12.5px] leading-[1.45] text-abc-muted">{help}</p>
-
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              disabled={busy}
-              className="inline-flex h-[44px] items-center gap-2 rounded-btn border border-abc-border bg-abc-raised px-3.5 text-[13.5px] font-medium text-abc-text transition-colors duration-200 ease-abc hover:border-abc-border-strong disabled:opacity-50 abc-focus-ring"
-            >
-              <IconUpload size={16} stroke={1.8} />
-              {busy ? 'Uploading…' : url ? 'Replace' : 'Upload'}
-            </button>
-
-            {url && !busy ? (
-              <button
-                type="button"
-                onClick={onRemove}
-                className="inline-flex h-[44px] items-center gap-2 rounded-btn border border-abc-border bg-transparent px-3.5 text-[13.5px] font-medium text-abc-secondary transition-colors duration-200 ease-abc hover:text-abc-text disabled:opacity-50 abc-focus-ring"
-              >
-                <IconTrash size={16} stroke={1.8} />
-                Remove
-              </button>
-            ) : null}
-          </div>
-
-          <div aria-live="polite" className="min-h-[18px]">
-            {state.status === 'uploading' ? (
-              <p className="mt-2 text-[12px] text-abc-secondary">Uploading…</p>
-            ) : null}
-            {state.status === 'done' ? (
-              <p
-                className="mt-2 inline-flex items-center gap-1.5 text-[12px]"
-                style={{ color: 'var(--abc-green)' }}
-              >
-                <IconCheck size={14} stroke={2} />
-                {state.message}
-              </p>
-            ) : null}
-            {state.status === 'error' ? (
-              <p
-                className="mt-2 flex items-start gap-1.5 text-[12px] leading-[1.45]"
-                style={{ color: 'var(--abc-overdue)' }}
-                role="alert"
-              >
-                <IconAlertTriangle size={14} stroke={1.9} className="mt-px shrink-0" />
-                <span>{state.message}</span>
-              </p>
-            ) : null}
-          </div>
+    <li>
+      {/* Each one is drawn the way the card uses it. */}
+      <span className="ed-pic" data-kind={tile.kind} data-busy={busy || undefined} aria-hidden="true">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="" />
+        ) : tile.kind === 'photo' ? (
+          initialsFromName(name)
+        ) : (
+          <IconPhotoPlus size={22} stroke={1.6} />
+        )}
+      </span>
+      <div>
+        <p className="wk-name">{tile.title}</p>
+        <div aria-live="polite">
+          {busy ? <p className="wk-value">Uploading…</p> : null}
+          {state.status === 'done' && url ? (
+            <p className="wk-state" data-tone="good">
+              <IconCheck size={16} stroke={2.4} aria-hidden="true" /> On your card once you save
+            </p>
+          ) : null}
+          {state.status === 'error' ? (
+            <p className="wk-wrong" role="alert">
+              <IconAlertCircle size={16} stroke={2} aria-hidden="true" />
+              <span>{state.message}</span>
+            </p>
+          ) : null}
         </div>
+        {state.status === 'idle' ? <p className="wk-value">{tile.says}</p> : null}
       </div>
-
+      <div className="ed-pic-do">
+        <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={url ? `Replace the ${what}` : `Add a ${what}`} className="wk-button abc-focus-ring">
+          <IconUpload size={18} stroke={1.8} aria-hidden="true" />
+          {url ? 'Replace' : 'Add'}
+        </button>
+        {url && !busy ? (
+          <button type="button" onClick={onRemove} aria-label={`Remove the ${what}`} title={`Remove the ${what}`} className="ed-tool abc-focus-ring">
+            <IconTrash size={19} stroke={1.8} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
       <input
-        ref={inputRef}
+        ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*"
         className="sr-only"
-        aria-label={`Choose a ${title.toLowerCase()}`}
+        tabIndex={-1}
+        aria-label={`Choose a ${what}`}
         onChange={(e) => {
           onFile(e.target.files?.[0])
           e.target.value = ''
         }}
       />
-    </div>
-  )
-}
-
-/** Each kind previews the way it is actually used on the card. */
-function MediaThumb({
-  kind,
-  url,
-  fullName,
-  busy,
-}: {
-  kind: CardProfileMediaKind
-  url: string
-  fullName: string
-  busy: boolean
-}) {
-  const base = 'relative shrink-0 overflow-hidden border border-abc-border bg-abc-raised'
-  const shape =
-    kind === 'photo' ? 'h-[72px] w-[72px] rounded-full' : 'h-[72px] w-[104px] rounded-inner'
-
-  return (
-    <div className={`${base} ${shape}`} style={{ opacity: busy ? 0.55 : 1 }}>
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={url}
-          alt=""
-          className="h-full w-full"
-          style={{ objectFit: kind === 'logo' ? 'contain' : 'cover' }}
-        />
-      ) : kind === 'photo' ? (
-        <span className="flex h-full w-full items-center justify-center text-[19px] font-semibold text-abc-muted">
-          {initialsFromName(fullName)}
-        </span>
-      ) : (
-        <span className="flex h-full w-full items-center justify-center">
-          <IconPhotoPlus size={22} stroke={1.6} className="text-abc-muted" />
-        </span>
-      )}
-    </div>
+    </li>
   )
 }

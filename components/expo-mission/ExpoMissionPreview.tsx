@@ -64,7 +64,7 @@ export default function ExpoMissionPreview() {
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
             <h2
               id="expo-mission-preview-title"
-              className="text-[17px] font-bold tracking-tight text-[#161412]"
+              className="text-[17px] font-bold tracking-tight text-[var(--abc-ink-strong)]"
             >
               Expo Mission
             </h2>
@@ -74,7 +74,7 @@ export default function ExpoMissionPreview() {
               style={{
                 borderColor: 'var(--abc-gold-border)',
                 background: 'var(--abc-gold-soft)',
-                color: '#7a5810',
+                color: 'var(--abc-gold-ink)',
               }}
             >
               Coming soon
@@ -85,14 +85,14 @@ export default function ExpoMissionPreview() {
             <Button
               onClick={() => setShowInfo(true)}
               variant="surface"
-              className="w-full !rounded-full !border-[rgba(169,125,28,0.5)] !bg-[rgba(255,253,248,0.85)] !font-semibold !text-[#8f6812] sm:w-auto"
+              className="w-full !rounded-full !border-[var(--abc-pill-line)] !bg-[var(--abc-pill-bg)] !font-semibold !text-[var(--abc-gold-ink)] sm:w-auto"
             >
               See how it will work
             </Button>
           </div>
         </div>
 
-        <p className="mt-2.5 text-[13px] leading-[1.55] text-[#5d574f] lg:mt-2 lg:text-[12.5px] lg:leading-[1.42]">
+        <p className="mt-2.5 text-[13px] leading-[1.55] text-[var(--abc-ink-soft)] lg:mt-2 lg:text-[12.5px] lg:leading-[1.42]">
           Tell ABC where you are going, what you sell and who you are looking for.{' '}
           ABC will help you find the companies worth your time — and guide you from the right
           target to the next business step.

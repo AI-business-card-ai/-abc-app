@@ -8,9 +8,47 @@ export type CardThemeTokens = {
   text: string
   secondary: string
   muted: string
+  /** The header band behind the portrait, where the card has no cover picture. */
+  hero: string
+  /** The small "ABC Card" mark on that band. */
+  heroMark: string
+  /** Icons and edges. Null where the owner's own accent decides. */
+  accent: string | null
+  /** The Save contact button. A null ground is the owner's accent again. */
+  action: string | null
+  onAction: string
 }
 
+/** What graphite and light share: the owner's accent leads, on the card's own surface. */
+const OWNER_ACCENT = {
+  heroMark: 'rgba(255,255,255,0.75)',
+  accent: null,
+  action: null,
+  onAction: '#1a1205',
+} as const
+
 export function getCardThemeTokens(theme: CardTheme): CardThemeTokens {
+  /*
+    ABC's own look (V2, palette 03). A lime band over a white card, everything
+    on both in near-black. The owner's accent is not used: gold on white is
+    2.2:1, and white or gold on lime is worse.
+  */
+  if (theme === 'lime') {
+    return {
+      bg: '#ffffff',
+      surface: '#f6f6ef',
+      surface2: '#ffffff',
+      border: '#dcddd2',
+      text: '#101315',
+      secondary: '#454b4e',
+      muted: '#5f6568',
+      hero: '#dfff54',
+      heroMark: '#101315',
+      accent: '#101315',
+      action: '#101315',
+      onAction: '#ffffff',
+    }
+  }
   if (theme === 'light') {
     return {
       bg: '#ffffff',
@@ -20,6 +58,8 @@ export function getCardThemeTokens(theme: CardTheme): CardThemeTokens {
       text: '#111111',
       secondary: '#555555',
       muted: '#888888',
+      hero: '#f7f7f7',
+      ...OWNER_ACCENT,
     }
   }
   // Matches the approved ABC app palette so a public card reads as the same
@@ -32,6 +72,8 @@ export function getCardThemeTokens(theme: CardTheme): CardThemeTokens {
     text: '#ffffff',
     secondary: '#a1a1aa',
     muted: '#71717a',
+    hero: '#121214',
+    ...OWNER_ACCENT,
   }
 }
 

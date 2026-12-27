@@ -235,7 +235,9 @@ export default function CardHero({
 }) {
   const s = SIZES[size]
   const base = getCardThemeTokens(card.theme)
-  const accent = card.accent
+  const accent = base.accent ?? card.accent
+  // A flat brand band: nothing tints or darkens it. A cover picture replaces it, as on every card.
+  const flatHero = card.theme === 'lime' && !card.coverUrl
   const portrait = card.media.portrait
   /*
     Two separate questions, never collapsed into one.
@@ -465,10 +467,12 @@ export default function CardHero({
         under them must not move them.
 
         The data-hero-layer attributes are how the editor's canvas finds a
-        layer to hit-test against. They are inert everywhere else.
+        layer to hit-test against, and data-part is how its preview finds what
+        is being edited. They are inert everywhere else.
       */}
       <header
         data-hero-frame
+        data-part="media"
         style={{
           position: 'relative',
           width: '100%',
@@ -480,7 +484,7 @@ export default function CardHero({
             background or a transparent person does not cover it, which is what
             keeps a checkerboard off the card.
           */
-          background: fullBleed ? 'transparent' : t.surface,
+          background: fullBleed ? 'transparent' : card.coverUrl ? t.surface : t.hero,
           zIndex: 2,
           isolation: 'isolate',
           overflow: 'hidden',
@@ -525,7 +529,9 @@ export default function CardHero({
               style={{
                 width: '100%',
                 height: '100%',
-                background: `radial-gradient(120% 140% at 50% 0%, ${accent}26, transparent 70%)`,
+                background: flatHero
+                  ? undefined
+                  : `radial-gradient(120% 140% at 50% 0%, ${accent}26, transparent 70%)`,
               }}
             />
           )}
@@ -542,7 +548,7 @@ export default function CardHero({
             position: 'absolute',
             inset: 0,
             zIndex: 1,
-            background: fullBleed ? bleedScrim : scrim,
+            background: flatHero ? undefined : fullBleed ? bleedScrim : scrim,
           }}
         />
 
@@ -638,13 +644,14 @@ export default function CardHero({
             style={{
               position: 'absolute',
               zIndex: 4,
-              top: 16,
+              // The public page opened from the installed app starts under the phone's clock.
+              top: 'calc(16px + var(--card-top, 0px))',
               left: 20,
               fontSize: 10.5,
               fontWeight: 700,
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
-              color: 'rgba(255,255,255,0.75)',
+              color: flatHero ? t.heroMark : 'rgba(255,255,255,0.75)',
             }}
           >
             ABC Card
@@ -774,7 +781,7 @@ export default function CardHero({
         }}
       >
         {!hero ? (
-          <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14 }}>
+          <div data-part="media" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14 }}>
             <div
               style={{
                 width: PORTRAIT_WIDTH,
@@ -782,7 +789,9 @@ export default function CardHero({
                 borderRadius: '50%',
                 overflow: 'hidden',
                 background: t.surface2,
-                boxShadow: `inset 0 0 0 ${s.ringWidth}px ${accent}, 0 18px 44px rgba(0,0,0,0.6)`,
+                boxShadow: `inset 0 0 0 ${s.ringWidth}px ${accent}, ${
+                  flatHero ? '0 10px 26px rgba(16,19,21,0.16)' : '0 18px 44px rgba(0,0,0,0.6)'
+                }`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -816,7 +825,7 @@ export default function CardHero({
           </div>
         ) : null}
 
-        <div style={{ marginTop: hero ? 0 : 16 }}>
+        <div data-part="identity" style={{ marginTop: hero ? 0 : 16 }}>
           <h1
             style={{
               margin: 0,
@@ -838,6 +847,7 @@ export default function CardHero({
 
           {card.showLocation && card.location ? (
             <span
+              data-part="location"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',

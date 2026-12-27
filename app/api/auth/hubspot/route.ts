@@ -50,6 +50,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'CRM token storage is not configured' }, { status: 500 })
   }
 
-  const state = createOAuthState({ ownerId: user.id, provider: 'hubspot' })
+  const state = await createOAuthState({ ownerId: user.id, provider: 'hubspot' })
   return NextResponse.redirect(getHubSpotAuthorizeUrl(config, state))
 }

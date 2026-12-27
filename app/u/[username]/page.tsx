@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase'
 
-type Props = { params: { username: string } }
+type Props = { params: Promise<{ username: string }> }
 
 /** A legacy link must stop working the moment its owner unpublishes; nothing here may be cached. */
 export const dynamic = 'force-dynamic'
@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function PublicCardByUsernamePage({ params }: Props) {
+export default async function PublicCardByUsernamePage(props: Props) {
+  const params = await props.params
   const profile = await getPublishState(params.username)
 
   // Legacy alias. Printed /u/ links keep working for a published card, which

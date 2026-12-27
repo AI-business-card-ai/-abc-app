@@ -35,8 +35,8 @@ export const MAX_BATCH_ROWS = MAX_BATCH_CARDS * 3
  * How a multi-card photo is prepared before the vision model reads it.
  *
  * Ten cards in one frame need far more detail than one card does, and the
- * binding limit is not our resize but the model's: `claude-sonnet-4-5` is on
- * the standard vision tier, which reads at most 1568 px on the long edge and
+ * binding limit is not our resize but the model's: `SCAN_MODELS[0]` is on the
+ * standard vision tier, which reads at most 1568 px on the long edge and
  * 1568 patches of 28×28 px — a 4:3 photo reaches it as roughly 1269×952,
  * whatever resolution it was sent at. Sending more than that buys nothing.
  *

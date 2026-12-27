@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import MyCardView from '@/components/my-card/MyCardView'
 import { getMyCard } from '@/lib/my-card-data'
-import { walletAvailability } from '@/lib/card/wallet'
+import { walletReady } from '@/lib/card/wallet-ready'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,8 +16,8 @@ export default async function MyCardPage() {
   if (!data) redirect('/login')
 
   /*
-    Two booleans, resolved on the server. `walletAvailability` deliberately
-    returns nothing but the answer — the variable names behind it stay here.
+    Two booleans, resolved on the server: a wallet is offered only when a pass
+    can really be signed. The settings behind the answer stay there.
   */
-  return <MyCardView data={data} wallet={walletAvailability()} />
+  return <MyCardView data={data} wallet={walletReady()} />
 }

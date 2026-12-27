@@ -19,6 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { SCAN_MODELS } from '../lib/ai/models'
 import {
   batchItemIsSaveable,
   batchSaveCount,
@@ -874,7 +875,7 @@ async function run() {
   check('Q6j multi-card uses the vision policy', multiClient.includes('prepareImageForVision(file, MULTI_CARD_IMAGE_POLICY)'), true)
   check('Q6k and not the single-card resize', multiClient.includes('compressImageForScan'), false)
   check('Q6l the policy matches the standard vision tier', MULTI_CARD_IMAGE_POLICY, { maxLongEdge: 1568, maxVisualTokens: 1568, quality: 0.92 })
-  check('Q6m which is still the tier of the model in use', claude.includes("model: 'claude-sonnet-4-5'"), true)
+  check('Q6m which is still the tier of the model in use', SCAN_MODELS[0].id, 'claude-sonnet-4-6')
   check('Q6n the resample is stepped and high quality', imageLib.includes("imageSmoothingQuality = 'high'"), true)
   check('Q6o only small JPEG/PNG/WebP pass through untouched', imageLib.includes("const PASS_THROUGH_TYPES = ['image/jpeg', 'image/png', 'image/webp']") && imageLib.includes('file.size <= PASS_THROUGH_BYTES'), true)
   check('Q6p so a gallery HEIC is always re-encoded', /heic/i.test(imageLib), false)
@@ -1309,13 +1310,16 @@ async function run() {
   // Text only; no camera, immersive or flow change — I30a still holds.
   // Updated deliberately by planned events: the owner's optional choice of a planned
   // event travels with the meeting. No camera, immersive or capture change — I30a holds.
-  check('I31b ScanClient.tsx unchanged', fingerprint('components/scan/ScanClient.tsx'), '24dbec6abdaeeb5804b7e4ba0d86295a32ca05172748ce597245ea656b2a0035')
+  // Updated deliberately by the plan of a fair: a contact can be entered by hand, and the stand it was met at
+  // is chosen in review and marked as visited after saving. The camera starts once the address has been read,
+  // so that somebody who came to write is not asked for it. No capture or immersive change: I30a holds.
+  check('I31b ScanClient.tsx unchanged', fingerprint('components/scan/ScanClient.tsx'), '1c6092baaf13c4fe44c65760c0d5b0cf9a55516d741f18fcac58e885c6d190b2')
   check('I31c the shared camera hook unchanged', fingerprint('lib/scan/useCamera.ts'), '8abb68903680a757855c7233e13f830926c0a4f09d83524aafe3086466480006')
 
   // 32. The shutter uses the existing multi-card image pipeline.
   check('I32a the shutter captures through the existing flow', /ref=\{shutterRef\}\s*type="button"\s*onClick=\{onCapture\}/.test(multiClient) && multiClient.includes('onCapture={() => void capture()}'), true)
   check('I32b which prepares the photo with the multi-card policy', multiClient.includes('prepareImageForVision(file, MULTI_CARD_IMAGE_POLICY)'), true)
-  check('I32c unchanged', [MULTI_CARD_IMAGE_POLICY, claude.includes("model: 'claude-sonnet-4-5'")], [{ maxLongEdge: 1568, maxVisualTokens: 1568, quality: 0.92 }, true])
+  check('I32c unchanged', [MULTI_CARD_IMAGE_POLICY, SCAN_MODELS[0].id], [{ maxLongEdge: 1568, maxVisualTokens: 1568, quality: 0.92 }, 'claude-sonnet-4-6'])
 
   // 33. A capture leaves the full-screen camera for reading and review.
   check('I33a reading a photo is not the capture stage, so the camera steps aside', multiClient.includes("setStage('detecting')") && !shouldEnterImmersive(sidewaysPhone, { ...readyToShoot, capturing: false }), true)

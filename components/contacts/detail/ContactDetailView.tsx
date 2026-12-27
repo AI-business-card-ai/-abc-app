@@ -30,23 +30,21 @@ import Button from '@/components/ui/abc/Button'
 import { IconTile } from '@/components/ui/abc/Bits'
 import { formatWhatsAppPhone } from '@/lib/outreach-composers'
 import { CRM_PROVIDERS, crmStatusLabel } from '@/lib/crm/providers'
+import { dateOf, type Clock } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
 import type { ContactDetail, CrmConnections } from '@/lib/contact-detail'
 import type { Opportunity } from '@/lib/opportunities/model'
 
-function scannedLine(contact: ContactDetail): string | null {
+function scannedLine(contact: ContactDetail, clock: Clock): string | null {
   const parts: string[] = []
   if (contact.capturePhrase) parts.push(contact.capturePhrase)
-  if (contact.scannedAt) {
-    const date = new Date(contact.scannedAt)
-    if (!Number.isNaN(date.getTime())) {
-      parts.push(date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))
-    }
-  }
+  const scanned = dateOf(contact.scannedAt, clock)
+  if (scanned) parts.push(scanned)
   return parts.length > 0 ? parts.join(' · ') : null
 }
 
 export default function ContactDetailView({
-  contact: initial,
+  contact,
   crm,
   opportunity = null,
   opportunityAvailable = false,
@@ -57,14 +55,14 @@ export default function ContactDetailView({
   opportunityAvailable?: boolean
 }) {
   const router = useRouter()
-  const [contact, setContact] = useState(initial)
+  const clock = useClock(contact.clock)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const whatsappNumber = contact.phone ? formatWhatsAppPhone(contact.phone) : ''
   const meta = [contact.role, contact.company].filter(Boolean).join(' · ')
-  const scanned = scannedLine(contact)
+  const scanned = scannedLine(contact, clock)
 
   async function remove() {
     setDeleting(true)

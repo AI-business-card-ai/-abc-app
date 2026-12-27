@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { IconX } from '@tabler/icons-react'
 import CardQrImage from '@/components/card/CardQrImage'
 import DigitalCardView from '@/components/card/DigitalCardView'
@@ -8,6 +9,9 @@ import InertContent from '@/components/ui/InertContent'
 import { useNativeBackHandler } from '@/lib/native/back-handlers'
 import type { DigitalCardData } from '@/lib/card/types'
 import { SAFE_LEFT, SAFE_RIGHT, SAFE_TOP } from '@/lib/ui/layout'
+import { paletteOnPage } from '@/lib/ui/palette'
+import { useModalFocus } from '@/lib/ui/useModalFocus'
+import { useWakeLock } from '@/lib/ui/useWakeLock'
 
 /**
  * Hold-it-up mode for the finished card.
@@ -41,6 +45,9 @@ export default function CardPresentationMode({
   onShowQr: () => void
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const windowRef = useRef<HTMLDivElement>(null)
+  useModalFocus(open, windowRef)
+  useWakeLock(open)
 
   /*
     Scroll lock, for as long as this is open — including while the QR sits on
@@ -88,12 +95,15 @@ export default function CardPresentationMode({
 
   if (!open) return null
 
-  return (
+  // On <body>, so the page behind can be switched off for a keyboard and a screen reader.
+  return createPortal(
     <div
+      ref={windowRef}
+      {...paletteOnPage()}
       role="dialog"
       aria-modal="true"
       aria-label="Your card, full screen"
-      className="fixed inset-0 z-[200] flex flex-col bg-abc-bg"
+      className="mc-stand m-fade fixed inset-0 z-[200] flex flex-col"
       // Turned sideways to show somebody, the notch sits over one edge; the
       // close button and the card stay clear of it. Zero upright.
       style={{ paddingLeft: SAFE_LEFT, paddingRight: SAFE_RIGHT }}
@@ -107,79 +117,45 @@ export default function CardPresentationMode({
           type="button"
           onClick={onClose}
           aria-label="Close presentation"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-abc-border bg-abc-raised text-abc-secondary transition-colors hover:text-abc-text abc-focus-ring"
+          className="mc-close abc-focus-ring"
         >
-          <IconX size={20} stroke={1.9} />
+          <IconX size={24} stroke={1.9} />
         </button>
       </div>
 
-      {/*
-        The real card, scrolling.
-
-        This used to render CompactCardPreview, which is documented as "a small,
-        honest stand-in" — it line-clamps the tagline, draws a dead "Save
-        contact" rectangle, and reduces a showcase to the sentence "Portfolio ·
-        8 images". Fine on a dashboard that is only being glanced at; wrong on
-        the screen you hand to somebody, where the whole point is that they see
-        the finished card. DigitalCardView is what the public URL and the
-        editor's preview both render, so this shows exactly what the other
-        person would get.
-
-        A real card can be taller than a phone, so the surface scrolls rather
-        than centring a fixed block and cropping the rest.
-      */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
-        <div className="mx-auto w-full max-w-[420px] pb-2">
-          {/*
-            The QR comes first.
+        {/*
+          The code comes first and has the screen to itself: somebody scans in
+          seconds and reads the card only if they choose to. It stands still and
+          at full contrast from the first frame. Outside InertContent, because
+          it is the one thing here that is meant to be tapped.
+        */}
+        {card.slug ? (
+          <section className="mc-stand-code">
+            <button type="button" onClick={onShowQr} aria-label="Enlarge QR code" className="abc-focus-ring">
+              <CardQrImage slug={card.slug} width="100%" size={1024} className="!rounded-none !p-2" />
+            </button>
+            <div>
+              <h2>{card.fullName}</h2>
+              {card.companyName ? <p>{card.companyName}</p> : null}
+            </div>
+          </section>
+        ) : null}
 
-            It used to sit under the card, which was fine for a sparse profile
-            and wrong for a full one: an owner with socials, events, a showcase
-            and an About section had to scroll their whole card before the other
-            person could scan anything. This screen has two jobs and they are
-            not equal in urgency — somebody scans in seconds, and reads the
-            profile only if they choose to. So the scan comes first and the card
-            continues below it.
-
-            Outside InertContent deliberately: this is the one thing here that
-            is meant to be tapped.
-          */}
-          {card.slug ? (
-            <section className="flex flex-col items-center pb-2">
-              <p className="text-[13px] font-medium text-abc-secondary">Scan to connect</p>
-
-              <button
-                type="button"
-                onClick={onShowQr}
-                aria-label="Enlarge QR code"
-                className="mt-3 rounded-[20px] abc-focus-ring"
-              >
-                <CardQrImage slug={card.slug} width="min(62vw, 260px)" size={512} />
-              </button>
-
-              <p className="mt-3 text-[12px] text-abc-muted">Tap QR to enlarge</p>
-            </section>
-          ) : null}
-
-          {/*
-            Display-only, and below the QR. The card is the real one, with the
-            real controls, and on this screen none of them should fire: the
-            phone is being held out to somebody else, and a stray thumb landing
-            on "Save contact" or a social link would download the owner's own
-            vCard or navigate away mid-conversation. The wrapper makes the
-            subtree inert rather than the renderer — the public card at
-            /d/<slug> keeps every one of these behaviours, which is what the
-            person scanning the QR above actually receives.
-          */}
-          <div className={card.slug ? 'mt-7' : ''}>
-            <InertContent>
-              <DigitalCardView card={card} preview />
-            </InertContent>
-          </div>
-
+        {/*
+          The real card below it, the same renderer the public address uses, with
+          everything on it switched off: the phone is held out to somebody else,
+          and a stray thumb on "Save contact" or a link would leave this screen in
+          the middle of a conversation.
+        */}
+        <div className="mx-auto w-full max-w-[420px]">
+          <InertContent>
+            <DigitalCardView card={card} preview />
+          </InertContent>
           <div style={{ height: 'calc(20px + env(safe-area-inset-bottom))' }} aria-hidden />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

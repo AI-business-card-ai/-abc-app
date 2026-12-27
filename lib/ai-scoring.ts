@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { TEXT_MODEL } from './ai/models'
 import type { ABCProfile, ScannedContact } from './types'
 import { PERSONAL_MEETING_SCORE_BONUS, getContactMeetingContext } from './event-tag'
 import { isLinkedInDataTrusted, stripUntrustedLinkedInFields } from './linkedin-identity'
@@ -177,7 +178,7 @@ export async function calculateAiMatchScore(
 
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: TEXT_MODEL,
       max_tokens: 500,
       messages: [{ role: 'user', content: buildScoringPrompt(safeContact, userProfile) }],
     })

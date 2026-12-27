@@ -23,7 +23,7 @@ export default function MobileNav() {
     <nav
       className="fixed bottom-0 left-0 right-0 z-[100] border-t border-abc-border backdrop-blur-xl lg:hidden"
       style={{
-        background: 'rgba(251, 247, 239, 0.92)',
+        background: 'var(--abc-tabbar-bg)',
         paddingBottom: 'env(safe-area-inset-bottom)',
         paddingLeft: SAFE_LEFT,
         paddingRight: SAFE_RIGHT,
@@ -42,18 +42,18 @@ export default function MobileNav() {
               <Link
                 href={tab.path}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-inner px-2 py-1.5 transition-colors duration-200 ease-abc abc-focus-ring ${
-                  active ? 'bg-abc-raised' : ''
+                className={`flex min-h-[48px] min-w-[64px] flex-col items-center justify-center gap-1 rounded-inner px-2 py-1.5 m-press abc-focus-ring ${
+                  active ? 'bg-[var(--abc-tab-active-bg)]' : ''
                 }`}
               >
                 <TabIcon
                   size={22}
                   stroke={1.75}
-                  style={{ color: active ? 'var(--abc-gold-accent)' : 'var(--abc-text-muted)' }}
+                  style={{ color: active ? 'var(--abc-tab-active-icon)' : 'var(--abc-tab-idle)' }}
                 />
                 <span
                   className="text-[10.5px] font-medium leading-none"
-                  style={{ color: active ? 'var(--abc-gold-accent)' : 'var(--abc-text-muted)' }}
+                  style={{ color: active ? 'var(--abc-tab-active-text)' : 'var(--abc-tab-idle)' }}
                 >
                   {tab.label}
                 </span>

@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { IconArrowLeft, IconUsers } from '@tabler/icons-react'
-import { EmptyState, SectionLabel } from '@/components/ui/abc/Bits'
+import { IconAlertCircle, IconCheck, IconChevronLeft, IconClock, IconPlugConnected } from '@tabler/icons-react'
+import { dateOf, shortDate, dayOf, type Clock } from '@/lib/clock'
+import { useClock } from '@/lib/hooks/useClock'
 import {
   matchesFilter,
+  onClock,
   type EventEncounter,
   type EventFilter,
   type EventWorkspace,
@@ -40,47 +42,40 @@ const PROVIDER_LABELS: Record<string, string> = {
   salesforce: 'Salesforce',
 }
 
-/*
-  Dates follow the visitor's locale, which the server cannot know, so every element
-  showing one here suppresses the hydration warning. Without that, a browser in a
-  different locale from the server fails hydration and re-renders the whole screen.
-*/
-function formatDay(value: string | null): string | null {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
 export function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <div className="min-w-0">
-      <p className="text-[20px] font-bold leading-none text-abc-text">{value}</p>
-      <p className="mt-1 truncate text-[12px] text-abc-muted">{label}</p>
+    <div className="ev-stat">
+      <b>{value}</b>
+      <span>{label}</span>
     </div>
   )
 }
 
-export default function EventDetailView({ workspace }: { workspace: EventWorkspace }) {
+export default function EventDetailView({
+  workspace: fromServer,
+  serverClock,
+  crmRead = true,
+}: {
+  workspace: EventWorkspace
+  serverClock: Clock
+  /** False when the CRM state could not be read: then nothing is said about it. */
+  crmRead?: boolean
+}) {
   const [filter, setFilter] = useState<EventFilter>('all')
-  const { summary, encounters } = workspace
+  const clock = useClock(serverClock)
+  const { summary, encounters } = onClock(fromServer, clock)
   const visible = encounters.filter((row) => matchesFilter(row, filter))
+  const formatDay = (value: string | null) => dateOf(value, clock)
 
   return (
-    <div className="mx-auto w-full max-w-[900px] abc-page-top px-4 pb-10 sm:px-6 lg:px-8">
-      <Link
-        href="/events"
-        className="inline-flex min-h-[44px] items-center gap-1.5 text-[13px] font-medium text-abc-secondary transition-colors duration-200 ease-abc hover:text-abc-text abc-focus-ring rounded-inner"
-      >
-        <IconArrowLeft size={16} stroke={1.9} aria-hidden="true" />
+    <div className="wk ev-one">
+      <Link href="/events" className="wk-back abc-focus-ring">
+        <IconChevronLeft size={19} stroke={1.9} aria-hidden="true" />
         Events
       </Link>
 
-      <header className="mt-1">
-        <SectionLabel>From your meeting notes</SectionLabel>
-        <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight text-abc-text lg:text-[34px]">
-          {summary.name}
-        </h1>
+      <header className="ev-head">
+        <h1>{summary.name}</h1>
         {formatDay(summary.lastMetAt) ? (
           <p className="mt-1.5 text-[13.5px] text-abc-secondary" suppressHydrationWarning>
             Met{' '}
@@ -89,9 +84,7 @@ export default function EventDetailView({ workspace }: { workspace: EventWorkspa
               : formatDay(summary.lastMetAt)}
           </p>
         ) : null}
-        <p className="mt-1.5 text-[12.5px] leading-[1.55] text-abc-muted">
-          A place you wrote on these meetings, not a planned event.
-        </p>
+        <p className="wk-hint">From your meeting notes: a place you wrote on these meetings, not a planned event.</p>
       </header>
 
       {/*
@@ -99,16 +92,17 @@ export default function EventDetailView({ workspace }: { workspace: EventWorkspa
         person twice at one fair is two meetings and one person, and collapsing
         them would misreport both.
       */}
-      <section className="abc-surface mt-5 grid grid-cols-2 gap-4 p-4 sm:grid-cols-4 sm:p-5">
+      <section className="ev-stats" aria-label="In numbers">
         <Stat value={summary.people} label={summary.people === 1 ? 'Person met' : 'People met'} />
         <Stat value={summary.encounters} label={summary.encounters === 1 ? 'Meeting' : 'Meetings'} />
-        <Stat value={summary.followUpsDue} label="Follow-ups due" />
-        <Stat value={summary.crmSynced} label="In CRM" />
+        <Stat value={summary.followUpsDue} label="To follow up" />
+        {crmRead ? <Stat value={summary.crmSynced} label="In CRM" /> : null}
       </section>
+      {!crmRead ? <p className="wk-hint">What is in your CRM could not be checked right now.</p> : null}
 
       <div className="abc-scroll-x mt-5 -mx-4 scroll-px-4 px-4 sm:mx-0 sm:px-0">
-        <div className="flex w-max gap-2">
-          {FILTERS.map((option) => {
+        <div className="flex w-max gap-2 py-2" role="group" aria-label="Show">
+          {FILTERS.filter((option) => crmRead || !option.key.endsWith('crm')).map((option) => {
             const active = option.key === filter
             return (
               <button
@@ -116,13 +110,9 @@ export default function EventDetailView({ workspace }: { workspace: EventWorkspa
                 type="button"
                 onClick={() => setFilter(option.key)}
                 aria-pressed={active}
-                className={`flex-none whitespace-nowrap rounded-full border px-3.5 py-2 text-[12.5px] font-medium transition-colors duration-200 ease-abc abc-focus-ring ${
-                  active
-                    ? 'border-transparent text-[#1a1205]'
-                    : 'border-abc-border bg-abc-raised text-abc-secondary hover:border-abc-border-strong hover:text-abc-text'
-                }`}
-                style={active ? { background: 'var(--abc-gold)' } : undefined}
+                className="wk-chip min-h-[44px] flex-none whitespace-nowrap abc-focus-ring"
               >
+                {active ? <IconCheck size={16} stroke={2.4} aria-hidden="true" /> : null}
                 {option.label}
               </button>
             )
@@ -131,17 +121,11 @@ export default function EventDetailView({ workspace }: { workspace: EventWorkspa
       </div>
 
       {visible.length === 0 ? (
-        <div className="abc-surface mt-4">
-          <EmptyState
-            icon={IconUsers}
-            title="Nothing here."
-            description="No meeting at this event matches that filter."
-          />
-        </div>
+        <p className="wk-panel wk-pad ev-none">No meeting at this event matches that filter.</p>
       ) : (
-        <ul className="mt-4 flex flex-col gap-3">
+        <ul className="wk-panel">
           {visible.map((row) => (
-            <EncounterRow key={row.encounterId} row={row} />
+            <EncounterRow key={row.encounterId} row={row} clock={clock} />
           ))}
         </ul>
       )}
@@ -149,39 +133,41 @@ export default function EventDetailView({ workspace }: { workspace: EventWorkspa
   )
 }
 
-export function EncounterRow({ row }: { row: EventEncounter }) {
+export function EncounterRow({ row, clock }: { row: EventEncounter; clock: Clock }) {
   const { person } = row
-  const name = person.name || 'Unnamed contact'
-  const secondary = [person.role, person.company].filter(Boolean).join(' · ')
-  const day = formatDay(row.metAt)
-  const followUpDay = formatDay(row.followUpAt)
+  const name = person.name || person.company || 'Unnamed contact'
+  const secondary = [person.role, person.name && person.name !== person.company ? person.company : null]
+    .filter(Boolean)
+    .join(' · ')
+  const day = dateOf(row.metAt, clock)
+  const followUpDay = dayOf(row.followUpAt, clock.zone)
 
   return (
-    <li className="abc-surface p-4 sm:p-5">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          {/* The one canonical contact screen — never an event-local copy. */}
-          <Link
-            href={`/contacts/${person.id}`}
-            className="block truncate text-[15.5px] font-semibold text-abc-text transition-colors duration-200 ease-abc hover:text-abc-gold-accent abc-focus-ring rounded"
-          >
-            {name}
-          </Link>
-          {secondary ? (
-            <p className="mt-0.5 truncate text-[13px] text-abc-secondary">{secondary}</p>
-          ) : null}
-          {day ? (
-            <p className="mt-0.5 text-[12px] text-abc-muted" suppressHydrationWarning>
-              Met {day}
-            </p>
-          ) : null}
-        </div>
+    <li className="ev-met">
+      {/* The one canonical contact screen — never an event-local copy. */}
+      <Link href={`/contacts/${person.id}`} className="ev-person abc-focus-ring">
+        {name}
+      </Link>
+      {secondary ? <p className="ev-role">{secondary}</p> : null}
+      {day ? (
+        <p className="ev-role" suppressHydrationWarning>
+          Met {day}
+        </p>
+      ) : null}
 
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
+      {row.discussed ? <p className="ev-said">{row.discussed}</p> : null}
+      {row.nextAction ? (
+        <p className="ev-said">
+          <strong>Next:</strong> {row.nextAction}
+        </p>
+      ) : null}
+
+      {row.followUp !== 'none' || row.crm === 'synced' ? (
+        <p className="ev-badges">
           {row.followUp === 'due' ? (
             <Badge tone="due">Needs follow-up</Badge>
           ) : row.followUp === 'scheduled' ? (
-            <Badge tone="scheduled">{followUpDay ? `Due ${followUpDay}` : 'Scheduled'}</Badge>
+            <Badge tone="scheduled">{followUpDay ? `Due ${shortDate(followUpDay)}` : 'Scheduled'}</Badge>
           ) : null}
           {row.crm === 'synced' ? (
             <Badge tone="crm">
@@ -190,35 +176,28 @@ export function EncounterRow({ row }: { row: EventEncounter }) {
                 : 'In CRM'}
             </Badge>
           ) : null}
-        </div>
-      </div>
-
-      {row.discussed ? (
-        <p className="mt-2.5 text-[13px] leading-[1.55] text-abc-secondary">{row.discussed}</p>
-      ) : null}
-
-      {row.nextAction ? (
-        <p className="mt-2 rounded-inner border border-abc-border bg-abc-raised px-3 py-2 text-[12.5px] leading-[1.5] text-abc-text">
-          <span className="text-abc-muted">Next: </span>
-          {row.nextAction}
         </p>
       ) : null}
     </li>
   )
 }
 
-function Badge({ tone, children }: { tone: 'due' | 'scheduled' | 'crm'; children: React.ReactNode }) {
+const BADGE = { due: IconAlertCircle, scheduled: IconClock, crm: IconPlugConnected }
+
+function Badge({ tone, children }: { tone: keyof typeof BADGE; children: React.ReactNode }) {
+  const Icon = BADGE[tone]
   const styles: Record<typeof tone, React.CSSProperties> = {
-    due: { background: 'rgba(239, 68, 68, 0.12)', color: '#fca5a5' },
-    scheduled: { background: 'rgba(234, 179, 8, 0.12)', color: '#e5c07b' },
-    crm: { background: 'var(--abc-gold-soft)', color: 'var(--abc-gold-accent)' },
+    due: { color: 'var(--abc-overdue)' },
+    scheduled: { color: 'var(--brand-ink)' },
+    crm: { color: 'var(--brand-ink-2)' },
   }
   return (
     <span
-      className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold"
+      className="wk-state"
       style={styles[tone]}
       suppressHydrationWarning
     >
+      <Icon size={16} stroke={1.9} aria-hidden="true" />
       {children}
     </span>
   )

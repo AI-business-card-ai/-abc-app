@@ -53,6 +53,7 @@ import {
   type CardLink,
   type CardLinkIcon,
   type CardTheme,
+  normalizeCardTheme,
   type SocialEnabledMap,
   type SocialNetwork,
 } from '@/lib/card/types'
@@ -250,7 +251,7 @@ function profileToForm(profile: Record<string, unknown>): EditorForm {
     threads_url: asStr(profile.threads_url),
     social_enabled: asSocialEnabled(profile.social_enabled),
     card_accent: asStr(profile.card_accent) || CARD_ACCENT_DEFAULT,
-    card_theme: asStr(profile.card_theme) === 'light' ? 'light' : 'graphite',
+    card_theme: normalizeCardTheme(profile.card_theme),
     card_slug: slug,
     card_published: asBool(profile.card_published, false),
     card_branding_removed: asBool(profile.card_branding_removed, false),
