@@ -1,0 +1,35 @@
+/*
+  The approved colours (03 Limetková), by purpose, and nothing else. The landing
+  and /pricing load this file; what they do with the colours is in landing.css.
+*/
+
+:root {
+  --brand-lime: #dfff54;
+  --brand-ink: #101315;
+  --brand-ground: #f6f6ef;
+  --brand-paper: #ffffff;
+
+  /* Ink mixed into the ground, for what is quieter than a heading. On the
+     ground they measure 8.4, 5.5 and 3.2 to 1; the last is for edges only. */
+  --brand-ink-2: #454b4e;
+  --brand-ink-3: #5f6568;
+  --brand-edge: #868b86;
+  --brand-line: #dcddd2;
+  --brand-well: #ebebe1;
+
+  /* The same three steps on ink. */
+  --brand-night: #171b1d;
+  --brand-night-2: #1f2427;
+  --brand-night-line: #333a3e;
+  --brand-night-edge: #6b7377;
+  --brand-night-ink-2: #b9bfc1;
+  --brand-night-ink-3: #9aa1a3;
+}
+
+/*
+  The system faces that stand in for the two brand faces (lib/brand-fonts.ts)
+  until they arrive, at the same width, so a page does not move when they do.
+*/
+@font-face { font-family: "Brand Text Fallback"; src: local("Arial"); font-weight: 400; size-adjust: 103.7%; ascent-override: 95.6%; descent-override: 29.9%; line-gap-override: 0%; }
+@font-face { font-family: "Brand Text Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 102.2%; ascent-override: 97.1%; descent-override: 30.3%; line-gap-override: 0%; }
+@font-face { font-family: "Brand Display Fallback"; src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"); font-style: italic; font-weight: 700; size-adjust: 66.1%; ascent-override: 151.3%; descent-override: 30.3%; line-gap-override: 0%; }

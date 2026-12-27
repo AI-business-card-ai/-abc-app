@@ -19,6 +19,9 @@
  *     billing exists, the CTA treatment changes here and in one component.
  */
 
+/** The title of /pricing in each language. */
+export const PRICING_TITLE = { en: 'Pricing — ABC Card', de: 'Preise — ABC Card' }
+
 /** Prices are locked in euro. The existing subscriptions are priced in USD;
  *  reconciling the two is an open commercial decision, flagged to the owner. */
 export const CURRENCY = '€' as const

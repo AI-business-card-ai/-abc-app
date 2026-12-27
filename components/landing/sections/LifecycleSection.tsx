@@ -1,115 +1,85 @@
-import Chapter from '@/components/landing/cinema/Chapter'
-import CinematicHeadline from '@/components/landing/cinema/CinematicHeadline'
-import PanelGroup, { type Panel } from '@/components/landing/cinema/PanelGroup'
+import { MEDIA_BASE } from '@/lib/landing/story'
+import Thread from '@/components/landing/motion/Thread'
+import Phone from '@/components/landing/objects/Phone'
+import T from '@/components/landing/T'
 
 /**
- * Scene 6a — the zoom-out: one event, one relationship workflow.
+ * One event, before, during and after.
  *
- * The visitor has just seen the working product. This is where the page shows
- * the whole lifecycle around it, and it has one job beyond that: to make
- * unmistakable which parts exist today and which part does not.
- *
- * All three phases are marked "Available now", in the phase itself rather than
- * in small print underneath: Before is planning the event, which ships
- * (app/events/new — objectives, companies to visit, people to meet, meetings
- * to arrange). What does not exist yet, Event & Expo Intelligence, sits inside
- * Before as its own block, flagged "Coming next" and drawn quieter with a
- * dashed edge. Anyone skimming this section must come away knowing they can
- * plan an event today and cannot yet buy the intelligence.
- *
- * It is the page's third and last panel group, and it carries the thread that
- * the next chapter picks up.
+ * All of it exists today; planning an event says so itself, because the section
+ * below is about the part that does not exist yet. The three open one at a time
+ * where the browser knows how (`name`), and all of them work without scripts.
+ * The phone shows the app's real event plan; the light runs along the stand.
  */
-
-const PHASES: Panel[] = [
+const MOMENTS = [
   {
-    key: 'before',
-    title: 'Who should I meet?',
-    lead: (
-      <>
-        <span className="cine-step-num">Before</span>
-        <span className="cine-phase-flag">Available now</span>
-      </>
-    ),
-    body: (
-      <>
-        <p className="pub-body">
-          Plan the event in ABC: your objectives, the companies to visit, the people to meet and
-          the meetings to arrange.
-        </p>
-        <div className="cine-phase-next">
-          <span className="cine-phase-flag cine-phase-flag--next">Coming next</span>
-          <p className="cine-phase-product">ABC Event &amp; Expo Intelligence</p>
-          <p className="pub-body">
-            Being built to find the companies worth your time before you walk into the hall.
-          </p>
-        </div>
-      </>
+    id: 'before',
+    title: <T en="Before the show" de="Vor der Messe" />,
+    flag: <T en={<span className="cine-phase-flag">Available now</span>} de={<span className="cine-phase-flag">Verfügbar</span>} />,
+    text: (
+      <T
+        en="With Planned Events, set a goal, list the stands you want to visit and plan your meetings."
+        de="Lege mit Planned Events ein Ziel fest. Notiere dir die Stände, die du besuchen willst, und plane deine Gespräche."
+      />
     ),
   },
   {
-    key: 'during',
-    title: 'Who did I meet — and why does it matter?',
-    lead: (
-      <>
-        <span className="cine-step-num">During</span>
-        <span className="cine-phase-flag">Available now</span>
-      </>
-    ),
-    body: (
-      <p className="pub-body">
-        Capture the person, the conversation, the context and the next step — in the few seconds
-        after you shake hands.
-      </p>
+    id: 'during',
+    title: <T en="At the booth" de="Am Stand" />,
+    flag: null,
+    text: (
+      <T
+        en="Scan a card and add the meeting to your event. Note the product, the person and the next step."
+        de="Scanne eine Karte und ordne das Gespräch deiner Messe zu. Halte Produkt, Kontakt und den nächsten Schritt fest."
+      />
     ),
   },
   {
-    key: 'after',
-    title: 'What happens next?',
-    lead: (
-      <>
-        <span className="cine-step-num">After</span>
-        <span className="cine-phase-flag">Available now</span>
-      </>
-    ),
-    body: (
-      <p className="pub-body">
-        Follow up while the meeting is still fresh, and move the relationship into your CRM.
-      </p>
+    id: 'after',
+    title: <T en="Back at your desk" de="Zurück im Büro" />,
+    flag: null,
+    text: (
+      <T
+        en="See which follow-ups are due today. Open the meeting notes before you write, then mark the task done."
+        de="Sieh nach, welche Follow-ups heute anstehen. Lies deine Notizen, schreibe die Nachricht und hake die Aufgabe ab."
+      />
     ),
   },
-]
+] as const
 
 export default function LifecycleSection() {
+  const show = (ext: string) => `${MEDIA_BASE}/show-900.${ext} 900w, ${MEDIA_BASE}/show-1536.${ext} 1536w`
+  const sizes = '(max-width: 800px) 100vw, 65vw'
   return (
-    <Chapter
-      id="how-it-works"
-      className="pub-section pub-section--raised"
-      labelledBy="lifecycle-title"
-      glow={{ x: '50%', y: '60%' }}
-    >
-      <div className="pub-container">
-        <div className="pub-head-center">
-          <p className="pub-eyebrow">The whole event</p>
-          <CinematicHeadline id="lifecycle-title" className="pub-h2">
-            One event. One relationship workflow.
-          </CinematicHeadline>
+    <section id="events" className="expo" aria-labelledby="events-title">
+      <picture className="expo-image">
+        <source type="image/avif" srcSet={show('avif')} sizes={sizes} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- both sizes are made by hand and need no image optimiser */}
+        <img src={`${MEDIA_BASE}/show-900.webp`} srcSet={show('webp')} sizes={sizes} width={1536} height={1024} alt="" loading="lazy" decoding="async" />
+      </picture>
+      <Thread className="expo-light" axis="x" fit="xMidYMid slice" box="0 0 1536 1024" d="M-20 326 762 231 1560 451" />
+      <Phone screen="event" alt="ABC Card, an event plan with goals, stands and meetings" className="expo-phone" />
+      <div className="wrap">
+        <div className="expo-copy">
+          <h2 id="events-title"><T en={<>One show. <br /><em>One plan.</em></>} de={<>Eine Messe. <br /><em>Ein Plan.</em></>} /></h2>
+          <p className="text">
+            <T en="Keep your meetings and the people you meet at each event together." de="Behalte deine Termine und Kontakte für jede Messe im Blick." />
+          </p>
+          <div className="folds">
+            {MOMENTS.map(({ id, title, flag, text }, index) => (
+              <Fold key={id} open={index === 0}>
+                <summary><h3>{title}</h3>{flag}</summary>
+                <p>{text}</p>
+              </Fold>
+            ))}
+          </div>
         </div>
-
-        <PanelGroup
-          panels={PHASES}
-          className="cine-phases"
-          label="Before, during and after an event"
-          initial={1}
-        />
-
-        <p className="cine-statement cine-rise">
-          Before. During. After. ABC keeps the relationship moving.
-        </p>
-        <p className="cine-question cine-rise cine-centered">
-          What if ABC could also find who is worth meeting?
-        </p>
       </div>
-    </Chapter>
+    </section>
   )
+}
+
+/** One of a group: opening it closes the others. The installed React types do not know `name` on details yet. */
+function Fold({ open, children }: { open: boolean; children: React.ReactNode }) {
+  return <details {...{ name: 'moments' }} open={open}>{children}</details>
 }

@@ -1,232 +1,133 @@
-import Link from 'next/link'
-import { IconCheck, IconInfinity, IconScan } from '@tabler/icons-react'
-import Reveal from '@/components/landing/Reveal'
-import Chapter from '@/components/landing/cinema/Chapter'
-import CinematicHeadline from '@/components/landing/cinema/CinematicHeadline'
+import { IconCheck } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
+import Thread from '@/components/landing/motion/Thread'
+import EntryLink from '@/components/landing/site/EntryLink'
+import T from '@/components/landing/T'
 import type { LandingIntegrations } from '@/lib/landing/integrations'
-import { PRICE_TBC, PRO_ACCESS, SCAN_PACKS, formatPrice } from '@/lib/landing/pricing'
+import { PRICE_TBC, PRO_ACCESS, SCAN_PACKS, formatPrice, type ProAccessModel } from '@/lib/landing/pricing'
 
 /**
- * Scene 8a — what ABC costs, framed by what it saves.
+ * What ABC costs, as the passes of a trade fair: the free card, Pro, and the
+ * two things that cannot be bought yet.
  *
- * The architecture, in the order a buyer meets it: the free identity, the Pro
- * workflow, the intelligence tier that is coming, and — kept deliberately
- * apart from all three — the Smart Scan packs, which are usage credits rather
- * than a plan.
- *
- * Packs are shown as not on sale yet. Their purchase flow is not live — the
- * app's own billing screen says they cannot be bought — so the chapter shows
- * the locked prices and terms in the same dashed, labelled form as the tier
- * that is coming, and nothing that reads as a way to buy.
- *
- * Also rendered by /pricing, so this component is the single public statement
- * about money and the two surfaces can never disagree.
- *
- * What is deliberately missing, because nobody has decided it:
- *
- *  - Scan counts per pack. The prices are locked; the credit quantities come
- *    from unit economics that have not been calculated, and lib/billing/catalog
- *    treats a pack with no configured quantity as not configured at all.
- *  - Pro prices and the Event Pass duration. The access models are shown
- *    because the architecture is decided; the figures are not.
- *  - Purchase buttons for either, and any price for Event & Expo Intelligence.
- *    The one live action in this chapter is creating the free ABC.
- *
- * Pro is not a scan allowance and not unlimited scanning: credits are bought by
- * every account, Pro or not (lib/billing/catalog.ts).
+ * What is deliberately missing, because nobody has decided it: scan counts per
+ * pack, Pro prices, the length of the Event Pass, and any price for Event &
+ * Expo Intelligence. Nothing here is a way to buy; the one live action is
+ * creating the free card. Every figure comes from lib/landing/pricing.
  */
+type Both = { en: ReactNode; de: ReactNode }
 
-/** Verified ungated in the product — no plan check on any of these. */
-const FREE_INCLUDES = [
-  'Your ABC, with a permanent link and QR',
-  'About, Looking for, your links and your work',
-  'Save contact as a vCard, and sharing',
-  'Two-way exchange — people send their details back',
-  'Your contacts, meetings and events',
+/** Verified ungated in the product: no plan check on any of these. */
+const FREE: Both[] = [
+  { en: 'Your card, with a permanent link and QR code', de: 'Deine Karte mit festem Link und QR-Code' },
+  { en: 'Others save you as a contact and send their details back', de: 'Andere speichern dich als Kontakt und schicken dir ihre Daten' },
+  { en: 'Contacts, meeting notes and planned events', de: 'Kontakte, Gesprächsnotizen und geplante Messen' },
+  { en: 'CSV export', de: 'CSV-Export' },
 ]
 
+const list = (items: string[], and: string) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1]}` : items.join(''))
+
 /**
- * Exactly the features gated behind Pro (lib/billing/pro-features.ts:
- * smart_follow_up, follow_up_sequence, gmail, crm). Meeting context, meeting
- * history and event workspaces are not gated, so they are not listed here.
- * Gmail and CRM sync are connections, so each is listed only when this
- * deployment can make it (lib/landing/integrations).
+ * Exactly what is gated behind Pro (lib/billing/pro-features.ts). Gmail and
+ * CRM sync are connections, so each is listed only when this deployment can
+ * make it (lib/landing/integrations).
  */
-function proIncludes({ crm, gmail }: LandingIntegrations): string[] {
-  const last = crm.length > 1 ? `${crm.slice(0, -1).join(', ')} and ${crm[crm.length - 1]}` : crm.join('')
-  return [
-    'Smart Follow-up drafted from the meeting itself',
-    'Scheduled follow-up sequences',
-    ...(gmail ? ['Send follow-ups from your own Gmail, once connected'] : []),
-    ...(crm.length ? [`Sync to ${last}`] : []),
-  ]
+const pro = ({ crm, gmail }: LandingIntegrations): Both[] => [
+  { en: 'Smart Follow-up, drafted from your meeting notes', de: 'Smart Follow-up aus deinen Gesprächsnotizen' },
+  { en: 'Scheduled follow-ups', de: 'Geplante Follow-ups' },
+  ...(gmail ? [{ en: 'Sending from your own Gmail, once connected', de: 'Versand über dein eigenes Gmail, sobald es verbunden ist' }] : []),
+  ...(crm.length ? [{ en: `Direct sync with ${list(crm, 'and')}`, de: `Direkte Anbindung an ${list(crm, 'und')}` }] : []),
+]
+
+/** Planned, not sold. */
+const INTELLIGENCE: Both[] = [
+  { en: 'Exhibitors that may be worth meeting', de: 'Aussteller, die für dich interessant sein könnten' },
+  { en: 'Their hall and stand on your event plan', de: 'Halle und Stand direkt im Messeplan' },
+  { en: 'Why a company may matter to you', de: 'Warum ein Unternehmen zu dir passen könnte' },
+]
+
+const ACCESS_DE: Record<ProAccessModel['id'], [name: string, cadence: string]> = {
+  event: ['Messepass', 'Für eine Messe'],
+  monthly: ['Monatlich', 'Von Monat zu Monat'],
+  annual: ['Jährlich', 'Für das ganze Messejahr'],
 }
 
-/** Planned, not sold. Mirrors the Event Intelligence chapter above. */
-const INTELLIGENCE_INCLUDES = [
-  'Find relevant customers, suppliers and partners',
-  'Hall and stand for each company on your event plan',
-  'Why each company may matter to you',
-  'Meeting invitations and conversation angles',
-  'Event-specific product material',
-]
-
-const VALUES = ['Less manual entry.', 'Faster follow-up.', 'Better CRM context.', 'More time for selling.']
+function Includes({ items }: { items: Both[] }) {
+  return (
+    <ul className="pass-list">
+      {items.map((item, i) => <li key={i}><IconCheck size={20} stroke={2.4} aria-hidden="true" /><span><T {...item} /></span></li>)}
+    </ul>
+  )
+}
 
 export default function PricingSection({ integrations }: { integrations: LandingIntegrations }) {
   return (
-    <Chapter
-      id="pricing"
-      className="pub-section cine-pricing"
-      labelledBy="pricing-title"
-      glow={{ x: '50%', y: '40%' }}
-    >
-      <div className="pub-container">
-        <div className="pub-head-center">
-          <p className="pub-eyebrow">Pricing</p>
-          <CinematicHeadline id="pricing-title" className="pub-h2">
-            Start free. Pro pricing is coming soon.
-          </CinematicHeadline>
-          <ul className="cine-values cine-values--inline">
-            {VALUES.map((value) => (
-              <li key={value}>{value}</li>
+    <section className="tariff wrap" aria-labelledby="pricing-title">
+      <Thread className="tariff-line" axis="x" box="0 0 1400 420" d="M-20 330C330 330 420 60 800 70S1220 250 1430 90" />
+      <div className="tariff-top">
+        <h1 id="pricing-title"><T en={<>Start free. <br /><em>Go Pro later.</em></>} de={<>Gratis starten. <br /><em>Später Pro.</em></>} /></h1>
+        <p className="text">
+          <T
+            en="Your ABC Card costs nothing and needs no payment details. Pro is for people who turn meetings into business."
+            de="Deine ABC Card kostet nichts und braucht keine Zahlungsdaten. Pro ist für alle, die aus Begegnungen Geschäft machen."
+          />
+        </p>
+      </div>
+
+      <article className="pass pass-free" aria-labelledby="pass-free">
+        <div>
+          <h2 id="pass-free">ABC Free</h2>
+          <Includes items={FREE} />
+        </div>
+        <div className="stub">
+          <p className="figure"><T en="Free" de="Gratis" /></p>
+          <EntryLink href="/register" className="button ink"><T en="Get started free" de="Gratis starten" /></EntryLink>
+          <p className="pass-note"><T en="No credit card needed." de="Keine Kreditkarte nötig." /></p>
+        </div>
+      </article>
+
+      <article className="pass pass-pro" aria-labelledby="pass-pro">
+        <div>
+          <h2 id="pass-pro">ABC Pro</h2>
+          <Includes items={pro(integrations)} />
+          <p className="pass-note"><T en="Smart Scan Packs are separate, with or without Pro." de="Smart Scan Packs sind davon unabhängig, mit oder ohne Pro." /></p>
+        </div>
+        <div className="stub">
+          <p className="cost"><T en={PRICE_TBC} de="Preise folgen" /></p>
+          <ul className="access">
+            {PRO_ACCESS.map(({ id, name, cadence }) => (
+              <li key={id}>
+                <b><T en={name} de={ACCESS_DE[id][0]} /></b>
+                <span><T en={cadence} de={ACCESS_DE[id][1]} /></span>
+              </li>
             ))}
           </ul>
         </div>
+      </article>
 
-        {/* ---------- 1. Free ---------- */}
-        <Reveal>
-          <div className="pub-tier-band">
-            <div className="pub-tier-band-head">
-              <p className="pub-plan-name">ABC Free</p>
-              <p className="pub-tier-band-price">Free</p>
-              <p className="pub-plan-note">
-                Your professional identity, and the foundation for every new relationship. No
-                payment method.
-              </p>
-              <div className="pub-tier-band-action">
-                <Link href="/register" className="pub-btn pub-btn-gold">
-                  Start free
-                </Link>
-                <p className="pub-body" style={{ marginTop: 12 }}>
-                  No credit card required.
-                </p>
-              </div>
-            </div>
-            <ul className="pub-plan-list pub-tier-band-list">
-              {FREE_INCLUDES.map((item) => (
-                <li key={item}>
-                  <IconCheck size={16} stroke={2.2} aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-
-        {/* ---------- 2. Pro ---------- */}
-        <Reveal delay={80}>
-          <div className="pub-pro">
-            <div className="pub-pro-head">
-              <p className="pub-plan-name">ABC Pro</p>
-              <p className="pub-plan-title">
-                For professionals, founders and sales teams who turn meetings into business.
-              </p>
-              <p className="pub-plan-note">
-                One product, with three ways to buy it planned, because someone who works two fairs a
-                year should not be paying for twelve months of software.
-              </p>
-            </div>
-
-            <ul className="pub-plan-list pub-pro-list">
-              {proIncludes(integrations).map((item) => (
-                <li key={item}>
-                  <IconCheck size={16} stroke={2.2} aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div className="pub-pro-access" role="list" aria-label="ABC Pro access models">
-              {PRO_ACCESS.map(({ id, name, cadence, price }) => (
-                <div className="pub-access" role="listitem" key={id}>
-                  <p className="pub-access-name">{name}</p>
-                  <p className="pub-access-cadence">{cadence}</p>
-                  <p className="pub-access-price">{formatPrice(price)}</p>
-                </div>
-              ))}
-            </div>
-
-            <p className="pub-pro-note">
-              {PRICE_TBC}. Pro is the workflow, not a scan allowance — Smart Scans stay separate,
-              and every scanned contact gets the full Pro workflow when you have it.
-            </p>
-          </div>
-        </Reveal>
-
-        {/* ---------- 3. Event & Expo Intelligence — not for sale yet ---------- */}
-        <Reveal delay={160}>
-          <div className="pub-pro cine-tier-future">
-            <div className="pub-pro-head">
-              <p className="pub-plan-name">ABC Event &amp; Expo Intelligence</p>
-              <p className="cine-soon-badge">Coming soon</p>
-              <p className="pub-plan-title">Everything in Pro — plus intelligence before the meeting.</p>
-              <p className="pub-plan-note">
-                In development, and not available to buy. It is listed here so the direction is
-                clear: ABC is being built for the whole event, not only the part after the
-                handshake.
-              </p>
-            </div>
-
-            <ul className="pub-plan-list pub-pro-list">
-              {INTELLIGENCE_INCLUDES.map((item) => (
-                <li key={item}>
-                  <IconCheck size={16} stroke={2.2} aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-
-        {/* ---------- 4. Smart Scan packs — usage, not a plan, and not on sale yet ---------- */}
-        <Reveal delay={200}>
-          <div className="pub-packs cine-tier-future">
-            <div className="pub-packs-copy">
-              <p className="pub-plan-name">Smart Scan packs</p>
-              <p className="cine-soon-badge">Not on sale yet</p>
-              <p className="pub-plan-title">Capture, paid by the scan.</p>
-              <p className="pub-plan-note">
-                Credits, not a plan. Each Smart Scan turns a card into a contact and a meeting,
-                with or without Pro. Packs are not on sale yet; these are the prices they are
-                planned at.
-              </p>
-              <ul className="pub-packs-terms">
-                <li>
-                  <IconScan size={15} stroke={1.8} aria-hidden="true" />
-                  One-time purchase
-                </li>
-                <li>
-                  <IconInfinity size={15} stroke={1.8} aria-hidden="true" />
-                  Credits never expire
-                </li>
-              </ul>
-            </div>
-
-            <div className="pub-packs-prices" role="list" aria-label="Planned Smart Scan pack prices, not on sale yet">
-              {SCAN_PACKS.map(({ price, scans }) => (
-                <div className="pub-pack" role="listitem" key={price}>
-                  <p className="pub-pack-price">{formatPrice(price)}</p>
-                  {/* Rendered only once a count is actually approved. */}
-                  {scans === null ? null : <p className="pub-pack-scans">{scans} Smart Scans</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-
-        <p className="cine-statement cine-rise">Start with your free ABC Card today.</p>
+      <div className="later">
+        <article aria-labelledby="pass-packs">
+          <p className="tag"><T en="Not on sale yet" de="Noch nicht erhältlich" /></p>
+          <h2 id="pass-packs">Smart Scan Packs</h2>
+          <p className="pass-note"><T en="Credits for scanning paper cards. Not a plan." de="Guthaben zum Scannen von Papierkarten. Kein Abo." /></p>
+          <ul className="packs">
+            {SCAN_PACKS.map(({ price, scans }) => (
+              <li key={price}>
+                <b><T en={formatPrice(price)} de={`${price} €`} /></b>
+                {/* A count is shown only once it is approved. */}
+                <span>{scans === null ? <T en="planned" de="geplant" /> : <>{scans} Smart Scans</>}</span>
+              </li>
+            ))}
+          </ul>
+          <Includes items={[{ en: 'One-time purchase', de: 'Einmaliger Kauf' }, { en: 'Credits never expire', de: 'Guthaben verfällt nicht' }]} />
+        </article>
+        <article aria-labelledby="pass-intelligence">
+          <p className="tag"><T en="Coming soon" de="In Planung" /></p>
+          <h2 id="pass-intelligence">Event &amp; Expo Intelligence</h2>
+          <p className="pass-note"><T en="A planned extension for before the event. Not available to buy." de="Eine geplante Erweiterung für die Zeit vor der Messe. Noch nicht erhältlich." /></p>
+          <Includes items={INTELLIGENCE} />
+        </article>
       </div>
-    </Chapter>
+    </section>
   )
 }

@@ -23,13 +23,13 @@ export function AbcMark({ size = 32 }: { size?: number }) {
     >
       <defs>
         <linearGradient id={`e${id}`}x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#e9c46a" />
-          <stop offset="0.5" stopColor="#c99628" />
-          <stop offset="1" stopColor="#a97d1c" />
+          <stop offset="0" stopColor="var(--abc-mark-edge, #e9c46a)" />
+          <stop offset="0.5" stopColor="var(--abc-mark-edge, #c99628)" />
+          <stop offset="1" stopColor="var(--abc-mark-edge, #a97d1c)" />
         </linearGradient>
         <linearGradient id={`f${id}`}x1="22" y1="5" x2="22" y2="39" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fffdf7" />
-          <stop offset="1" stopColor="#f6ead0" />
+          <stop offset="0" stopColor="var(--abc-mark-fill, #fffdf7)" />
+          <stop offset="1" stopColor="var(--abc-mark-fill, #f6ead0)" />
         </linearGradient>
       </defs>
       <rect
@@ -47,7 +47,7 @@ export function AbcMark({ size = 32 }: { size?: number }) {
         x="22"
         y="25.6"
         textAnchor="middle"
-        fill="#161412"
+        fill="var(--abc-mark-ink, #161412)"
         fontSize="10.5"
         fontWeight="800"
         letterSpacing="0.2"
