@@ -2,9 +2,9 @@ import { IconCalendarCheck, IconEdit, IconMail, IconQrcode, IconScan } from '@ta
 import EntryLink from '@/components/landing/site/EntryLink'
 import SectionLink from '@/components/landing/SectionLink'
 import T from '@/components/landing/T'
+import type { LandingIntegrations } from '@/lib/landing/integrations'
+import Ambient from './Ambient'
 import ContactDeck from './ContactDeck'
-import Flow from '@/components/landing/motion/Flow'
-import MotionToggle from '@/components/landing/motion/MotionToggle'
 import Thread from '@/components/landing/motion/Thread'
 import ScanLink from './ScanLink'
 
@@ -13,14 +13,13 @@ import ScanLink from './ScanLink'
  *
  * Every word and both buttons are in the first HTML and in their place from the
  * first picture on: the movement is only a last short step into it. What keeps
- * moving behind them (the words, the light, the cards on their breath) stops
+ * moving (the signs on the cards, the light behind them, the words below) stops
  * with one switch. The front card holds a paper business card, which is what
  * the page is going to scan.
  */
-export default function Hero() {
+export default function Hero({ integrations }: { integrations: LandingIntegrations }) {
   return (
     <div className="opening">
-      <Flow rows={2} className="hero-flow" />
       <div className="intro wrap">
         <Waves />
         <div className="lead">
@@ -44,9 +43,9 @@ export default function Hero() {
             </ScanLink>
           </div>
         </div>
-        <ContactDeck />
-        <MotionToggle className="hush" pause={<T en="Pause motion" de="Bewegung anhalten" />} play={<T en="Play motion" de="Bewegung starten" />} />
+        <ContactDeck crm={integrations.crm} />
       </div>
+      <Ambient />
 
       <nav className="track" aria-labelledby="track-name">
         <span id="track-name" className="sr"><T en="What ABC does" de="Was ABC kann" /></span>
@@ -89,6 +88,7 @@ const LINES = Array.from({ length: 30 }, (_, i) => {
 function Waves() {
   return (
     <div className="wave" data-loop="off" aria-hidden="true">
+      <div className="bloom" />
       {/* The box sways, not the drawing: a box moves without being painted again. */}
       <div className="sway">
       <svg viewBox="0 0 1550 540" preserveAspectRatio="none" fill="none" focusable="false">

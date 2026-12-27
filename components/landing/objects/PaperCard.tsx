@@ -4,7 +4,7 @@ import T from '@/components/landing/T'
 import type { SamplePerson } from '@/lib/landing/story'
 
 /** One simple sign for each invented company. */
-const SIGNS: Record<string, string> = {
+export const SIGNS: Record<string, string> = {
   elena: 'M98 2v58C81 61 70 67 60 76H2C6 34 42 2 98 2ZM98 70v68H40c0-38 22-66 58-68Z',
   luca: 'M50 6a46 46 0 0 1 46 46H4A46 46 0 0 1 50 6ZM38 62h24v74H38Z',
   mei: 'M4 34 50 8l46 26v24L50 32 4 58ZM4 84l46-26 46 26v24L50 82 4 108Z',

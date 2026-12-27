@@ -15,10 +15,12 @@ import ShareSection from '@/components/landing/sections/ShareSection'
 import StartFreeSection from '@/components/landing/sections/StartFreeSection'
 import LandingFooter from '@/components/landing/site/LandingFooter'
 import LandingHeader from '@/components/landing/site/LandingHeader'
+import TourSection from '@/components/landing/tour/TourSection'
 import Story from '@/components/landing/Story'
 import T from '@/components/landing/T'
 import { BRAND_FONTS } from '@/lib/brand-fonts'
 import type { LandingIntegrations } from '@/lib/landing/integrations'
+import { tourFont } from '@/lib/tour-font'
 
 /** Without scripts: both sides of the card are shown, and controls that could do nothing are not. */
 const WITHOUT_SCRIPTS =
@@ -26,22 +28,23 @@ const WITHOUT_SCRIPTS =
   '.lp .turner{aspect-ratio:auto;transform:none;display:grid;gap:1rem}.lp .face{position:relative;inset:auto;aspect-ratio:1.7;transform:none!important;visibility:visible!important}'
 
 /**
- * The public landing page: the people met at a fair, the whole way in a short
- * film, then the same way by hand with one of them (card, context, draft,
- * export), the visitor's own card, and the events around it.
+ * The public landing page: the people met at a fair, the way of one card in half
+ * a minute, the three films, then the same way by hand with one of them (card,
+ * context, draft, export), the visitor's own card, and the events around it.
  *
  * A server component. All text, in both languages, is in the first HTML; the
  * client parts are the ones that answer a hand (Story and what asks it).
  */
 export default function LandingPage({ integrations }: { integrations: LandingIntegrations }) {
   return (
-    <Story fonts={BRAND_FONTS}>
+    <Story fonts={`${BRAND_FONTS} ${tourFont.variable}`}>
       <noscript><style dangerouslySetInnerHTML={{ __html: WITHOUT_SCRIPTS }} /></noscript>
       <SessionRedirect />
       <SectionLink href="#main" className="skip"><T en="Skip to content" de="Zum Inhalt" /></SectionLink>
       <LandingHeader />
       <main id="main">
-        <Hero />
+        <Hero integrations={integrations} />
+        <TourSection />
         <FilmSection />
         <ScanSection />
         <ContextSection />

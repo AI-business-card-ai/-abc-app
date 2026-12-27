@@ -91,12 +91,12 @@ body:has(.lp) { background: #080a0b; }
 
 /* ---------- Opening ---------- */
 
-.lp .opening { position: relative; isolation: isolate; padding-top: calc(var(--bar) + env(safe-area-inset-top)); background: radial-gradient(ellipse at 68% 41%, var(--glow-1), transparent 56%), var(--black); }
-.lp .intro { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); align-items: center; padding-block: clamp(2rem, 2.4vw, 3rem) clamp(2.9rem, 3.8vw, 4.2rem); }
-.lp .hero-flow { z-index: -2; padding-block: calc(var(--bar) + .5rem) 8rem; }
-.lp .wave { position: absolute; z-index: -1; left: -11%; bottom: 0; width: 123%; height: 98%; overflow: clip; pointer-events: none; opacity: .72; color: var(--lime); }
+.lp .opening { position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--bar) + env(safe-area-inset-top)); background: radial-gradient(ellipse at 68% 41%, var(--glow-1), transparent 56%), var(--black); }
+.lp .intro { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); align-items: center; padding-block: clamp(2rem, 2.4vw, 3rem); }
+.lp .wave { position: absolute; z-index: -1; left: -11%; bottom: 0; width: 123%; height: 98%; overflow: clip; pointer-events: none; color: var(--lime); }
 .lp .wave svg { width: 100%; height: 100%; }
-.lp .sway { position: absolute; inset: 0; will-change: transform; }
+.lp .sway { position: absolute; inset: 0; opacity: .5; will-change: transform; -webkit-mask-image: linear-gradient(#000 64%, transparent); mask-image: linear-gradient(#000 64%, transparent); }
+.lp .bloom { position: absolute; top: -10%; left: 34%; width: 64%; height: 124%; background: radial-gradient(ellipse 52% 42% at 50% 50%, #c4ff0a26, transparent), radial-gradient(ellipse 24% 40% at 29% 42%, #cfff240f, transparent); }
 .lp .sway path { stroke: url(#lp-tail); stroke-width: 1.5; }
 .lp .wave .thread { z-index: auto; inset: 0; }
 .lp .wave .thread > svg { display: none; }
@@ -132,27 +132,26 @@ body:has(.lp) { background: #080a0b; }
 .lp .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .lp .person[data-person="elena"] .portrait { inset: -4% -13%; }
 .lp .person[data-person="elena"] .portrait img { object-position: 54% center; }
-.lp .person::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(0deg, var(--veil) 2%, var(--shadow) 25%, transparent 53%); box-shadow: inset 0 0 12px var(--line); }
-.lp .person[data-slot="0"]::after { background: linear-gradient(0deg, var(--veil) 3%, var(--shadow) 19%, transparent 42%); box-shadow: inset 0 -7px 22px var(--glow-3); }
+.lp .person::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(0deg, #030405f0, #08090a66 27%, transparent 55%); box-shadow: inset 0 0 12px var(--line); }
+.lp .person[data-slot="0"]::after { background: linear-gradient(0deg, #050708f9 4%, #080b0cd4 18%, transparent 41%); box-shadow: inset 0 -7px 22px var(--glow-3); }
 .lp .shine { position: absolute; z-index: 2; inset: 0; pointer-events: none; background: linear-gradient(145deg, var(--line-strong), transparent 24%, transparent 75%, var(--glow-2)); }
 .lp .beam { position: absolute; z-index: 4; inset: 0 0 auto; height: 18%; pointer-events: none; opacity: 0; background: linear-gradient(0deg, var(--lime) 0 2px, var(--glow-2) 3px, transparent 100%); transform: translateY(-110%); }
 .lp .bio { position: absolute; z-index: 3; left: 10%; bottom: 6%; display: flex; flex-direction: column; align-items: flex-start; gap: .22em; width: 100%; text-align: left; transform: skewY(4deg) skewX(calc(-1 * var(--deg))); }
 .lp .bio b { font-size: clamp(1.65rem, 2.65vw, 2.75rem); letter-spacing: -.008em; text-shadow: 0 1px 8px var(--shadow); }
-.lp .bio > span { font-size: clamp(.95rem, 1.2vw, 1.15rem); line-height: 1.3; text-shadow: 0 1px 7px var(--black); }
+.lp .bio > span { font-size: clamp(.95rem, 1.2vw, 1.15rem); font-weight: 700; line-height: 1.3; text-shadow: 0 1px 7px var(--black); }
 .lp .bio::after { content: ""; width: 2.5rem; height: 3px; margin-top: .22rem; background: var(--lime); }
 .lp .person:not([data-slot="0"]) .bio { bottom: 11%; }
 .lp .person:not([data-slot="0"]) .bio b { font-size: clamp(1.1rem, 2.2vw, 2.3rem); }
-.lp .person:not([data-slot="0"]) .bio > span, .lp .person:not([data-slot="0"]) .bio::after { display: none; }
+.lp .person:not([data-slot="0"]) .bio::after { display: none; }
+/* Behind the front there is room for the name; what the card is about is on its sign, and still read aloud. */
+.lp .person:not([data-slot="0"]) .bio > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lp .person[data-slot="1"] .bio { left: 37%; }
 .lp .person[data-slot="2"] .bio { left: 47%; }
 .lp .person[data-slot="3"] .bio { left: 56%; }
 .lp .person[data-slot="4"] .bio { left: 63%; width: 35%; align-items: center; }
 .lp .person[data-slot="4"][data-person] .bio b { font-size: clamp(.85rem, 1.93vw, 2rem); }
-/* Elena's paper card already says who she works for, so her name leaves it in full view. */
-.lp .person[data-person="elena"][data-slot="0"] .bio > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lp .person:focus-visible { z-index: 8; outline-offset: 2px; }
-.lp .hush { position: absolute; left: 0; bottom: .35rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .875rem; color: var(--quiet); transition: color .15s; }
-.lp footer .hush { position: static; }
+.lp .hush { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .875rem; color: var(--quiet); transition: color .15s; }
 .lp .deckbar { position: absolute; right: 3.4%; bottom: -1.9rem; display: flex; align-items: center; gap: .85rem; font-size: .875rem; color: var(--quiet); }
 .lp .dots { display: flex; }
 .lp .dot { display: grid; place-items: center; width: 1.875rem; height: 2.75rem; }
@@ -501,6 +500,7 @@ body:has(.lp) { background: #080a0b; }
   .lp .deck .person:nth-child(5) { --from: -152%; }
   .lp .sway { animation: lp-sway 18s ease-in-out infinite alternate; }
   .lp .sway svg { animation: lp-breathe 3s var(--ease) backwards; }
+  .lp .bloom { animation: lp-bloom 8s -1s ease-in-out infinite alternate; }
   .lp .person[data-scan] .beam { animation: lp-beam .64s ease; }
   .lp .folds details[open] > p { animation: lp-settle .32s var(--ease); }
 
@@ -512,7 +512,7 @@ body:has(.lp) { background: #080a0b; }
   .lp [data-axis="x"] .spark { animation: lp-spark-x 4.2s linear infinite; }
   .lp [data-axis="x"] .spark svg { animation: lp-still-x 4.2s linear infinite; }
   .lp .context-rings[data-loop] svg { animation: lp-turn 90s linear infinite; }
-  .lp :is(.flow, .context-rings)[data-loop="off"] *, .lp .wave[data-loop="off"] .sway, .lp .thread[data-loop="off"] :is(.spark, .spark svg), html[data-asleep] .lp [data-loop] * { animation-play-state: paused !important; }
+  .lp :is(.flow, .context-rings)[data-loop="off"] *, .lp .wave[data-loop="off"] :is(.sway, .bloom), .lp .thread[data-loop="off"] :is(.spark, .spark svg), html[data-asleep] .lp [data-loop] * { animation-play-state: paused !important; }
 
   .lp .cam-card { animation: lp-lay .5s var(--ease); }
   .lp [data-phase="light"] .cam-light { animation: lp-light .82s cubic-bezier(.45, 0, .4, 1); }
@@ -556,13 +556,15 @@ body:has(.lp) { background: #080a0b; }
   html:has(.lp) { scroll-behavior: auto; }
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
 }
-html[data-motion="off"] .lp *, html[data-motion="off"] .lp *::before, html[data-motion="off"] .lp *::after { animation: none !important; transition: none !important; }
+/* The large card has a button of its own, so that it can still be asked to move. */
+html[data-motion="off"] .lp *:not(.scene *), html[data-motion="off"] .lp *:not(.scene *)::before, html[data-motion="off"] .lp *:not(.scene *)::after { animation: none !important; transition: none !important; }
 html[data-motion="off"] .lp .spark { display: none; }
 @keyframes lp-say { from { transform: translateX(-.22em) skewX(-7deg); } }
 @keyframes lp-deck { from { transform: translateX(6%) perspective(1000px) rotateY(-12deg); } }
 @keyframes lp-spread { from { translate: var(--from, 0) 4%; rotate: -4deg; } to { translate: 0 0; rotate: 0deg; } }
 @keyframes lp-breathe { from { transform: translateX(-4%); opacity: .4; } }
 @keyframes lp-sway { from { transform: none; } to { transform: translate(2.8%, 1.6%); } }
+@keyframes lp-bloom { from { transform: translate(-9%, 6%); opacity: .52; } to { transform: translate(8%, -6%); } }
 @keyframes lp-beam { 0% { opacity: 0; transform: translateY(-100%); } 12%, 84% { opacity: 1; } 100% { opacity: 0; transform: translateY(500%); } }
 @keyframes lp-settle { from { opacity: .15; transform: translateY(.65rem); } }
 @keyframes lp-flow { from { transform: none; } to { transform: translateX(-50%); } }
@@ -605,7 +607,7 @@ html[data-motion="off"] .lp .spark { display: none; }
   .lp .menu nav > * { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); }
   .lp .menu nav a:last-child { border: 0; color: var(--lime); }
   .lp .button { font-size: 1rem; }
-  .lp .intro { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); padding-block: 2.8rem 3.7rem; }
+  .lp .intro { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); padding-block: 2.8rem 3rem; }
   .lp h1 { font-size: 7.3vw; line-height: .89; }
   .lp[data-lang="de"] h1 { font-size: 6.5vw; }
   .lp .lead p { max-width: 91%; }
@@ -652,7 +654,7 @@ html[data-motion="off"] .lp .spark { display: none; }
   .lp { --edge: 6%; --depth: 4.5rem; --h2: clamp(3rem, 10vw, 4.6rem); --bar: 4.45rem; }
   .lp .mast { gap: 1rem; }
   .lp .button.small { display: none; }
-  .lp .intro { grid-template-columns: minmax(0, 1fr); gap: 1.95rem; padding-block: 2.25rem 1.9rem; }
+  .lp .intro { grid-template-columns: minmax(0, 1fr); gap: 1.95rem; padding-block: 2.25rem 0; }
   .lp .lead { max-width: 35rem; }
   .lp h1 { font-size: clamp(4rem, 14.4vw, 6.8rem); line-height: .91; }
   .lp[data-lang="de"] h1 { font-size: clamp(3.2rem, 13.2vw, 6.4rem); }
@@ -661,9 +663,10 @@ html[data-motion="off"] .lp .spark { display: none; }
   .lp .try { gap: .65rem; font-size: 1rem; }
   .lp .wave { inset: auto auto 0 -14%; width: 126%; height: 49%; }
   .lp .wave::before { display: none; }
+  .lp .bloom { top: 0; left: 0; width: 100%; height: 100%; }
   .lp .cast { width: 100%; max-width: 37.5rem; justify-self: center; }
-  .lp .deckbar { position: relative; right: auto; bottom: auto; flex-wrap: wrap; justify-content: center; gap: 0 .65rem; margin-top: .5rem; }
-  .lp .dot { width: 2.75rem; }
+  .lp .deckbar { position: relative; right: auto; bottom: auto; justify-content: center; gap: 0 .65rem; margin-top: .5rem; white-space: nowrap; }
+  .lp .dot { width: clamp(1.6rem, 8.2vw, 2rem); }
   .lp .person .bio b { font-size: clamp(1.5rem, 5vw, 2.1rem); }
   .lp .person:not([data-slot="0"]) .bio b { font-size: clamp(1.1rem, 3.9vw, 1.65rem); }
   .lp .person[data-slot="4"][data-person] .bio b { font-size: 1.32rem; }
@@ -671,15 +674,9 @@ html[data-motion="off"] .lp .spark { display: none; }
   .lp :is(.scan, .follow) { grid-template-columns: minmax(0, 1fr); }
   .lp :is(.scan, .follow, .share, .price) .text { margin-top: 1rem; }
   .lp .flow-row { font-size: 27vw; }
-  .lp .hero-flow { padding-block: 0 6.6rem; justify-content: flex-end; }
-  .lp .hero-flow .flow-row + .flow-row { display: none; }
   .lp .wave .thread { display: none; }
   /* Over the heading there is no room beside it, so the line stays above. */
   .lp .closing-line { height: 5rem; }
-  .lp .hush { left: auto; right: -.4rem; bottom: auto; top: 1.6rem; justify-content: center; width: 44px; }
-  .lp .hush span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lp footer .hush { width: auto; }
-  .lp footer .hush span { position: static; width: auto; height: auto; clip-path: none; }
   .lp .film-top { flex-direction: column; align-items: flex-start; }
   .lp .film-screen { width: min(100% - 1.4rem, 34rem); aspect-ratio: 4 / 5; }
   .lp .film-words > div:not([data-film="at"])::before { background: radial-gradient(110% 44% at 10% 106%, var(--veil), var(--shadow) 44%, transparent); }
@@ -729,7 +726,7 @@ html[data-motion="off"] .lp .spark { display: none; }
   .lp .signin { display: none; }
   .lp .tools { gap: .5rem; }
   .lp .brand { font-size: 1.5rem; }
-  .lp .intro { gap: 1.7rem; padding-block: 1.4rem 1.25rem; }
+  .lp .intro { gap: 1.7rem; padding-block: 1.4rem 0; }
   .lp h1 { font-size: 16.5vw; line-height: .885; }
   .lp[data-lang="de"] h1 { font-size: 14.5vw; }
   .lp h2 { font-size: clamp(2.56rem, 12vw, 4.125rem); }

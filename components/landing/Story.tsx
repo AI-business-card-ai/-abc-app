@@ -24,6 +24,8 @@ type StoryApi = StoryState & {
   choose: (choice: Choice) => void
   /** The light runs over the front card once, then the page goes to the paper card and scans it. */
   scan: () => void
+  /** Whoever turns to something else takes the page back from a scan that is about to leave. */
+  stay: () => void
   /** How many times a scan was asked for from elsewhere on the page. */
   asked: number
 }
@@ -155,6 +157,7 @@ export default function Story({
       },
       choose: (choice) => dispatch({ type: 'choice', choice }),
       scan,
+      stay: stop,
       asked,
     }),
     [state, lang, scanning, asked, setLang, stop, scan]

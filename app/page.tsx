@@ -1,5 +1,6 @@
 import './brand.css'
 import './landing.css'
+import './live.css'
 import type { Metadata, Viewport } from 'next'
 import LandingPage from '@/components/landing/LandingPage'
 import { landingIntegrations } from '@/lib/landing/integrations'
