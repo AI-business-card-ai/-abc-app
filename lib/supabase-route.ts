@@ -12,6 +12,8 @@ function withCookieDefaults(options: CookieOptions = {}): CookieOptions {
 }
 
 export function createRouteHandlerClient() {
+  // Asked for here, not inside getAll, so a page that reads the session is
+  // known to be dynamic before any error handling can hide it.
   const cookieStore = cookies()
 
   return createServerClient(
@@ -19,12 +21,13 @@ export function createRouteHandlerClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() {
-          return cookieStore.getAll()
+        async getAll() {
+          return (await cookieStore).getAll()
         },
-        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+        async setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          const store = await cookieStore
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, withCookieDefaults(options))
+            store.set(name, value, withCookieDefaults(options))
           })
         },
       },

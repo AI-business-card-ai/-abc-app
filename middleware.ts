@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { loginFor } from '@/lib/auth/next-path'
 import { webCheckoutAvailable } from '@/lib/billing/commerce'
 import { nativePlatformFromHeaders } from '@/lib/native/runtime'
 
@@ -82,6 +83,7 @@ export async function middleware(req: NextRequest) {
     '/contacts',
     '/follow-ups',
     '/events',
+    '/expo',
     '/chat',
     '/settings',
     '/profile',
@@ -93,7 +95,7 @@ export async function middleware(req: NextRequest) {
   const isProtected = protectedRoutes.some((r) => pathname.startsWith(r))
 
   if (isProtected && !user) {
-    return NextResponse.redirect(new URL('/login', req.url))
+    return NextResponse.redirect(new URL(loginFor(pathname + req.nextUrl.search), req.url))
   }
 
   const isOnboardingExempt =
@@ -108,13 +110,22 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith('/_next')
 
   if (user && !isOnboardingExempt) {
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('abc_profiles')
       .select('onboarding_completed')
       .eq('id', user.id)
       .maybeSingle()
 
-    if (!profile?.onboarding_completed) {
+    /*
+      A profile that could not be read says nothing about onboarding. Treated
+      as "not finished", one slow moment of the database took people out of
+      their contacts and asked them to create their card again. This gate only
+      steers: who is signed in was settled above, and what each page may show
+      is decided by row-level security, so the page is opened as asked.
+    */
+    if (profileError) {
+      console.error('[middleware] onboarding state could not be read', { code: profileError.code || 'unreachable' })
+    } else if (!profile?.onboarding_completed) {
       return NextResponse.redirect(new URL('/onboarding', req.url))
     }
   }
