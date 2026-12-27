@@ -342,9 +342,9 @@ async function main() {
     ['components/card/CardEditorShell.tsx', 'components/pwa/OfflineRetryButton.tsx']
   )
   check(
-    'P36c nothing reloads on the online event or a worker change',
-    sourceFiles.filter((file) => /addEventListener\(\s*['"](online|controllerchange|waiting)['"]/.test(code(file))),
-    []
+    'P36c nothing reloads on the online event or a worker change: one hook listens, to say on the screen that there is no network, and does nothing else',
+    [sourceFiles.filter((file) => /addEventListener\(\s*['"](online|controllerchange|waiting)['"]/.test(code(file))), /reload|refresh|router|location|fetch/.test(code('lib/hooks/useOnline.ts'))],
+    [['lib/hooks/useOnline.ts'], false]
   )
   check('P36e a new worker takes over without reloading the page', pwa?.skipWaiting === true && pwa?.register === true, true)
   check('P36d worker disabled in development', String(pwa?.disable), 'false')

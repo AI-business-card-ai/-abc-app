@@ -15,6 +15,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import { resolveAbcCardProfile } from '@/lib/card/abc-identity'
+import { mapProfileToCardData } from '@/lib/card/public-data'
+import type { CardLink } from '@/lib/card/types'
 
 const ROOT = process.cwd()
 let passed = 0
@@ -146,6 +148,17 @@ async function run() {
     ],
     [true, true, true, true, true, true]
   )
+  check('R3b a share image is kept by nobody, so it goes when the card does', code('app/api/card/og/[slug]/route.tsx').includes("'Cache-Control': 'no-store'"), true)
+
+  /* ------------------------------------------------ an owner's own links */
+
+  const shown = (...urls: string[]) =>
+    mapProfileToCardData(PUBLISHED, urls.map((url, i) => ({ id: String(i), label: 'x', url, icon: 'link', sort_order: i, is_active: true }) as CardLink)).links.map((l) => l.url)
+  check('H1 web, mail and phone links are shown as they were typed', shown('https://example.test/a', 'HTTP://example.test', 'mailto:a@example.test', 'tel:+420555010010'), ['https://example.test/a', 'HTTP://example.test', 'mailto:a@example.test', 'tel:+420555010010'])
+  check('H2 an address without a scheme opens that site, not a page on ABC', shown('example.test', ' www.example.test/a?b=1 ', 'example.test:8080/a'), ['https://example.test', 'https://www.example.test/a?b=1', 'https://example.test:8080/a'])
+  check('H3 a link that would run code or open a file is not shown', shown('javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', 'file:///etc/hosts', 'blob:x', ''), [])
+  check('H4 a scheme broken up to slip past becomes a harmless web address', shown('java\nscript:alert(1)', 'javascript:1').every((u) => u.startsWith('https://')), true)
+  check('H5 the card shows links only through that function', [code('lib/card/public-data.ts').includes('normalizeCardLink(l.url)'), code('components/card/DigitalCardView.tsx').includes('card.links.map(')], [true, true])
 
   const total = passed + failures.length
   if (failures.length) {

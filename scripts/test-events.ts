@@ -257,14 +257,17 @@ async function run() {
 
   // ─────────────────── OWNERSHIP ───────────────────
 
-  check('10a every workspace query is owner-scoped', (dataLib.match(/\.eq\('user_id', ownerId\)/g) || []).length >= 3, true)
+  // The CRM read moved to lib/crm/mappings.ts: accounts hold no privilege on that table, so the session was refused every time.
+  const mappingsLib = read('lib/crm/mappings.ts')
+  const crmRead = mappingsLib.slice(mappingsLib.indexOf('export async function crmByEncounter'), mappingsLib.indexOf('export type MappingSaveResult'))
+  check('10a every workspace query is owner-scoped', [(dataLib.match(/\.from\('/g) || []).length === (dataLib.match(/\.eq\('user_id', ownerId\)/g) || []).length, crmRead.includes(".eq('user_id', ownerId)")], [true, true])
   check('10b the owner comes from the session, never a parameter', dataLib.includes('await supabase.auth.getUser()') && !/ownerId = [^u]/.test(dataLib.slice(dataLib.indexOf('loadGroupingInput'))), true)
   check('10c the event key is never sent to the database', /\.eq\([^)]*eventKey|\.filter\([^)]*eventKey|\.or\([^)]*eventKey/.test(dataLib), false)
   check('10d it only selects among events built from the owner’s own rows', workspaceLib.includes('eventKeyFromName(displayName) !== eventKey'), true)
   check('10e a key with no meetings of this owner is not found', detailPage.includes('if (!workspace) notFound()'), true)
   check('10f and no session is a login redirect, not an empty page', detailPage.includes('if (workspace === null) redirect(') && listPage.includes("redirect('/login')"), true)
   check('10g the route is gated by middleware too', middleware.includes("'/events',"), true)
-  check('10h CRM state is read from real mappings only', dataLib.includes("eq('local_object_type', 'encounter')") && dataLib.includes("from('crm_object_mappings')"), true)
+  check('10h CRM state is read from real mappings only', [dataLib.includes('crmByEncounter(ownerId, encounterIds)'), crmRead.includes("eq('local_object_type', 'encounter')") && crmRead.includes("from('crm_object_mappings')")], [true, true])
 
   // ─────────────────── SCREENS ───────────────────
 
@@ -278,9 +281,18 @@ async function run() {
   check('11h CRM state names the provider when there is one', detailView.includes('PROVIDER_LABELS') && detailView.includes("'In CRM'"), true)
 
   // Mobile: nothing fixed-width, long text truncates, the page is a single column.
-  for (const [name, src] of [['list', listView], ['detail', detailView]] as const) {
-    check(`12a ${name} uses the shared page shell`, src.includes('mx-auto w-full max-w-[900px]'), true)
-    check(`12b ${name} truncates long names rather than widening`, src.includes('truncate'), true)
+  // Since V2 the shell is `.wk` for every work screen, and a long name wraps: at a fair the end of it matters.
+  const rule = (css: string, selector: string) => css.split('\n').find((line) => line.startsWith(selector)) ?? ''
+  const shellCss = read('app/work.css')
+  const eventsCss = read('app/events/events.css')
+  const wraps = (css: string, selector: string) => rule(css, selector).includes('overflow-wrap: anywhere')
+  check('12a the shared page shell is centred and limited', /max-width: \d+px; margin-inline: auto/.test(rule(shellCss, '.wk {')), true)
+  for (const [name, src, names] of [
+    ['list', listView, wraps(shellCss, '.wk-row b') && wraps(eventsCss, '.ev-name')],
+    ['detail', detailView, wraps(shellCss, '.wk h1') && wraps(eventsCss, '.ev-person')],
+  ] as const) {
+    check(`12a ${name} uses the shared page shell`, /<div className="wk[ "]/.test(src), true)
+    check(`12b ${name} wraps long names rather than widening`, names, true)
     // `max-w-` and `min-w-` are constraints, not fixed widths.
     check(`12c ${name} sets no fixed pixel width`, /(?<![a-z-])w-\[\d+px\]/.test(src), false)
   }
